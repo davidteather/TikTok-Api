@@ -55,6 +55,8 @@ class Trending:
             for video in resp.get("itemList", []):
                 yield Trending.parent.video(data=video)
                 found += 1
+                if found >= count:
+                    return
 
             if not resp.get("hasMore", False):
                 return

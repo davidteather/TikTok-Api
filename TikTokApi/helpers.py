@@ -6,7 +6,7 @@ import random
 
 def extract_video_id_from_url(url, headers={}, proxy=None):
     url = requests.head(
-        url=url, allow_redirects=True, headers=headers, proxies=proxy
+        url=url, allow_redirects=True, headers=headers, proxies=proxy, timeout=10
     ).url
     if "@" in url and "/video/" in url:
         return url.split("/video/")[1].split("?")[0]

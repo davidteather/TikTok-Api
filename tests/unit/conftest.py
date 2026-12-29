@@ -1,0 +1,33 @@
+from __future__ import annotations
+
+import pytest
+
+from TikTokApi import TikTokApi
+
+
+class FakeRequester:
+    def __init__(self, pages):
+        self.pages = list(pages)
+        self.calls: list[dict] = []
+
+    async def __call__(self, url, headers=None, params=None, **kwargs):
+        self.calls.append({"url": url, "params": params, "kwargs": kwargs})
+        if not self.pages:
+            raise AssertionError("requested more pages than the test expected")
+        return self.pages.pop(0)
+
+    @property
+    def call_count(self) -> int:
+        return len(self.calls)
+
+
+@pytest.fixture
+def api_with_fake_request():
+    api = TikTokApi()
+
+    def set_pages(pages) -> FakeRequester:
+        fake = FakeRequester(pages)
+        api.make_request = fake
+        return fake
+
+    return api, set_pages
