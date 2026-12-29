@@ -26,19 +26,19 @@
         </div>
     </a>
     <br>
-    <a href="https://go.eulerstream.com/tiktok-api-img" target="_blank">
-        <img src="https://raw.githubusercontent.com/davidteather/TikTok-Api/main/imgs/eulerstream.png" width="100" alt="Euler Stream API">
-        <b></b>
-        <div>
-         <b>Euler Stream</b> 是面向<b>企业与代理机构</b>的 #1 TikTok API 数据提供商，已被 30,000+ 客户信任。我们专注于快速、稳定的 API，并提供世界一流的文档与 SDK。
-        </div>
-    </a>
-    <br>
     <a href="https://www.importly.io/?utm_source=tiktok-api&utm_medium=sponsorship&utm_campaign=library-readme&utm_content=zh-cn" target="_blank">
         <img src="https://raw.githubusercontent.com/davidteather/TikTok-Api/main/imgs/importly.png" width="100" alt="Importly">
         <b></b>
         <div>
          <b>在服务器上被拦截？</b> Importly 通过一个 API，从 TikTok、YouTube 等 1,000+ 个网站下载视频、字幕文本和元数据。免费试用。
+        </div>
+    </a>
+    <br>
+    <a href="https://tikhub.io/?utm_source=github&utm_medium=readme&utm_campaign=tiktok_api&ref=github_davidteather_tiktokapi" target="_blank">
+        <img src="https://raw.githubusercontent.com/davidteather/TikTok-Api/main/imgs/tikhub.png" width="100" alt="TikHub API">
+        <b></b>
+        <div>
+         <b>TikHub API</b> 提供 700+ 个端点，覆盖 14+ 个社交平台的数据抓取与分析，<br>包括视频、用户、评论、店铺、商品与趋势等——一站式搞定。
         </div>
     </a>
     <br>
