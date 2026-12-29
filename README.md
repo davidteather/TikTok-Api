@@ -38,7 +38,7 @@ These sponsors have paid to be placed here or are my own affiliate links which I
         <img src="https://raw.githubusercontent.com/davidteather/TikTok-Api/main/imgs/tikhub.png" width="100" alt="TikHub API">
         <b></b>
         <div>
-         <b>TikHub API</b> offers 700+ endpoints for fetching and analyzing data from 14+ social media platforms<br>including videos, users, comments, shops, products, and trends — all in one place.
+         <b>TikHub API Marketplace</b> offers 1,400+ API endpoints across 15+ social platforms,<br>including TikTok, Instagram, Threads, X, Reddit, etc., for just $1 per 1,000 requests.
         </div>
     </a>
     <br>
