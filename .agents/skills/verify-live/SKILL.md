@@ -9,12 +9,12 @@ Offline tests prove the code does what we think. This proves TikTok still agrees
 
 ## Run it
 
-From a virtual environment with `requirements.txt` installed and `python -m playwright install chromium` done:
+After `uv sync` and `uv run playwright install chromium`:
 
 ```sh
 git worktree add --detach ../tiktok-api-main origin/main
 git worktree add --detach ../tiktok-api-release "$(git describe --tags --abbrev=0 origin/main)"
-python .agents/skills/verify-live/scripts/verify_live.py --code release=../tiktok-api-release --code main=../tiktok-api-main --code branch=.
+uv run .agents/skills/verify-live/scripts/verify_live.py --code release=../tiktok-api-release --code main=../tiktok-api-main --code branch=.
 git worktree remove ../tiktok-api-main
 git worktree remove ../tiktok-api-release
 ```
