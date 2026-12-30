@@ -521,6 +521,7 @@ class TikTokApi:
         if browser_context_factory is not None:
             self.browser = await browser_context_factory(self.playwright)
         elif browser == "chromium":
+            hide_headless = headless and "user_agent" not in context_options
             if headless and override_browser_args is None:
                 override_browser_args = ["--headless=new"]
                 headless = False  # managed by the arg
@@ -530,6 +531,14 @@ class TikTokApi:
                 proxy=random_choice(proxies),
                 executable_path=executable_path,
             )
+            if hide_headless:
+                page = await self.browser.new_page()
+                user_agent = await page.evaluate("navigator.userAgent")
+                await page.close()
+                context_options = {
+                    **context_options,
+                    "user_agent": user_agent.replace("HeadlessChrome", "Chrome"),
+                }
         elif browser == "firefox":
             self.browser = await self.playwright.firefox.launch(
                 headless=headless,

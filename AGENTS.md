@@ -9,7 +9,8 @@ TikTok-Api is an unofficial Python wrapper for TikTok.com, published on PyPI as 
 ## Boundaries
 
 - The library is read-only. Do not add posting, login or other authenticated routes.
-- Do not add captcha solving or detection evasion. Maintain `TikTokApi/stealth/` as it is and do not extend it.
+- Do not add captcha solving.
+- Detection evasion, such as hiding headless mode, is allowed when public data needs it. Keep it small and show with a live before/after test that it helps.
 - Proxy selection and formatting belong in the `proxyproviders` package, not here.
 - Do not merge, tag or release. A maintainer does that.
 - Never commit or paste an `ms_token`, cookie, proxy credential, browser profile or local path. This includes pull requests and issues.
