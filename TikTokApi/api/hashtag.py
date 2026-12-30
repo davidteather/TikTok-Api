@@ -65,7 +65,6 @@ class Hashtag:
 
         url_params = {
             "challengeName": self.name,
-            "msToken": kwargs.get("ms_token"),
         }
 
         resp = await self.parent.make_request(

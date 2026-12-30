@@ -71,7 +71,6 @@ class User:
         url_params = {
             "secUid": sec_uid if sec_uid is not None else "",
             "uniqueId": username,
-            "msToken": kwargs.get("ms_token"),
         }
 
         resp = await self.parent.make_request(

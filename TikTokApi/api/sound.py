@@ -66,7 +66,6 @@ class Sound:
             )
 
         url_params = {
-            "msToken": kwargs.get("ms_token"),
             "musicId": id,
         }
 
