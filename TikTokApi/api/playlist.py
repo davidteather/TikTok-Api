@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar, AsyncIterator, Optional
 from ..exceptions import InvalidResponseException
+from ..helpers import _get_data
 
 if TYPE_CHECKING:
     from ..tiktok import TikTokApi
@@ -76,7 +77,6 @@ class Playlist:
 
         url_params = {
             "mixId": id,
-            "msToken": kwargs.get("ms_token"),
         }
 
         resp = await self.parent.make_request(
@@ -86,7 +86,7 @@ class Playlist:
             session_index=kwargs.get("session_index"),
         )
 
-        if resp is None:
+        if resp is None or not _get_data(resp, "mixInfo"):
             raise InvalidResponseException(resp, "TikTok returned an invalid response.")
 
         self.as_dict = resp["mixInfo"]
@@ -96,6 +96,11 @@ class Playlist:
     async def videos(self, count=30, cursor=0, **kwargs) -> AsyncIterator[Video]:
         """
         Returns an iterator of videos in this User's playlist.
+
+        Args:
+            count (int): The amount of videos you want returned.
+            cursor (int): TikTok's own value for the next page. The format depends on the
+                endpoint and can change. Most people should leave this alone and raise count.
 
         Returns:
             Iterator[dict]: An iterator of videos in this User's playlist.
@@ -132,11 +137,13 @@ class Playlist:
                     resp, "TikTok returned an invalid response."
                 )
 
-            for video in resp.get("itemList", []):
+            for video in _get_data(resp, "itemList", found) or []:
                 yield self.parent.video(data=video)
                 found += 1
+                if found >= count:
+                    return
 
-            if not resp.get("hasMore", False):
+            if not found or not resp.get("hasMore", False):
                 return
 
             cursor = resp.get("cursor")

@@ -1,5 +1,6 @@
 from __future__ import annotations
 from ..exceptions import InvalidResponseException
+from ..helpers import _get_data
 from .video import Video
 
 from typing import TYPE_CHECKING, AsyncIterator
@@ -52,9 +53,11 @@ class Trending:
                     resp, "TikTok returned an invalid response."
                 )
 
-            for video in resp.get("itemList", []):
+            for video in _get_data(resp, "itemList", found) or []:
                 yield Trending.parent.video(data=video)
                 found += 1
+                if found >= count:
+                    return
 
-            if not resp.get("hasMore", False):
+            if not found or not resp.get("hasMore", False):
                 return

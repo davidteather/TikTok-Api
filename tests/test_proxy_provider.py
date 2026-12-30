@@ -78,6 +78,7 @@ async def test_cannot_use_both_proxies_and_provider():
             )
 
 
+@pytest.mark.live
 @pytest.mark.asyncio
 @pytest.mark.skipif(
     not os.environ.get("WEBSHARE_API_KEY"),

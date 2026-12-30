@@ -4,6 +4,7 @@ from typing import ClassVar, AsyncIterator, Optional
 from typing import TYPE_CHECKING, ClassVar, Optional
 
 from TikTokApi.exceptions import InvalidResponseException
+from TikTokApi.helpers import _get_data
 
 if TYPE_CHECKING:
     from ..tiktok import TikTokApi
@@ -32,10 +33,12 @@ class Comment:
     """The contents of the comment"""
     likes_count: int
     """The amount of likes of the comment"""
+    video_id: Optional[str]
     as_dict: dict
     """The raw data associated with this comment"""
 
-    def __init__(self, data: Optional[dict] = None):
+    def __init__(self, data: Optional[dict] = None, video_id: Optional[str] = None):
+        self.video_id = video_id
         if data is not None:
             self.as_dict = data
             self.__extract_from_data()
@@ -47,18 +50,40 @@ class Comment:
 
         usr = self.as_dict["user"]
         self.author = self.parent.user(
-            user_id=usr["uid"], username=usr["unique_id"], sec_uid=usr["sec_uid"]
+            user_id=usr["uid"],
+            username=usr.get("unique_id"),
+            sec_uid=usr["sec_uid"],
         )
         self.likes_count = self.as_dict["digg_count"]
 
     async def replies(self, count=20, cursor=0, **kwargs) -> AsyncIterator[Comment]:
+        """
+        Returns the replies to a comment.
+
+        Args:
+            count (int): The amount of replies you want returned.
+            cursor (int): TikTok's own value for the next page. The format depends on the
+                endpoint and can change. Most people should leave this alone and raise count.
+
+        Returns:
+            async iterator/generator: Yields TikTokApi.comment objects.
+
+        Raises:
+            TypeError: If the comment was created without a video_id.
+            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
+        """
+        if self.video_id is None:
+            raise TypeError(
+                "You must provide the video_id when creating this class to use this method."
+            )
+
         found = 0
 
         while found < count:
             params = {
                 "count": 20,
                 "cursor": cursor,
-                "item_id": self.author.user_id,
+                "item_id": self.video_id,
                 "comment_id": self.id,
             }
 
@@ -74,11 +99,13 @@ class Comment:
                     resp, "TikTok returned an invalid response."
                 )
 
-            for comment in resp.get("comments", []):
-                yield self.parent.comment(data=comment)
+            for comment in _get_data(resp, "comments", found) or []:
+                yield self.parent.comment(data=comment, video_id=self.video_id)
                 found += 1
+                if found >= count:
+                    return
 
-            if not resp.get("has_more", False):
+            if not found or not resp.get("has_more", False):
                 return
 
             cursor = resp.get("cursor")

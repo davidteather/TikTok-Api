@@ -3,6 +3,7 @@ from urllib.parse import urlencode
 from typing import TYPE_CHECKING, AsyncIterator
 from .user import User
 from ..exceptions import InvalidResponseException
+from ..helpers import _get_data
 
 if TYPE_CHECKING:
     from ..tiktok import TikTokApi
@@ -23,6 +24,9 @@ class Search:
         Args:
             search_term (str): The phrase you want to search for.
             count (int): The amount of users you want returned.
+            cursor (int): TikTok's own value for the next page. The format depends on the
+                endpoint and can change. Most people should leave this alone and raise count.
+                On 2026-12-29 it was a running count (10, 20, 30).
 
         Returns:
             async iterator/generator: Yields TikTokApi.user objects.
@@ -55,7 +59,8 @@ class Search:
             search_term (str): The phrase you want to search for.
             obj_type (str): The type of object you want to search for (user)
             count (int): The amount of users you want returned.
-            cursor (int): The the offset of users from 0 you want to get.
+            cursor (int): TikTok's own value for the next page. The format depends on the
+                endpoint and can change. Most people should leave this alone and raise count.
 
         Returns:
             async iterator/generator: Yields TikTokApi.video objects.
@@ -94,21 +99,26 @@ class Search:
                     resp, "TikTok returned an invalid response."
                 )
 
+            items = _get_data(resp, f"{obj_type}_list", found) or []
             if obj_type == "user":
-                for user in resp.get("user_list", []):
+                for user in items:
                     sec_uid = user.get("user_info").get("sec_uid")
-                    uid = user.get("user_info").get("user_id")
+                    uid = user.get("user_info").get("uid")
                     username = user.get("user_info").get("unique_id")
                     yield Search.parent.user(
                         sec_uid=sec_uid, user_id=uid, username=username
                     )
                     found += 1
+                    if found >= count:
+                        return
             elif obj_type == "item":
-                for video in resp.get("item_list", []):
+                for video in items:
                     yield Search.parent.video(data=video)
                     found += 1
+                    if found >= count:
+                        return
 
-            if not resp.get("has_more", False):
+            if not found or not resp.get("has_more", False):
                 return
 
             cursor = resp.get("cursor")

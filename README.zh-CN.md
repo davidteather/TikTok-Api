@@ -26,19 +26,19 @@
         </div>
     </a>
     <br>
-    <a href="https://go.eulerstream.com/tiktok-api-img" target="_blank">
-        <img src="https://raw.githubusercontent.com/davidteather/TikTok-Api/main/imgs/eulerstream.png" width="100" alt="Euler Stream API">
-        <b></b>
-        <div>
-         <b>Euler Stream</b> 是面向<b>企业与代理机构</b>的 #1 TikTok API 数据提供商，已被 30,000+ 客户信任。我们专注于快速、稳定的 API，并提供世界一流的文档与 SDK。
-        </div>
-    </a>
-    <br>
     <a href="https://www.importly.io/?utm_source=tiktok-api&utm_medium=sponsorship&utm_campaign=library-readme&utm_content=zh-cn" target="_blank">
         <img src="https://raw.githubusercontent.com/davidteather/TikTok-Api/main/imgs/importly.png" width="100" alt="Importly">
         <b></b>
         <div>
          <b>在服务器上被拦截？</b> Importly 通过一个 API，从 TikTok、YouTube 等 1,000+ 个网站下载视频、字幕文本和元数据。免费试用。
+        </div>
+    </a>
+    <br>
+    <a href="https://tikhub.io/?utm_source=github&utm_medium=readme&utm_campaign=tiktok_api&ref=github_davidteather_tiktokapi" target="_blank">
+        <img src="https://raw.githubusercontent.com/davidteather/TikTok-Api/main/imgs/tikhub.png" width="100" alt="TikHub API">
+        <b></b>
+        <div>
+         <b>TikHub API Marketplace</b> 提供 1,400+ 个 API 端点，覆盖 15+ 个社交平台，<br>包括 TikTok、Instagram、Threads、X、Reddit 等，每 1,000 次请求仅需 1 美元。
         </div>
     </a>
     <br>
@@ -152,6 +152,10 @@ async def trending_videos():
 if __name__ == "__main__":
     asyncio.run(trending_videos())
 ```
+
+如需获取更多结果，请增大 `count`。例如，`api.user(username="therock").videos(count=100)` 会逐页请求，直到获取 100 个视频，或 TikTok 表示没有更多内容为止。
+
+大多数人应保持 `cursor` 不变。它是 TikTok 自己用于获取下一页的值，不一定是偏移量，其格式因接口而异，并且可能会变化。
 
 在仓库根目录下，使用 `-m` 方式可直接运行示例脚本：
 

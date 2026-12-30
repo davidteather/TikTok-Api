@@ -3,6 +3,8 @@ import os
 import logging
 import pytest
 
+pytestmark = pytest.mark.live
+
 ms_token = os.environ.get("ms_token", None)
 headless = os.environ.get("headless", "True").lower() == "true"
 

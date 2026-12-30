@@ -1,0 +1,69 @@
+{
+ "cursor": "1124",
+ "extra": {
+  "fatal_item_ids": [],
+  "logid": "text125",
+  "now": 7
+ },
+ "hasMore": true,
+ "log_pb": {
+  "impr_id": "text125"
+ },
+ "playList": [
+  {
+   "cover": "https://example.com/126",
+   "creator": {
+    "avatarLarger": "https://example.com/127",
+    "avatarMedium": "https://example.com/128",
+    "avatarThumb": "https://example.com/129",
+    "ftc": false,
+    "id": "1130",
+    "isADVirtual": false,
+    "nickname": "text131",
+    "openFavorite": false,
+    "privateAccount": true,
+    "relation": 0,
+    "secUid": "text132",
+    "secret": true,
+    "shortDramaCreator": {},
+    "signature": "text133",
+    "uniqueId": "text134",
+    "verified": false
+   },
+   "id": "1135",
+   "mixId": "1135",
+   "mixName": "text136",
+   "name": "text136",
+   "videoCount": 7
+  },
+  {
+   "cover": "https://example.com/137",
+   "creator": {
+    "avatarLarger": "https://example.com/127",
+    "avatarMedium": "https://example.com/128",
+    "avatarThumb": "https://example.com/129",
+    "ftc": false,
+    "id": "1130",
+    "isADVirtual": false,
+    "nickname": "text131",
+    "openFavorite": false,
+    "privateAccount": true,
+    "relation": 0,
+    "secUid": "text132",
+    "secret": true,
+    "shortDramaCreator": {},
+    "signature": "text133",
+    "uniqueId": "text134",
+    "verified": false
+   },
+   "id": "1138",
+   "mixId": "1138",
+   "mixName": "text139",
+   "name": "text139",
+   "videoCount": 7
+  }
+ ],
+ "statusCode": 0,
+ "status_code": 0,
+ "status_msg": ""
+}

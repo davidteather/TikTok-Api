@@ -26,19 +26,19 @@ These sponsors have paid to be placed here or are my own affiliate links which I
         </div>
     </a>
     <br>
-    <a href="https://go.eulerstream.com/tiktok-api-img" target="_blank">
-        <img src="https://raw.githubusercontent.com/davidteather/TikTok-Api/main/imgs/eulerstream.png" width="100" alt="Euler Stream API">
-        <b></b>
-        <div>
-         <b>Euler Stream</b> is the #1 provider of TikTok API data for <b>Enterprises & Agencies</b>, trusted by 30,000+ customers. Our focus is on quick, stable APIs with world-class documentation & SDKs.
-        </div>
-    </a>
-    <br>
     <a href="https://www.importly.io/?utm_source=tiktok-api&utm_medium=sponsorship&utm_campaign=library-readme" target="_blank">
         <img src="https://raw.githubusercontent.com/davidteather/TikTok-Api/main/imgs/importly.png" width="100" alt="Importly">
         <b></b>
         <div>
          <b>Getting blocked on your server?</b> Importly downloads videos, transcripts and metadata from TikTok, YouTube and 1,000+ other sites through one API. Free to try.
+        </div>
+    </a>
+    <br>
+    <a href="https://tikhub.io/?utm_source=github&utm_medium=readme&utm_campaign=tiktok_api&ref=github_davidteather_tiktokapi" target="_blank">
+        <img src="https://raw.githubusercontent.com/davidteather/TikTok-Api/main/imgs/tikhub.png" width="100" alt="TikHub API">
+        <b></b>
+        <div>
+         <b>TikHub API Marketplace</b> offers 1,400+ API endpoints across 15+ social platforms,<br>including TikTok, Instagram, Threads, X, Reddit, etc., for just $1 per 1,000 requests.
         </div>
     </a>
     <br>
@@ -138,6 +138,10 @@ async def trending_videos():
 if __name__ == "__main__":
     asyncio.run(trending_videos())
 ```
+
+To get more results, raise `count`. For example, `api.user(username="therock").videos(count=100)` requests pages until it has 100 videos or TikTok says there are no more.
+
+Most people should leave `cursor` alone. It is TikTok's own value for the next page, not always an offset. Its format depends on the endpoint and can change.
 
 To directly run the example scripts from the repository root, use the `-m` option on python.
 

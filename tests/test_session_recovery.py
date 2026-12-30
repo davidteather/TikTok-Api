@@ -10,6 +10,8 @@ import os
 from TikTokApi import TikTokApi
 from playwright.async_api import Error as PlaywrightError
 
+pytestmark = pytest.mark.live
+
 
 # Test configuration
 @pytest.fixture

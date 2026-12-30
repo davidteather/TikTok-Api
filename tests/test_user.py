@@ -2,6 +2,8 @@ from TikTokApi import TikTokApi
 import os
 import pytest
 
+pytestmark = pytest.mark.live
+
 username = "charlidamelio"
 user_id = "5831967"
 sec_uid = "MS4wLjABAAAA-VASjiXTh7wDDyXvjk10VFhMWUAoxr8bgfO1kAL1-9s"

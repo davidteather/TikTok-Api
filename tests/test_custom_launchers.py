@@ -7,6 +7,8 @@ import pytest
 
 from TikTokApi.stealth.stealth import stealth_async
 
+pytestmark = pytest.mark.live
+
 
 @pytest.mark.asyncio
 async def test_browser_context_factory():

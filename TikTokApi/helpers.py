@@ -6,7 +6,7 @@ import random
 
 def extract_video_id_from_url(url, headers={}, proxy=None):
     url = requests.head(
-        url=url, allow_redirects=True, headers=headers, proxies=proxy
+        url=url, allow_redirects=True, headers=headers, proxies=proxy, timeout=10
     ).url
     if "@" in url and "/video/" in url:
         return url.split("/video/")[1].split("?")[0]
@@ -35,3 +35,15 @@ def requests_cookie_to_playwright_cookie(req_c):
     if req_c.expires:
         c["expires"] = req_c.expires
     return c
+
+
+def _get_data(response, key, found=0):
+    data = response.get(key)
+    error_code = response.get("statusCode") or response.get("status_code")
+    if error_code and not data and not found:
+        raise InvalidResponseException(
+            response,
+            "TikTok returned an error. This may not exist or may not be public.",
+            error_code=error_code,
+        )
+    return data

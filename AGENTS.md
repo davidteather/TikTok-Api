@@ -1,0 +1,51 @@
+# AGENTS.md
+
+Rules for every coding agent working in this repository.
+
+## What this is
+
+TikTok-Api is an unofficial Python wrapper for TikTok.com, published on PyPI as `TikTokApi`. It drives a Playwright browser and makes requests from inside the page. It supports Python 3.9 and later.
+
+## Boundaries
+
+- The library is read-only. Do not add posting, login or other authenticated routes.
+- Do not add captcha solving.
+- Detection evasion, such as hiding headless mode, is allowed when public data needs it. Keep it small and show with a live before/after test that it helps.
+- Proxy selection and formatting belong in the `proxyproviders` package, not here.
+- Do not merge, tag or release. A maintainer does that.
+- Never commit or paste an `ms_token`, cookie, proxy credential, browser profile or local path. This includes pull requests and issues.
+
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `TikTokApi/tiktok.py` | Sessions, request signing and `make_request` |
+| `TikTokApi/api/` | One class for each kind of object. They call `make_request`, except for video URLs, `Video.info()` and `Video.bytes()`, which download directly |
+| `TikTokApi/helpers.py` | URL and cookie helpers |
+| `tests/unit/` | Offline tests that use canned responses |
+| `tests/test_*.py` | Mostly live tests, marked `live` |
+| `.sphinx/` | The documentation site, built from docstrings |
+| `.agents/skills/` | Skills. `.claude/skills` links here |
+
+The version is in `setup.py`, `.sphinx/conf.py` and `CITATION.cff`. Change them together, and only for a release.
+
+## Test
+
+```sh
+pip install -r requirements.txt pytest pytest-asyncio
+pytest
+```
+
+- `pytest` runs the offline tests. They need no network, browser or token.
+- `ms_token=... pytest -m live` runs the live tests. They can fail because of TikTok rather than the code.
+- A bug fix comes with an offline test that fails without the fix.
+- After changing anything in `TikTokApi/`, use the `verify-live` skill and put its table in the pull request.
+- Never say something works against TikTok when it was only tested offline.
+
+## Change
+
+- Make the smallest correct change. Leave formatting, imports and unrelated code alone.
+- Public method signatures, `as_dict` and yielded types are used by many people. Say so in the pull request when one changes.
+- `count` is a hard cap in every method that takes it. `cursor` is TikTok's own value, not always an offset.
+- Dependency ranges are in both `requirements.txt` and `setup.py`. Change both.
+- When you hit a roadblock that the next person will hit too, fix it in the script or skill that ran into it.

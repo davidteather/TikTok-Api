@@ -436,7 +436,7 @@ class TikTokApi:
         self,
         num_sessions: int = 5,
         headless: bool = True,
-        ms_tokens: list[str] | None = None,
+        ms_tokens: str | list[str] | None = None,
         proxies: list[dict[str, Any] | ProxySettings] | None = None,
         proxy_provider: Optional[ProxyProvider] = None,
         proxy_algorithm: Optional[Algorithm] = None,
@@ -465,7 +465,7 @@ class TikTokApi:
         Args:
             num_sessions (int): The amount of sessions you want to create.
             headless (bool): Whether or not you want the browser to be headless.
-            ms_tokens (list[str]): A list of msTokens to use for the sessions, you can get these from your cookies after visiting TikTok.
+            ms_tokens (str | list[str]): One msToken or a list of msTokens to use for the sessions, you can get these from your cookies after visiting TikTok.
                                    If you don't provide any, the sessions will try to get them themselves, but this is not guaranteed to work.
             proxies (list): **DEPRECATED - Use proxy_provider instead.** A list of proxies to use for the sessions.
                            This parameter is maintained for backwards compatibility but will be removed in a future version.
@@ -507,6 +507,9 @@ class TikTokApi:
             and allow you to perform custom actions on the page before the session is created.
             You can find examples in the test file: tests/test_custom_launchers.py
         """
+        if ms_tokens and isinstance(ms_tokens, str):
+            ms_tokens = [ms_tokens]
+
         self._session_recovery_enabled = enable_session_recovery
         self._proxy_provider = proxy_provider
         self._proxy_algorithm = proxy_algorithm
@@ -521,6 +524,7 @@ class TikTokApi:
         if browser_context_factory is not None:
             self.browser = await browser_context_factory(self.playwright)
         elif browser == "chromium":
+            hide_headless = headless and "user_agent" not in context_options
             if headless and override_browser_args is None:
                 override_browser_args = ["--headless=new"]
                 headless = False  # managed by the arg
@@ -530,6 +534,14 @@ class TikTokApi:
                 proxy=random_choice(proxies),
                 executable_path=executable_path,
             )
+            if hide_headless:
+                page = await self.browser.new_page()
+                user_agent = await page.evaluate("navigator.userAgent")
+                await page.close()
+                context_options = {
+                    **context_options,
+                    "user_agent": user_agent.replace("HeadlessChrome", "Chrome"),
+                }
         elif browser == "firefox":
             self.browser = await self.playwright.firefox.launch(
                 headless=headless,
@@ -741,14 +753,7 @@ class TikTokApi:
             await self._mark_session_invalid(session)
             raise
 
-    async def generate_x_bogus(self, url: str, **kwargs):
-        """Generate the X-Bogus header for a url"""
-        try:
-            _, session = await self._get_valid_session_index(**kwargs)
-        except Exception:
-            # Fallback to old method for backwards compatibility
-            _, session = self._get_session(**kwargs)
-
+    async def _wait_for_page_signing(self, session: TikTokPlaywrightSession):
         max_attempts = 5
         attempts = 0
         while attempts < max_attempts:
@@ -775,9 +780,19 @@ class TikTokApi:
                 await session.page.goto(random.choice(try_urls))
             except PlaywrightError as e:
                 # Session died
-                self.logger.error(f"Session died during x-bogus generation: {e}")
+                self.logger.error(f"Session died waiting for page signing: {e}")
                 await self._mark_session_invalid(session)
                 raise
+
+    async def generate_x_bogus(self, url: str, **kwargs):
+        """Generate the X-Bogus header for a url"""
+        try:
+            _, session = await self._get_valid_session_index(**kwargs)
+        except Exception:
+            # Fallback to old method for backwards compatibility
+            _, session = self._get_session(**kwargs)
+
+        await self._wait_for_page_signing(session)
 
         try:
             result = await session.page.evaluate(
@@ -853,30 +868,16 @@ class TikTokApi:
         else:
             headers = session.headers
 
-        # get msToken
-        if params.get("msToken") is None:
-            # try to get msToken from session
-            if session.ms_token is not None:
-                params["msToken"] = session.ms_token
-            else:
-                # we'll try to read it from cookies
-                cookies = await self.get_session_cookies(session)
-                ms_token = cookies.get("msToken")
-                if ms_token is None:
-                    self.logger.warn(
-                        "Failed to get msToken from cookies, trying to make the request anyway (probably will fail)"
-                    )
-                params["msToken"] = ms_token
-
-        encoded_params = f"{url}?{urlencode(params, safe='=', quote_via=quote)}"
-        signed_url = await self.sign_url(encoded_params, session_index=i)
+        params = {k: v for k, v in params.items() if k not in ("msToken", "X-Bogus")}
+        request_url = f"{url}?{urlencode(params, safe='=', quote_via=quote)}"
+        await self._wait_for_page_signing(session)
 
         retry_count = 0
         while retry_count < retries:
             retry_count += 1
             try:
                 result = await self.run_fetch_script(
-                    signed_url, headers=headers, session_index=i
+                    request_url, headers=headers, session_index=i
                 )
 
                 if result is None:
@@ -896,7 +897,9 @@ class TikTokApi:
                 except json.decoder.JSONDecodeError:
                     if retry_count == retries:
                         self.logger.error(f"Failed to decode json response: {result}")
-                        raise InvalidJSONException()
+                        raise InvalidJSONException(
+                            result, "TikTok returned invalid JSON."
+                        )
 
                     self.logger.info(
                         f"Failed a request, retrying ({retry_count}/{retries})"
@@ -917,6 +920,7 @@ class TikTokApi:
                     # Get a new valid session for the retry
                     try:
                         i, session = await self._get_valid_session_index(**kwargs)
+                        await self._wait_for_page_signing(session)
                     except Exception as session_error:
                         self.logger.error(
                             f"Failed to get valid session: {session_error}"
