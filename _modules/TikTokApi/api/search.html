@@ -158,139 +158,140 @@ data-aria-dark="Switch to auto color mode">
       <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12"><article class="yue" role="main">
           <h1>Source code for TikTokApi.api.search</h1><div class="highlight"><pre>
 <span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
-</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">urlencode</span>
+</span><span data-line="2">
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">AsyncIterator</span>
-</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">.user</span><span class="w"> </span><span class="kn">import</span> <span class="n">User</span>
+</span><span data-line="4">
 </span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">..exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">InvalidResponseException</span>
 </span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">..helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">_get_data</span>
-</span><span data-line="7">
-</span><span data-line="8"><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-</span><span data-line="9">    <span class="kn">from</span><span class="w"> </span><span class="nn">..tiktok</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
-</span><span data-line="10">
+</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">.user</span><span class="w"> </span><span class="kn">import</span> <span class="n">User</span>
+</span><span data-line="8">
+</span><span data-line="9"><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+</span><span data-line="10">    <span class="kn">from</span><span class="w"> </span><span class="nn">..tiktok</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
 </span><span data-line="11">
+</span><span data-line="12">
 <div class="viewcode-block" id="Search">
 <a class="viewcode-back" href="../../../api/search.html#TikTokApi.api.search.Search">[docs]</a>
-</span><span data-line="12"><span class="k">class</span><span class="w"> </span><span class="nc">Search</span><span class="p">:</span>
-</span><span data-line="13"><span class="w">    </span><span class="sd">"""Contains static methods about searching TikTok for a phrase."""</span>
-</span><span data-line="14">
-</span><span data-line="15">    <span class="n">parent</span><span class="p">:</span> <span class="n">TikTokApi</span>
-</span><span data-line="16">
+</span><span data-line="13"><span class="k">class</span><span class="w"> </span><span class="nc">Search</span><span class="p">:</span>
+</span><span data-line="14"><span class="w">    </span><span class="sd">"""Contains static methods about searching TikTok for a phrase."""</span>
+</span><span data-line="15">
+</span><span data-line="16">    <span class="n">parent</span><span class="p">:</span> <span class="n">TikTokApi</span>
+</span><span data-line="17">
 <div class="viewcode-block" id="Search.users">
 <a class="viewcode-back" href="../../../api/search.html#TikTokApi.api.search.Search.users">[docs]</a>
-</span><span data-line="17">    <span class="nd">@staticmethod</span>
-</span><span data-line="18">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">users</span><span class="p">(</span><span class="n">search_term</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">User</span><span class="p">]:</span>
-</span><span data-line="19"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="20"><span class="sd">        Searches for users.</span>
-</span><span data-line="21">
-</span><span data-line="22"><span class="sd">        Note: If this returns nothing, try an ms_token from a browser that has already searched on TikTok.</span>
-</span><span data-line="23">
-</span><span data-line="24"><span class="sd">        Args:</span>
-</span><span data-line="25"><span class="sd">            search_term (str): The phrase you want to search for.</span>
-</span><span data-line="26"><span class="sd">            count (int): The amount of users you want returned.</span>
-</span><span data-line="27"><span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
-</span><span data-line="28"><span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
-</span><span data-line="29"><span class="sd">                On 2026-12-29 it was a running count (10, 20, 30).</span>
-</span><span data-line="30">
-</span><span data-line="31"><span class="sd">        Returns:</span>
-</span><span data-line="32"><span class="sd">            async iterator/generator: Yields TikTokApi.user objects.</span>
-</span><span data-line="33">
-</span><span data-line="34"><span class="sd">        Raises:</span>
-</span><span data-line="35"><span class="sd">            EmptyResponseException: If TikTok refuses the request.</span>
-</span><span data-line="36"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
-</span><span data-line="37">
-</span><span data-line="38"><span class="sd">        Example:</span>
-</span><span data-line="39"><span class="sd">            .. code-block:: python</span>
-</span><span data-line="40">
-</span><span data-line="41"><span class="sd">                async for user in api.search.users('david teather'):</span>
-</span><span data-line="42"><span class="sd">                    print(user.username)</span>
-</span><span data-line="43"><span class="sd">        """</span>
-</span><span data-line="44">        <span class="k">async</span> <span class="k">for</span> <span class="n">user</span> <span class="ow">in</span> <span class="n">Search</span><span class="o">.</span><span class="n">search_type</span><span class="p">(</span>
-</span><span data-line="45">            <span class="n">search_term</span><span class="p">,</span> <span class="s2">"user"</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="n">count</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="n">cursor</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
-</span><span data-line="46">        <span class="p">):</span>
-</span><span data-line="47">            <span class="k">yield</span> <span class="n">user</span></div>
+</span><span data-line="18">    <span class="nd">@staticmethod</span>
+</span><span data-line="19">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">users</span><span class="p">(</span><span class="n">search_term</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">User</span><span class="p">]:</span>
+</span><span data-line="20"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="21"><span class="sd">        Searches for users.</span>
+</span><span data-line="22">
+</span><span data-line="23"><span class="sd">        Note: If this returns nothing, try an ms_token from a browser that has already searched on TikTok.</span>
+</span><span data-line="24">
+</span><span data-line="25"><span class="sd">        Args:</span>
+</span><span data-line="26"><span class="sd">            search_term (str): The phrase you want to search for.</span>
+</span><span data-line="27"><span class="sd">            count (int): The amount of users you want returned.</span>
+</span><span data-line="28"><span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
+</span><span data-line="29"><span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
+</span><span data-line="30"><span class="sd">                On 2026-12-29 it was a running count (10, 20, 30).</span>
+</span><span data-line="31">
+</span><span data-line="32"><span class="sd">        Returns:</span>
+</span><span data-line="33"><span class="sd">            async iterator/generator: Yields TikTokApi.user objects.</span>
+</span><span data-line="34">
+</span><span data-line="35"><span class="sd">        Raises:</span>
+</span><span data-line="36"><span class="sd">            EmptyResponseException: If TikTok refuses the request.</span>
+</span><span data-line="37"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
+</span><span data-line="38">
+</span><span data-line="39"><span class="sd">        Example:</span>
+</span><span data-line="40"><span class="sd">            .. code-block:: python</span>
+</span><span data-line="41">
+</span><span data-line="42"><span class="sd">                async for user in api.search.users('david teather'):</span>
+</span><span data-line="43"><span class="sd">                    print(user.username)</span>
+</span><span data-line="44"><span class="sd">        """</span>
+</span><span data-line="45">        <span class="k">async</span> <span class="k">for</span> <span class="n">user</span> <span class="ow">in</span> <span class="n">Search</span><span class="o">.</span><span class="n">search_type</span><span class="p">(</span>
+</span><span data-line="46">            <span class="n">search_term</span><span class="p">,</span> <span class="s2">"user"</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="n">count</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="n">cursor</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
+</span><span data-line="47">        <span class="p">):</span>
+</span><span data-line="48">            <span class="k">yield</span> <span class="n">user</span></div>
 
-</span><span data-line="48">
+</span><span data-line="49">
 <div class="viewcode-block" id="Search.search_type">
 <a class="viewcode-back" href="../../../api/search.html#TikTokApi.api.search.Search.search_type">[docs]</a>
-</span><span data-line="49">    <span class="nd">@staticmethod</span>
-</span><span data-line="50">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">search_type</span><span class="p">(</span>
-</span><span data-line="51">        <span class="n">search_term</span><span class="p">,</span> <span class="n">obj_type</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
-</span><span data-line="52">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">:</span>
-</span><span data-line="53"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="54"><span class="sd">        Searches for a specific type of object. But you shouldn't use this directly, use the other methods.</span>
-</span><span data-line="55">
-</span><span data-line="56"><span class="sd">        Note: If this returns nothing, try an ms_token from a browser that has already searched on TikTok.</span>
-</span><span data-line="57"><span class="sd">        Note: Only user search is supported. The Examples page searches for videos with make_request().</span>
-</span><span data-line="58">
-</span><span data-line="59"><span class="sd">        Args:</span>
-</span><span data-line="60"><span class="sd">            search_term (str): The phrase you want to search for.</span>
-</span><span data-line="61"><span class="sd">            obj_type (str): The type of object you want to search for (user)</span>
-</span><span data-line="62"><span class="sd">            count (int): The amount of users you want returned.</span>
-</span><span data-line="63"><span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
-</span><span data-line="64"><span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
-</span><span data-line="65">
-</span><span data-line="66"><span class="sd">        Returns:</span>
-</span><span data-line="67"><span class="sd">            async iterator/generator: Yields TikTokApi.user objects.</span>
-</span><span data-line="68">
-</span><span data-line="69"><span class="sd">        Raises:</span>
-</span><span data-line="70"><span class="sd">            EmptyResponseException: If TikTok refuses the request.</span>
-</span><span data-line="71"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
-</span><span data-line="72">
-</span><span data-line="73"><span class="sd">        Example:</span>
-</span><span data-line="74"><span class="sd">            .. code-block:: python</span>
-</span><span data-line="75">
-</span><span data-line="76"><span class="sd">                async for user in api.search.search_type('david teather', 'user'):</span>
-</span><span data-line="77"><span class="sd">                    print(user.username)</span>
-</span><span data-line="78"><span class="sd">        """</span>
-</span><span data-line="79">        <span class="n">found</span> <span class="o">=</span> <span class="mi">0</span>
-</span><span data-line="80">        <span class="n">search_id</span> <span class="o">=</span> <span class="s2">""</span>
-</span><span data-line="81">        <span class="k">while</span> <span class="n">found</span> <span class="o">&lt;</span> <span class="n">count</span><span class="p">:</span>
-</span><span data-line="82">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="83">                <span class="s2">"keyword"</span><span class="p">:</span> <span class="n">search_term</span><span class="p">,</span>
-</span><span data-line="84">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">cursor</span><span class="p">,</span>
-</span><span data-line="85">                <span class="s2">"from_page"</span><span class="p">:</span> <span class="s2">"search"</span><span class="p">,</span>
-</span><span data-line="86">                <span class="s2">"web_search_code"</span><span class="p">:</span> <span class="s2">"""{"tiktok":{"client_params_x":{"search_engine":{"ies_mt_user_live_video_card_use_libra":1,"mt_search_general_user_live_card":1}},"search_server":</span><span class="si">{}</span><span class="s2">}}"""</span><span class="p">,</span>
-</span><span data-line="87">            <span class="p">}</span>
-</span><span data-line="88">
-</span><span data-line="89">            <span class="k">if</span> <span class="n">search_id</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">:</span>
-</span><span data-line="90">                <span class="n">params</span><span class="p">[</span><span class="s2">"search_id"</span><span class="p">]</span> <span class="o">=</span> <span class="n">search_id</span>
-</span><span data-line="91">
-</span><span data-line="92">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="n">Search</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
-</span><span data-line="93">                <span class="n">url</span><span class="o">=</span><span class="sa">f</span><span class="s2">"https://www.tiktok.com/api/search/</span><span class="si">{</span><span class="n">obj_type</span><span class="si">}</span><span class="s2">/full/"</span><span class="p">,</span>
-</span><span data-line="94">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
-</span><span data-line="95">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
-</span><span data-line="96">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
-</span><span data-line="97">            <span class="p">)</span>
-</span><span data-line="98">
-</span><span data-line="99">            <span class="k">if</span> <span class="n">resp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="100">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
-</span><span data-line="101">                    <span class="n">resp</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span>
-</span><span data-line="102">                <span class="p">)</span>
-</span><span data-line="103">
-</span><span data-line="104">            <span class="n">items</span> <span class="o">=</span> <span class="n">_get_data</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">obj_type</span><span class="si">}</span><span class="s2">_list"</span><span class="p">,</span> <span class="n">found</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
-</span><span data-line="105">            <span class="k">if</span> <span class="n">obj_type</span> <span class="o">==</span> <span class="s2">"user"</span><span class="p">:</span>
-</span><span data-line="106">                <span class="k">for</span> <span class="n">user</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
-</span><span data-line="107">                    <span class="n">sec_uid</span> <span class="o">=</span> <span class="n">user</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"user_info"</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sec_uid"</span><span class="p">)</span>
-</span><span data-line="108">                    <span class="n">uid</span> <span class="o">=</span> <span class="n">user</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"user_info"</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"uid"</span><span class="p">)</span>
-</span><span data-line="109">                    <span class="n">username</span> <span class="o">=</span> <span class="n">user</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"user_info"</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unique_id"</span><span class="p">)</span>
-</span><span data-line="110">                    <span class="k">yield</span> <span class="n">Search</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">user</span><span class="p">(</span>
-</span><span data-line="111">                        <span class="n">sec_uid</span><span class="o">=</span><span class="n">sec_uid</span><span class="p">,</span> <span class="n">user_id</span><span class="o">=</span><span class="n">uid</span><span class="p">,</span> <span class="n">username</span><span class="o">=</span><span class="n">username</span>
-</span><span data-line="112">                    <span class="p">)</span>
-</span><span data-line="113">                    <span class="n">found</span> <span class="o">+=</span> <span class="mi">1</span>
-</span><span data-line="114">                    <span class="k">if</span> <span class="n">found</span> <span class="o">&gt;=</span> <span class="n">count</span><span class="p">:</span>
-</span><span data-line="115">                        <span class="k">return</span>
-</span><span data-line="116">            <span class="k">elif</span> <span class="n">obj_type</span> <span class="o">==</span> <span class="s2">"item"</span><span class="p">:</span>
-</span><span data-line="117">                <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
-</span><span data-line="118">                    <span class="k">yield</span> <span class="n">Search</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span>
-</span><span data-line="119">                    <span class="n">found</span> <span class="o">+=</span> <span class="mi">1</span>
-</span><span data-line="120">                    <span class="k">if</span> <span class="n">found</span> <span class="o">&gt;=</span> <span class="n">count</span><span class="p">:</span>
-</span><span data-line="121">                        <span class="k">return</span>
-</span><span data-line="122">
-</span><span data-line="123">            <span class="k">if</span> <span class="ow">not</span> <span class="n">found</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"has_more"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-</span><span data-line="124">                <span class="k">return</span>
-</span><span data-line="125">
-</span><span data-line="126">            <span class="n">cursor</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cursor"</span><span class="p">)</span>
-</span><span data-line="127">            <span class="n">search_id</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"rid"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span></div>
+</span><span data-line="50">    <span class="nd">@staticmethod</span>
+</span><span data-line="51">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">search_type</span><span class="p">(</span>
+</span><span data-line="52">        <span class="n">search_term</span><span class="p">,</span> <span class="n">obj_type</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
+</span><span data-line="53">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">:</span>
+</span><span data-line="54"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="55"><span class="sd">        Searches for a specific type of object. But you shouldn't use this directly, use the other methods.</span>
+</span><span data-line="56">
+</span><span data-line="57"><span class="sd">        Note: If this returns nothing, try an ms_token from a browser that has already searched on TikTok.</span>
+</span><span data-line="58"><span class="sd">        Note: Only user search is supported. The Examples page searches for videos with make_request().</span>
+</span><span data-line="59">
+</span><span data-line="60"><span class="sd">        Args:</span>
+</span><span data-line="61"><span class="sd">            search_term (str): The phrase you want to search for.</span>
+</span><span data-line="62"><span class="sd">            obj_type (str): The type of object you want to search for (user)</span>
+</span><span data-line="63"><span class="sd">            count (int): The amount of users you want returned.</span>
+</span><span data-line="64"><span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
+</span><span data-line="65"><span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
+</span><span data-line="66">
+</span><span data-line="67"><span class="sd">        Returns:</span>
+</span><span data-line="68"><span class="sd">            async iterator/generator: Yields TikTokApi.user objects.</span>
+</span><span data-line="69">
+</span><span data-line="70"><span class="sd">        Raises:</span>
+</span><span data-line="71"><span class="sd">            EmptyResponseException: If TikTok refuses the request.</span>
+</span><span data-line="72"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
+</span><span data-line="73">
+</span><span data-line="74"><span class="sd">        Example:</span>
+</span><span data-line="75"><span class="sd">            .. code-block:: python</span>
+</span><span data-line="76">
+</span><span data-line="77"><span class="sd">                async for user in api.search.search_type('david teather', 'user'):</span>
+</span><span data-line="78"><span class="sd">                    print(user.username)</span>
+</span><span data-line="79"><span class="sd">        """</span>
+</span><span data-line="80">        <span class="n">found</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span data-line="81">        <span class="n">search_id</span> <span class="o">=</span> <span class="s2">""</span>
+</span><span data-line="82">        <span class="k">while</span> <span class="n">found</span> <span class="o">&lt;</span> <span class="n">count</span><span class="p">:</span>
+</span><span data-line="83">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="84">                <span class="s2">"keyword"</span><span class="p">:</span> <span class="n">search_term</span><span class="p">,</span>
+</span><span data-line="85">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">cursor</span><span class="p">,</span>
+</span><span data-line="86">                <span class="s2">"from_page"</span><span class="p">:</span> <span class="s2">"search"</span><span class="p">,</span>
+</span><span data-line="87">                <span class="s2">"web_search_code"</span><span class="p">:</span> <span class="s2">"""{"tiktok":{"client_params_x":{"search_engine":{"ies_mt_user_live_video_card_use_libra":1,"mt_search_general_user_live_card":1}},"search_server":</span><span class="si">{}</span><span class="s2">}}"""</span><span class="p">,</span>
+</span><span data-line="88">            <span class="p">}</span>
+</span><span data-line="89">
+</span><span data-line="90">            <span class="k">if</span> <span class="n">search_id</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">:</span>
+</span><span data-line="91">                <span class="n">params</span><span class="p">[</span><span class="s2">"search_id"</span><span class="p">]</span> <span class="o">=</span> <span class="n">search_id</span>
+</span><span data-line="92">
+</span><span data-line="93">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="n">Search</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
+</span><span data-line="94">                <span class="n">url</span><span class="o">=</span><span class="sa">f</span><span class="s2">"https://www.tiktok.com/api/search/</span><span class="si">{</span><span class="n">obj_type</span><span class="si">}</span><span class="s2">/full/"</span><span class="p">,</span>
+</span><span data-line="95">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
+</span><span data-line="96">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
+</span><span data-line="97">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
+</span><span data-line="98">            <span class="p">)</span>
+</span><span data-line="99">
+</span><span data-line="100">            <span class="k">if</span> <span class="n">resp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="101">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
+</span><span data-line="102">                    <span class="n">resp</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span>
+</span><span data-line="103">                <span class="p">)</span>
+</span><span data-line="104">
+</span><span data-line="105">            <span class="n">items</span> <span class="o">=</span> <span class="n">_get_data</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">obj_type</span><span class="si">}</span><span class="s2">_list"</span><span class="p">,</span> <span class="n">found</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+</span><span data-line="106">            <span class="k">if</span> <span class="n">obj_type</span> <span class="o">==</span> <span class="s2">"user"</span><span class="p">:</span>
+</span><span data-line="107">                <span class="k">for</span> <span class="n">user</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
+</span><span data-line="108">                    <span class="n">sec_uid</span> <span class="o">=</span> <span class="n">user</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"user_info"</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"sec_uid"</span><span class="p">)</span>
+</span><span data-line="109">                    <span class="n">uid</span> <span class="o">=</span> <span class="n">user</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"user_info"</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"uid"</span><span class="p">)</span>
+</span><span data-line="110">                    <span class="n">username</span> <span class="o">=</span> <span class="n">user</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"user_info"</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unique_id"</span><span class="p">)</span>
+</span><span data-line="111">                    <span class="k">yield</span> <span class="n">Search</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">user</span><span class="p">(</span>
+</span><span data-line="112">                        <span class="n">sec_uid</span><span class="o">=</span><span class="n">sec_uid</span><span class="p">,</span> <span class="n">user_id</span><span class="o">=</span><span class="n">uid</span><span class="p">,</span> <span class="n">username</span><span class="o">=</span><span class="n">username</span>
+</span><span data-line="113">                    <span class="p">)</span>
+</span><span data-line="114">                    <span class="n">found</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span data-line="115">                    <span class="k">if</span> <span class="n">found</span> <span class="o">&gt;=</span> <span class="n">count</span><span class="p">:</span>
+</span><span data-line="116">                        <span class="k">return</span>
+</span><span data-line="117">            <span class="k">elif</span> <span class="n">obj_type</span> <span class="o">==</span> <span class="s2">"item"</span><span class="p">:</span>
+</span><span data-line="118">                <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
+</span><span data-line="119">                    <span class="k">yield</span> <span class="n">Search</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span>
+</span><span data-line="120">                    <span class="n">found</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span data-line="121">                    <span class="k">if</span> <span class="n">found</span> <span class="o">&gt;=</span> <span class="n">count</span><span class="p">:</span>
+</span><span data-line="122">                        <span class="k">return</span>
+</span><span data-line="123">
+</span><span data-line="124">            <span class="k">if</span> <span class="ow">not</span> <span class="n">found</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"has_more"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+</span><span data-line="125">                <span class="k">return</span>
+</span><span data-line="126">
+</span><span data-line="127">            <span class="n">cursor</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cursor"</span><span class="p">)</span>
+</span><span data-line="128">            <span class="n">search_id</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"rid"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span></div>
 </div>
 
 </span></pre></div>

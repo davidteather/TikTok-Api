@@ -30,7 +30,7 @@ The id of the comment
 
 <a id="TikTokApi.api.comment.Comment.author"></a>
 
-#### author *: ClassVar[[User](user.html.md#TikTokApi.api.user.User)]*
+#### author *: [User](user.html.md#TikTokApi.api.user.User)*
 
 The author of the comment
 

@@ -5,9 +5,10 @@ Each script runs on its own. Save it and run it with `python`. The scripts use y
 ## Trending videos
 
 ```python
-from TikTokApi import TikTokApi
 import asyncio
 import os
+
+from TikTokApi import TikTokApi
 
 ms_token = os.environ.get("ms_token", None)  # set your own ms_token
 
@@ -32,9 +33,10 @@ if __name__ == "__main__":
 ## User profile, videos and playlists
 
 ```python
-from TikTokApi import TikTokApi
 import asyncio
 import os
+
+from TikTokApi import TikTokApi
 
 ms_token = os.environ.get("ms_token", None)  # set your own ms_token
 
@@ -66,9 +68,10 @@ if __name__ == "__main__":
 ## Video details and download
 
 ```python
-from TikTokApi import TikTokApi
 import asyncio
 import os
+
+from TikTokApi import TikTokApi
 
 ms_token = os.environ.get("ms_token", None)  # set your own ms_token
 
@@ -103,9 +106,10 @@ if __name__ == "__main__":
 ## Comments and replies
 
 ```python
-from TikTokApi import TikTokApi
 import asyncio
 import os
+
+from TikTokApi import TikTokApi
 
 video_id = 7248300636498890011
 ms_token = os.environ.get("ms_token", None)  # set your own ms_token
@@ -133,9 +137,10 @@ if __name__ == "__main__":
 ## Hashtag videos
 
 ```python
-from TikTokApi import TikTokApi
 import asyncio
 import os
+
+from TikTokApi import TikTokApi
 
 ms_token = os.environ.get("ms_token", None)  # set your own ms_token
 
@@ -161,9 +166,10 @@ if __name__ == "__main__":
 ## Sound videos
 
 ```python
-from TikTokApi import TikTokApi
 import asyncio
 import os
+
+from TikTokApi import TikTokApi
 
 ms_token = os.environ.get("ms_token", None)  # set your own ms_token
 sound_id = "7016547803243022337"
@@ -189,9 +195,10 @@ if __name__ == "__main__":
 ## Playlists
 
 ```python
-from TikTokApi import TikTokApi
 import asyncio
 import os
+
+from TikTokApi import TikTokApi
 
 ms_token = os.environ.get("ms_token", None)  # set your own ms_token
 
@@ -219,9 +226,10 @@ if __name__ == "__main__":
 If this returns nothing, set an [`ms_token`](ms-token.md) from a browser that has already searched on TikTok.
 
 ```python
-from TikTokApi import TikTokApi
 import asyncio
 import os
+
+from TikTokApi import TikTokApi
 
 ms_token = os.environ.get(
     "ms_token", None
@@ -249,9 +257,10 @@ if __name__ == "__main__":
 There is no built-in method for this, so it calls the endpoint with `make_request()`.
 
 ```python
-from TikTokApi import TikTokApi
 import asyncio
 import os
+
+from TikTokApi import TikTokApi
 
 ms_token = os.environ.get("ms_token", None)  # set your own ms_token
 

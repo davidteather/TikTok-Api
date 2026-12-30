@@ -160,7 +160,7 @@ data-aria-dark="Switch to auto color mode">
 <span></span><span data-line="1"><span class="c1"># -*- coding: utf-8 -*-</span>
 </span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span>
-</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Dict</span>
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span>
 </span><span data-line="5">
 </span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">playwright.async_api</span><span class="w"> </span><span class="kn">import</span> <span class="n">Page</span> <span class="k">as</span> <span class="n">AsyncPage</span>
 </span><span data-line="7">
@@ -179,9 +179,9 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="20"><span class="kn">from</span><span class="w"> </span><span class="nn">.js.navigator_plugins</span><span class="w"> </span><span class="kn">import</span> <span class="n">navigator_plugins</span>
 </span><span data-line="21"><span class="kn">from</span><span class="w"> </span><span class="nn">.js.navigator_userAgent</span><span class="w"> </span><span class="kn">import</span> <span class="n">navigator_userAgent</span>
 </span><span data-line="22"><span class="kn">from</span><span class="w"> </span><span class="nn">.js.navigator_vendor</span><span class="w"> </span><span class="kn">import</span> <span class="n">navigator_vendor</span>
-</span><span data-line="23"><span class="kn">from</span><span class="w"> </span><span class="nn">.js.webgl_vendor</span><span class="w"> </span><span class="kn">import</span> <span class="n">webgl_vendor</span>
-</span><span data-line="24"><span class="kn">from</span><span class="w"> </span><span class="nn">.js.window_outerdimensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">window_outerdimensions</span>
-</span><span data-line="25"><span class="kn">from</span><span class="w"> </span><span class="nn">.js.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">utils</span>
+</span><span data-line="23"><span class="kn">from</span><span class="w"> </span><span class="nn">.js.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">utils</span>
+</span><span data-line="24"><span class="kn">from</span><span class="w"> </span><span class="nn">.js.webgl_vendor</span><span class="w"> </span><span class="kn">import</span> <span class="n">webgl_vendor</span>
+</span><span data-line="25"><span class="kn">from</span><span class="w"> </span><span class="nn">.js.window_outerdimensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">window_outerdimensions</span>
 </span><span data-line="26">
 </span><span data-line="27"><span class="n">SCRIPTS</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
 </span><span data-line="28">    <span class="s2">"chrome_csi"</span><span class="p">:</span> <span class="n">chrome_csi</span><span class="p">,</span>
@@ -250,9 +250,9 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="89">    <span class="n">vendor</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Intel Inc."</span>
 </span><span data-line="90">    <span class="n">renderer</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Intel Iris OpenGL Engine"</span>
 </span><span data-line="91">    <span class="n">nav_vendor</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Google Inc."</span>
-</span><span data-line="92">    <span class="n">nav_user_agent</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="93">    <span class="n">nav_platform</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="94">    <span class="n">languages</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"en-US"</span><span class="p">,</span> <span class="s2">"en"</span><span class="p">)</span>
+</span><span data-line="92">    <span class="n">nav_user_agent</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="93">    <span class="n">nav_platform</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="94">    <span class="n">languages</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"en-US"</span><span class="p">,</span> <span class="s2">"en"</span><span class="p">)</span>
 </span><span data-line="95">    <span class="n">runOnInsecureOrigins</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 </span><span data-line="96">
 </span><span data-line="97">    <span class="nd">@property</span>
@@ -311,7 +311,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="149">
 <div class="viewcode-block" id="stealth_async">
 <a class="viewcode-back" href="../../../TikTokApi.stealth.html#TikTokApi.stealth.stealth.stealth_async">[docs]</a>
-</span><span data-line="150"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stealth_async</span><span class="p">(</span><span class="n">page</span><span class="p">:</span> <span class="n">AsyncPage</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">StealthConfig</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+</span><span data-line="150"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stealth_async</span><span class="p">(</span><span class="n">page</span><span class="p">:</span> <span class="n">AsyncPage</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">StealthConfig</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
 </span><span data-line="151"><span class="w">    </span><span class="sd">"""stealth the page"""</span>
 </span><span data-line="152">    <span class="k">for</span> <span class="n">script</span> <span class="ow">in</span> <span class="p">(</span><span class="n">config</span> <span class="ow">or</span> <span class="n">StealthConfig</span><span class="p">())</span><span class="o">.</span><span class="n">enabled_scripts</span><span class="p">:</span>
 </span><span data-line="153">        <span class="k">await</span> <span class="n">page</span><span class="o">.</span><span class="n">add_init_script</span><span class="p">(</span><span class="n">script</span><span class="p">)</span></div>

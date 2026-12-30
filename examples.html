@@ -211,113 +211,15 @@ data-aria-dark="Switch to auto color mode">
 <p>Each script runs on its own. Save it and run it with <code class="docutils literal notranslate"><span class="pre">python</span></code>. The scripts use your <a class="reference internal" href="ms-token.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ms_token</span></code></span></a> if you set one, but you don't need to. They all come from the <a class="reference external" href="https://github.com/davidteather/TikTok-Api/tree/main/examples">examples folder</a>.</p>
 <section id="trending-videos">
 <h2>Trending videos<a class="headerlink" href="#trending-videos" title="Link to this heading">#</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
-</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-</span><span data-line="4">
-</span><span data-line="5"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set your own ms_token</span>
-</span><span data-line="6">
-</span><span data-line="7">
-</span><span data-line="8"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">trending_videos</span><span class="p">():</span>
-</span><span data-line="9">    <span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
-</span><span data-line="10">        <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span>
-</span><span data-line="11">            <span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="n">ms_token</span><span class="p">],</span>
-</span><span data-line="12">            <span class="n">num_sessions</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-</span><span data-line="13">            <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-</span><span data-line="14">            <span class="n">browser</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"TIKTOK_BROWSER"</span><span class="p">,</span> <span class="s2">"chromium"</span><span class="p">),</span>
-</span><span data-line="15">        <span class="p">)</span>
-</span><span data-line="16">        <span class="k">async</span> <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">api</span><span class="o">.</span><span class="n">trending</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
-</span><span data-line="17">            <span class="nb">print</span><span class="p">(</span><span class="n">video</span><span class="p">)</span>
-</span><span data-line="18">            <span class="nb">print</span><span class="p">(</span><span class="n">video</span><span class="o">.</span><span class="n">as_dict</span><span class="p">)</span>
-</span><span data-line="19">
-</span><span data-line="20">
-</span><span data-line="21"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-</span><span data-line="22">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">trending_videos</span><span class="p">())</span>
-</span></pre></div>
-</div>
-</section>
-<section id="user-profile-videos-and-playlists">
-<h2>User profile, videos and playlists<a class="headerlink" href="#user-profile-videos-and-playlists" title="Link to this heading">#</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
-</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-</span><span data-line="4">
-</span><span data-line="5"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set your own ms_token</span>
-</span><span data-line="6">
-</span><span data-line="7">
-</span><span data-line="8"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">user_example</span><span class="p">():</span>
-</span><span data-line="9">    <span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
-</span><span data-line="10">        <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span>
-</span><span data-line="11">            <span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="n">ms_token</span><span class="p">],</span>
-</span><span data-line="12">            <span class="n">num_sessions</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-</span><span data-line="13">            <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-</span><span data-line="14">            <span class="n">browser</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"TIKTOK_BROWSER"</span><span class="p">,</span> <span class="s2">"chromium"</span><span class="p">),</span>
-</span><span data-line="15">        <span class="p">)</span>
-</span><span data-line="16">        <span class="n">user</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="s2">"therock"</span><span class="p">)</span>
-</span><span data-line="17">        <span class="n">user_data</span> <span class="o">=</span> <span class="k">await</span> <span class="n">user</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
-</span><span data-line="18">        <span class="nb">print</span><span class="p">(</span><span class="n">user_data</span><span class="p">)</span>
-</span><span data-line="19">
-</span><span data-line="20">        <span class="k">async</span> <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">user</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
-</span><span data-line="21">            <span class="nb">print</span><span class="p">(</span><span class="n">video</span><span class="p">)</span>
-</span><span data-line="22">            <span class="nb">print</span><span class="p">(</span><span class="n">video</span><span class="o">.</span><span class="n">as_dict</span><span class="p">)</span>
-</span><span data-line="23">
-</span><span data-line="24">        <span class="k">async</span> <span class="k">for</span> <span class="n">playlist</span> <span class="ow">in</span> <span class="n">user</span><span class="o">.</span><span class="n">playlists</span><span class="p">():</span>
-</span><span data-line="25">            <span class="nb">print</span><span class="p">(</span><span class="n">playlist</span><span class="p">)</span>
-</span><span data-line="26">
-</span><span data-line="27">
-</span><span data-line="28"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-</span><span data-line="29">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">user_example</span><span class="p">())</span>
-</span></pre></div>
-</div>
-</section>
-<section id="video-details-and-download">
-<h2>Video details and download<a class="headerlink" href="#video-details-and-download" title="Link to this heading">#</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
-</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-</span><span data-line="4">
-</span><span data-line="5"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set your own ms_token</span>
-</span><span data-line="6">
-</span><span data-line="7">
-</span><span data-line="8"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_video_example</span><span class="p">():</span>
-</span><span data-line="9">    <span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
-</span><span data-line="10">        <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span>
-</span><span data-line="11">            <span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="n">ms_token</span><span class="p">],</span>
-</span><span data-line="12">            <span class="n">num_sessions</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-</span><span data-line="13">            <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-</span><span data-line="14">            <span class="n">browser</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"TIKTOK_BROWSER"</span><span class="p">,</span> <span class="s2">"chromium"</span><span class="p">),</span>
-</span><span data-line="15">        <span class="p">)</span>
-</span><span data-line="16">        <span class="n">video</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">video</span><span class="p">(</span>
-</span><span data-line="17">            <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/@davidteathercodes/video/7074717081563942186"</span>
-</span><span data-line="18">        <span class="p">)</span>
-</span><span data-line="19">
-</span><span data-line="20">        <span class="k">async</span> <span class="k">for</span> <span class="n">related_video</span> <span class="ow">in</span> <span class="n">video</span><span class="o">.</span><span class="n">related_videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
-</span><span data-line="21">            <span class="nb">print</span><span class="p">(</span><span class="n">related_video</span><span class="p">)</span>
-</span><span data-line="22">            <span class="nb">print</span><span class="p">(</span><span class="n">related_video</span><span class="o">.</span><span class="n">as_dict</span><span class="p">)</span>
-</span><span data-line="23">
-</span><span data-line="24">        <span class="n">video_info</span> <span class="o">=</span> <span class="k">await</span> <span class="n">video</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>  <span class="c1"># is HTML request, so avoid using this too much</span>
-</span><span data-line="25">        <span class="nb">print</span><span class="p">(</span><span class="n">video_info</span><span class="p">)</span>
-</span><span data-line="26">        <span class="n">video_bytes</span> <span class="o">=</span> <span class="k">await</span> <span class="n">video</span><span class="o">.</span><span class="n">bytes</span><span class="p">()</span>
-</span><span data-line="27">        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"video.mp4"</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-</span><span data-line="28">            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">video_bytes</span><span class="p">)</span>
-</span><span data-line="29">
-</span><span data-line="30">
-</span><span data-line="31"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-</span><span data-line="32">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">get_video_example</span><span class="p">())</span>
-</span></pre></div>
-</div>
-</section>
-<section id="comments-and-replies">
-<h2>Comments and replies<a class="headerlink" href="#comments-and-replies" title="Link to this heading">#</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
-</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-</span><span data-line="4">
-</span><span data-line="5"><span class="n">video_id</span> <span class="o">=</span> <span class="mi">7248300636498890011</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
+</span><span data-line="5">
 </span><span data-line="6"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set your own ms_token</span>
 </span><span data-line="7">
 </span><span data-line="8">
-</span><span data-line="9"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_comments</span><span class="p">():</span>
+</span><span data-line="9"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">trending_videos</span><span class="p">():</span>
 </span><span data-line="10">    <span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
 </span><span data-line="11">        <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span>
 </span><span data-line="12">            <span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="n">ms_token</span><span class="p">],</span>
@@ -325,57 +227,27 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="14">            <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
 </span><span data-line="15">            <span class="n">browser</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"TIKTOK_BROWSER"</span><span class="p">,</span> <span class="s2">"chromium"</span><span class="p">),</span>
 </span><span data-line="16">        <span class="p">)</span>
-</span><span data-line="17">        <span class="n">video</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">video_id</span><span class="p">)</span>
-</span><span data-line="18">        <span class="k">async</span> <span class="k">for</span> <span class="n">comment</span> <span class="ow">in</span> <span class="n">video</span><span class="o">.</span><span class="n">comments</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
-</span><span data-line="19">            <span class="nb">print</span><span class="p">(</span><span class="n">comment</span><span class="o">.</span><span class="n">author</span><span class="o">.</span><span class="n">username</span><span class="p">,</span> <span class="n">comment</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
-</span><span data-line="20">            <span class="k">async</span> <span class="k">for</span> <span class="n">reply</span> <span class="ow">in</span> <span class="n">comment</span><span class="o">.</span><span class="n">replies</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">5</span><span class="p">):</span>
-</span><span data-line="21">                <span class="nb">print</span><span class="p">(</span><span class="s2">"   "</span><span class="p">,</span> <span class="n">reply</span><span class="o">.</span><span class="n">author</span><span class="o">.</span><span class="n">username</span><span class="p">,</span> <span class="n">reply</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
-</span><span data-line="22">
-</span><span data-line="23">
-</span><span data-line="24"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-</span><span data-line="25">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">get_comments</span><span class="p">())</span>
-</span></pre></div>
-</div>
-</section>
-<section id="hashtag-videos">
-<h2>Hashtag videos<a class="headerlink" href="#hashtag-videos" title="Link to this heading">#</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
-</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-</span><span data-line="4">
-</span><span data-line="5"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set your own ms_token</span>
-</span><span data-line="6">
-</span><span data-line="7">
-</span><span data-line="8"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_hashtag_videos</span><span class="p">():</span>
-</span><span data-line="9">    <span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
-</span><span data-line="10">        <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span>
-</span><span data-line="11">            <span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="n">ms_token</span><span class="p">],</span>
-</span><span data-line="12">            <span class="n">num_sessions</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-</span><span data-line="13">            <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-</span><span data-line="14">            <span class="n">browser</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"TIKTOK_BROWSER"</span><span class="p">,</span> <span class="s2">"chromium"</span><span class="p">),</span>
-</span><span data-line="15">        <span class="p">)</span>
-</span><span data-line="16">        <span class="n">tag</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">hashtag</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"funny"</span><span class="p">)</span>
-</span><span data-line="17">        <span class="k">async</span> <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">tag</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
+</span><span data-line="17">        <span class="k">async</span> <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">api</span><span class="o">.</span><span class="n">trending</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
 </span><span data-line="18">            <span class="nb">print</span><span class="p">(</span><span class="n">video</span><span class="p">)</span>
 </span><span data-line="19">            <span class="nb">print</span><span class="p">(</span><span class="n">video</span><span class="o">.</span><span class="n">as_dict</span><span class="p">)</span>
 </span><span data-line="20">
 </span><span data-line="21">
 </span><span data-line="22"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-</span><span data-line="23">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">get_hashtag_videos</span><span class="p">())</span>
+</span><span data-line="23">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">trending_videos</span><span class="p">())</span>
 </span></pre></div>
 </div>
 </section>
-<section id="sound-videos">
-<h2>Sound videos<a class="headerlink" href="#sound-videos" title="Link to this heading">#</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
-</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-</span><span data-line="4">
-</span><span data-line="5"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set your own ms_token</span>
-</span><span data-line="6"><span class="n">sound_id</span> <span class="o">=</span> <span class="s2">"7016547803243022337"</span>
+<section id="user-profile-videos-and-playlists">
+<h2>User profile, videos and playlists<a class="headerlink" href="#user-profile-videos-and-playlists" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set your own ms_token</span>
 </span><span data-line="7">
 </span><span data-line="8">
-</span><span data-line="9"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">sound_videos</span><span class="p">():</span>
+</span><span data-line="9"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">user_example</span><span class="p">():</span>
 </span><span data-line="10">    <span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
 </span><span data-line="11">        <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span>
 </span><span data-line="12">            <span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="n">ms_token</span><span class="p">],</span>
@@ -383,57 +255,73 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="14">            <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
 </span><span data-line="15">            <span class="n">browser</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"TIKTOK_BROWSER"</span><span class="p">,</span> <span class="s2">"chromium"</span><span class="p">),</span>
 </span><span data-line="16">        <span class="p">)</span>
-</span><span data-line="17">        <span class="k">async</span> <span class="k">for</span> <span class="n">sound</span> <span class="ow">in</span> <span class="n">api</span><span class="o">.</span><span class="n">sound</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">sound_id</span><span class="p">)</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
-</span><span data-line="18">            <span class="nb">print</span><span class="p">(</span><span class="n">sound</span><span class="p">)</span>
-</span><span data-line="19">            <span class="nb">print</span><span class="p">(</span><span class="n">sound</span><span class="o">.</span><span class="n">as_dict</span><span class="p">)</span>
+</span><span data-line="17">        <span class="n">user</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="s2">"therock"</span><span class="p">)</span>
+</span><span data-line="18">        <span class="n">user_data</span> <span class="o">=</span> <span class="k">await</span> <span class="n">user</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+</span><span data-line="19">        <span class="nb">print</span><span class="p">(</span><span class="n">user_data</span><span class="p">)</span>
 </span><span data-line="20">
-</span><span data-line="21">
-</span><span data-line="22"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-</span><span data-line="23">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">sound_videos</span><span class="p">())</span>
+</span><span data-line="21">        <span class="k">async</span> <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">user</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
+</span><span data-line="22">            <span class="nb">print</span><span class="p">(</span><span class="n">video</span><span class="p">)</span>
+</span><span data-line="23">            <span class="nb">print</span><span class="p">(</span><span class="n">video</span><span class="o">.</span><span class="n">as_dict</span><span class="p">)</span>
+</span><span data-line="24">
+</span><span data-line="25">        <span class="k">async</span> <span class="k">for</span> <span class="n">playlist</span> <span class="ow">in</span> <span class="n">user</span><span class="o">.</span><span class="n">playlists</span><span class="p">():</span>
+</span><span data-line="26">            <span class="nb">print</span><span class="p">(</span><span class="n">playlist</span><span class="p">)</span>
+</span><span data-line="27">
+</span><span data-line="28">
+</span><span data-line="29"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span data-line="30">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">user_example</span><span class="p">())</span>
 </span></pre></div>
 </div>
 </section>
-<section id="playlists">
-<h2>Playlists<a class="headerlink" href="#playlists" title="Link to this heading">#</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
-</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-</span><span data-line="4">
-</span><span data-line="5"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set your own ms_token</span>
-</span><span data-line="6">
+<section id="video-details-and-download">
+<h2>Video details and download<a class="headerlink" href="#video-details-and-download" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set your own ms_token</span>
 </span><span data-line="7">
-</span><span data-line="8"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">user_example</span><span class="p">():</span>
-</span><span data-line="9">    <span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
-</span><span data-line="10">        <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span><span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="n">ms_token</span><span class="p">],</span> <span class="n">num_sessions</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-</span><span data-line="11">        <span class="n">user</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="s2">"therock"</span><span class="p">)</span>
-</span><span data-line="12">
-</span><span data-line="13">        <span class="k">async</span> <span class="k">for</span> <span class="n">playlist</span> <span class="ow">in</span> <span class="n">user</span><span class="o">.</span><span class="n">playlists</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
-</span><span data-line="14">            <span class="nb">print</span><span class="p">(</span><span class="n">playlist</span><span class="p">)</span>
-</span><span data-line="15">            <span class="nb">print</span><span class="p">(</span><span class="n">playlist</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
-</span><span data-line="16">
-</span><span data-line="17">            <span class="k">async</span> <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">playlist</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
-</span><span data-line="18">                <span class="nb">print</span><span class="p">(</span><span class="n">video</span><span class="p">)</span>
-</span><span data-line="19">                <span class="nb">print</span><span class="p">(</span><span class="n">video</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+</span><span data-line="8">
+</span><span data-line="9"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_video_example</span><span class="p">():</span>
+</span><span data-line="10">    <span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
+</span><span data-line="11">        <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span>
+</span><span data-line="12">            <span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="n">ms_token</span><span class="p">],</span>
+</span><span data-line="13">            <span class="n">num_sessions</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+</span><span data-line="14">            <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+</span><span data-line="15">            <span class="n">browser</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"TIKTOK_BROWSER"</span><span class="p">,</span> <span class="s2">"chromium"</span><span class="p">),</span>
+</span><span data-line="16">        <span class="p">)</span>
+</span><span data-line="17">        <span class="n">video</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">video</span><span class="p">(</span>
+</span><span data-line="18">            <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/@davidteathercodes/video/7074717081563942186"</span>
+</span><span data-line="19">        <span class="p">)</span>
 </span><span data-line="20">
-</span><span data-line="21">
-</span><span data-line="22"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-</span><span data-line="23">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">user_example</span><span class="p">())</span>
+</span><span data-line="21">        <span class="k">async</span> <span class="k">for</span> <span class="n">related_video</span> <span class="ow">in</span> <span class="n">video</span><span class="o">.</span><span class="n">related_videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+</span><span data-line="22">            <span class="nb">print</span><span class="p">(</span><span class="n">related_video</span><span class="p">)</span>
+</span><span data-line="23">            <span class="nb">print</span><span class="p">(</span><span class="n">related_video</span><span class="o">.</span><span class="n">as_dict</span><span class="p">)</span>
+</span><span data-line="24">
+</span><span data-line="25">        <span class="n">video_info</span> <span class="o">=</span> <span class="k">await</span> <span class="n">video</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>  <span class="c1"># is HTML request, so avoid using this too much</span>
+</span><span data-line="26">        <span class="nb">print</span><span class="p">(</span><span class="n">video_info</span><span class="p">)</span>
+</span><span data-line="27">        <span class="n">video_bytes</span> <span class="o">=</span> <span class="k">await</span> <span class="n">video</span><span class="o">.</span><span class="n">bytes</span><span class="p">()</span>
+</span><span data-line="28">        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"video.mp4"</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+</span><span data-line="29">            <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">video_bytes</span><span class="p">)</span>
+</span><span data-line="30">
+</span><span data-line="31">
+</span><span data-line="32"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span data-line="33">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">get_video_example</span><span class="p">())</span>
 </span></pre></div>
 </div>
 </section>
-<section id="search-users">
-<h2>Search users<a class="headerlink" href="#search-users" title="Link to this heading">#</a></h2>
-<p>If this returns nothing, set an <a class="reference internal" href="ms-token.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ms_token</span></code></span></a> from a browser that has already searched on TikTok.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
-</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-</span><span data-line="4">
-</span><span data-line="5"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
-</span><span data-line="6">    <span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span>
-</span><span data-line="7"><span class="p">)</span>  <span class="c1"># set your own ms_token, needs to have done a search before for this to work</span>
+<section id="comments-and-replies">
+<h2>Comments and replies<a class="headerlink" href="#comments-and-replies" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="n">video_id</span> <span class="o">=</span> <span class="mi">7248300636498890011</span>
+</span><span data-line="7"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set your own ms_token</span>
 </span><span data-line="8">
 </span><span data-line="9">
-</span><span data-line="10"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">search_users</span><span class="p">():</span>
+</span><span data-line="10"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_comments</span><span class="p">():</span>
 </span><span data-line="11">    <span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
 </span><span data-line="12">        <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span>
 </span><span data-line="13">            <span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="n">ms_token</span><span class="p">],</span>
@@ -441,66 +329,187 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="15">            <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
 </span><span data-line="16">            <span class="n">browser</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"TIKTOK_BROWSER"</span><span class="p">,</span> <span class="s2">"chromium"</span><span class="p">),</span>
 </span><span data-line="17">        <span class="p">)</span>
-</span><span data-line="18">        <span class="k">async</span> <span class="k">for</span> <span class="n">user</span> <span class="ow">in</span> <span class="n">api</span><span class="o">.</span><span class="n">search</span><span class="o">.</span><span class="n">users</span><span class="p">(</span><span class="s2">"david teather"</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
-</span><span data-line="19">            <span class="nb">print</span><span class="p">(</span><span class="n">user</span><span class="p">)</span>
-</span><span data-line="20">
+</span><span data-line="18">        <span class="n">video</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">video_id</span><span class="p">)</span>
+</span><span data-line="19">        <span class="k">async</span> <span class="k">for</span> <span class="n">comment</span> <span class="ow">in</span> <span class="n">video</span><span class="o">.</span><span class="n">comments</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
+</span><span data-line="20">            <span class="nb">print</span><span class="p">(</span><span class="n">comment</span><span class="o">.</span><span class="n">author</span><span class="o">.</span><span class="n">username</span><span class="p">,</span> <span class="n">comment</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+</span><span data-line="21">            <span class="k">async</span> <span class="k">for</span> <span class="n">reply</span> <span class="ow">in</span> <span class="n">comment</span><span class="o">.</span><span class="n">replies</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">5</span><span class="p">):</span>
+</span><span data-line="22">                <span class="nb">print</span><span class="p">(</span><span class="s2">"   "</span><span class="p">,</span> <span class="n">reply</span><span class="o">.</span><span class="n">author</span><span class="o">.</span><span class="n">username</span><span class="p">,</span> <span class="n">reply</span><span class="o">.</span><span class="n">text</span><span class="p">)</span>
+</span><span data-line="23">
+</span><span data-line="24">
+</span><span data-line="25"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span data-line="26">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">get_comments</span><span class="p">())</span>
+</span></pre></div>
+</div>
+</section>
+<section id="hashtag-videos">
+<h2>Hashtag videos<a class="headerlink" href="#hashtag-videos" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set your own ms_token</span>
+</span><span data-line="7">
+</span><span data-line="8">
+</span><span data-line="9"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">get_hashtag_videos</span><span class="p">():</span>
+</span><span data-line="10">    <span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
+</span><span data-line="11">        <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span>
+</span><span data-line="12">            <span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="n">ms_token</span><span class="p">],</span>
+</span><span data-line="13">            <span class="n">num_sessions</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+</span><span data-line="14">            <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+</span><span data-line="15">            <span class="n">browser</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"TIKTOK_BROWSER"</span><span class="p">,</span> <span class="s2">"chromium"</span><span class="p">),</span>
+</span><span data-line="16">        <span class="p">)</span>
+</span><span data-line="17">        <span class="n">tag</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">hashtag</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"funny"</span><span class="p">)</span>
+</span><span data-line="18">        <span class="k">async</span> <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">tag</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
+</span><span data-line="19">            <span class="nb">print</span><span class="p">(</span><span class="n">video</span><span class="p">)</span>
+</span><span data-line="20">            <span class="nb">print</span><span class="p">(</span><span class="n">video</span><span class="o">.</span><span class="n">as_dict</span><span class="p">)</span>
 </span><span data-line="21">
-</span><span data-line="22"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-</span><span data-line="23">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">search_users</span><span class="p">())</span>
+</span><span data-line="22">
+</span><span data-line="23"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span data-line="24">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">get_hashtag_videos</span><span class="p">())</span>
+</span></pre></div>
+</div>
+</section>
+<section id="sound-videos">
+<h2>Sound videos<a class="headerlink" href="#sound-videos" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set your own ms_token</span>
+</span><span data-line="7"><span class="n">sound_id</span> <span class="o">=</span> <span class="s2">"7016547803243022337"</span>
+</span><span data-line="8">
+</span><span data-line="9">
+</span><span data-line="10"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">sound_videos</span><span class="p">():</span>
+</span><span data-line="11">    <span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
+</span><span data-line="12">        <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span>
+</span><span data-line="13">            <span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="n">ms_token</span><span class="p">],</span>
+</span><span data-line="14">            <span class="n">num_sessions</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+</span><span data-line="15">            <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+</span><span data-line="16">            <span class="n">browser</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"TIKTOK_BROWSER"</span><span class="p">,</span> <span class="s2">"chromium"</span><span class="p">),</span>
+</span><span data-line="17">        <span class="p">)</span>
+</span><span data-line="18">        <span class="k">async</span> <span class="k">for</span> <span class="n">sound</span> <span class="ow">in</span> <span class="n">api</span><span class="o">.</span><span class="n">sound</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">sound_id</span><span class="p">)</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
+</span><span data-line="19">            <span class="nb">print</span><span class="p">(</span><span class="n">sound</span><span class="p">)</span>
+</span><span data-line="20">            <span class="nb">print</span><span class="p">(</span><span class="n">sound</span><span class="o">.</span><span class="n">as_dict</span><span class="p">)</span>
+</span><span data-line="21">
+</span><span data-line="22">
+</span><span data-line="23"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span data-line="24">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">sound_videos</span><span class="p">())</span>
+</span></pre></div>
+</div>
+</section>
+<section id="playlists">
+<h2>Playlists<a class="headerlink" href="#playlists" title="Link to this heading">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set your own ms_token</span>
+</span><span data-line="7">
+</span><span data-line="8">
+</span><span data-line="9"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">user_example</span><span class="p">():</span>
+</span><span data-line="10">    <span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
+</span><span data-line="11">        <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span><span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="n">ms_token</span><span class="p">],</span> <span class="n">num_sessions</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</span><span data-line="12">        <span class="n">user</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="s2">"therock"</span><span class="p">)</span>
+</span><span data-line="13">
+</span><span data-line="14">        <span class="k">async</span> <span class="k">for</span> <span class="n">playlist</span> <span class="ow">in</span> <span class="n">user</span><span class="o">.</span><span class="n">playlists</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+</span><span data-line="15">            <span class="nb">print</span><span class="p">(</span><span class="n">playlist</span><span class="p">)</span>
+</span><span data-line="16">            <span class="nb">print</span><span class="p">(</span><span class="n">playlist</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="17">
+</span><span data-line="18">            <span class="k">async</span> <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">playlist</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">3</span><span class="p">):</span>
+</span><span data-line="19">                <span class="nb">print</span><span class="p">(</span><span class="n">video</span><span class="p">)</span>
+</span><span data-line="20">                <span class="nb">print</span><span class="p">(</span><span class="n">video</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+</span><span data-line="21">
+</span><span data-line="22">
+</span><span data-line="23"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span data-line="24">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">user_example</span><span class="p">())</span>
+</span></pre></div>
+</div>
+</section>
+<section id="search-users">
+<h2>Search users<a class="headerlink" href="#search-users" title="Link to this heading">#</a></h2>
+<p>If this returns nothing, set an <a class="reference internal" href="ms-token.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ms_token</span></code></span></a> from a browser that has already searched on TikTok.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+</span><span data-line="7">    <span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span>
+</span><span data-line="8"><span class="p">)</span>  <span class="c1"># set your own ms_token, needs to have done a search before for this to work</span>
+</span><span data-line="9">
+</span><span data-line="10">
+</span><span data-line="11"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">search_users</span><span class="p">():</span>
+</span><span data-line="12">    <span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
+</span><span data-line="13">        <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span>
+</span><span data-line="14">            <span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="n">ms_token</span><span class="p">],</span>
+</span><span data-line="15">            <span class="n">num_sessions</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+</span><span data-line="16">            <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+</span><span data-line="17">            <span class="n">browser</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"TIKTOK_BROWSER"</span><span class="p">,</span> <span class="s2">"chromium"</span><span class="p">),</span>
+</span><span data-line="18">        <span class="p">)</span>
+</span><span data-line="19">        <span class="k">async</span> <span class="k">for</span> <span class="n">user</span> <span class="ow">in</span> <span class="n">api</span><span class="o">.</span><span class="n">search</span><span class="o">.</span><span class="n">users</span><span class="p">(</span><span class="s2">"david teather"</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">10</span><span class="p">):</span>
+</span><span data-line="20">            <span class="nb">print</span><span class="p">(</span><span class="n">user</span><span class="p">)</span>
+</span><span data-line="21">
+</span><span data-line="22">
+</span><span data-line="23"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span data-line="24">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">search_users</span><span class="p">())</span>
 </span></pre></div>
 </div>
 </section>
 <section id="search-videos-by-keyword">
 <h2>Search videos by keyword<a class="headerlink" href="#search-videos-by-keyword" title="Link to this heading">#</a></h2>
 <p>There is no built-in method for this, so it calls the endpoint with <code class="docutils literal notranslate"><span class="pre">make_request()</span></code>.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
-</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-</span><span data-line="3"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-</span><span data-line="4">
-</span><span data-line="5"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set your own ms_token</span>
-</span><span data-line="6">
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+</span><span data-line="2"><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+</span><span data-line="3">
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="n">ms_token</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># set your own ms_token</span>
 </span><span data-line="7">
-</span><span data-line="8"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">search_videos</span><span class="p">():</span>
-</span><span data-line="9">    <span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
-</span><span data-line="10">        <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span>
-</span><span data-line="11">            <span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="n">ms_token</span><span class="p">],</span>
-</span><span data-line="12">            <span class="n">num_sessions</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-</span><span data-line="13">            <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-</span><span data-line="14">            <span class="n">browser</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"TIKTOK_BROWSER"</span><span class="p">,</span> <span class="s2">"chromium"</span><span class="p">),</span>
-</span><span data-line="15">        <span class="p">)</span>
-</span><span data-line="16">
-</span><span data-line="17">        <span class="n">keyword</span> <span class="o">=</span> <span class="s2">"funny cats"</span>
-</span><span data-line="18">        <span class="n">cursor</span> <span class="o">=</span> <span class="mi">0</span>
-</span><span data-line="19">        <span class="n">found</span> <span class="o">=</span> <span class="mi">0</span>
-</span><span data-line="20">        <span class="n">max_videos</span> <span class="o">=</span> <span class="mi">30</span>
-</span><span data-line="21">
-</span><span data-line="22">        <span class="n">search_url</span> <span class="o">=</span> <span class="s2">"https://www.tiktok.com/api/search/item/full/"</span>
-</span><span data-line="23">
-</span><span data-line="24">        <span class="k">while</span> <span class="n">found</span> <span class="o">&lt;</span> <span class="n">max_videos</span><span class="p">:</span>
-</span><span data-line="25">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="26">                <span class="s2">"keyword"</span><span class="p">:</span> <span class="n">keyword</span><span class="p">,</span>
-</span><span data-line="27">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
-</span><span data-line="28">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">cursor</span><span class="p">,</span>
-</span><span data-line="29">                <span class="s2">"source"</span><span class="p">:</span> <span class="s2">"search_video"</span><span class="p">,</span>
-</span><span data-line="30">            <span class="p">}</span>
-</span><span data-line="31">
-</span><span data-line="32">            <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="n">search_url</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
-</span><span data-line="33">
-</span><span data-line="34">            <span class="n">videos</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"item_list"</span><span class="p">,</span> <span class="p">[])</span>
-</span><span data-line="35">            <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">videos</span><span class="p">[:</span> <span class="n">max_videos</span> <span class="o">-</span> <span class="n">found</span><span class="p">]:</span>
-</span><span data-line="36">                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Description: </span><span class="si">{</span><span class="n">video</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'desc'</span><span class="p">,</span><span class="w"> </span><span class="s1">'N/A'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="37">                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Author: @</span><span class="si">{</span><span class="n">video</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'author'</span><span class="p">,</span><span class="w"> </span><span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'uniqueId'</span><span class="p">,</span><span class="w"> </span><span class="s1">'N/A'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="38">                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Video ID: </span><span class="si">{</span><span class="n">video</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'id'</span><span class="p">,</span><span class="w"> </span><span class="s1">'N/A'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="39">                <span class="nb">print</span><span class="p">()</span>
-</span><span data-line="40">            <span class="n">found</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">videos</span><span class="p">)</span>
-</span><span data-line="41">
-</span><span data-line="42">            <span class="k">if</span> <span class="ow">not</span> <span class="n">videos</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"has_more"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-</span><span data-line="43">                <span class="k">break</span>
-</span><span data-line="44">            <span class="n">cursor</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cursor"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
-</span><span data-line="45">
+</span><span data-line="8">
+</span><span data-line="9"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">search_videos</span><span class="p">():</span>
+</span><span data-line="10">    <span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
+</span><span data-line="11">        <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span>
+</span><span data-line="12">            <span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="n">ms_token</span><span class="p">],</span>
+</span><span data-line="13">            <span class="n">num_sessions</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+</span><span data-line="14">            <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+</span><span data-line="15">            <span class="n">browser</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="s2">"TIKTOK_BROWSER"</span><span class="p">,</span> <span class="s2">"chromium"</span><span class="p">),</span>
+</span><span data-line="16">        <span class="p">)</span>
+</span><span data-line="17">
+</span><span data-line="18">        <span class="n">keyword</span> <span class="o">=</span> <span class="s2">"funny cats"</span>
+</span><span data-line="19">        <span class="n">cursor</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span data-line="20">        <span class="n">found</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span data-line="21">        <span class="n">max_videos</span> <span class="o">=</span> <span class="mi">30</span>
+</span><span data-line="22">
+</span><span data-line="23">        <span class="n">search_url</span> <span class="o">=</span> <span class="s2">"https://www.tiktok.com/api/search/item/full/"</span>
+</span><span data-line="24">
+</span><span data-line="25">        <span class="k">while</span> <span class="n">found</span> <span class="o">&lt;</span> <span class="n">max_videos</span><span class="p">:</span>
+</span><span data-line="26">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="27">                <span class="s2">"keyword"</span><span class="p">:</span> <span class="n">keyword</span><span class="p">,</span>
+</span><span data-line="28">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
+</span><span data-line="29">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">cursor</span><span class="p">,</span>
+</span><span data-line="30">                <span class="s2">"source"</span><span class="p">:</span> <span class="s2">"search_video"</span><span class="p">,</span>
+</span><span data-line="31">            <span class="p">}</span>
+</span><span data-line="32">
+</span><span data-line="33">            <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="n">search_url</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
+</span><span data-line="34">
+</span><span data-line="35">            <span class="n">videos</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"item_list"</span><span class="p">,</span> <span class="p">[])</span>
+</span><span data-line="36">            <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">videos</span><span class="p">[:</span> <span class="n">max_videos</span> <span class="o">-</span> <span class="n">found</span><span class="p">]:</span>
+</span><span data-line="37">                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Description: </span><span class="si">{</span><span class="n">video</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'desc'</span><span class="p">,</span><span class="w"> </span><span class="s1">'N/A'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="38">                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Author: @</span><span class="si">{</span><span class="n">video</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'author'</span><span class="p">,</span><span class="w"> </span><span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'uniqueId'</span><span class="p">,</span><span class="w"> </span><span class="s1">'N/A'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="39">                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Video ID: </span><span class="si">{</span><span class="n">video</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'id'</span><span class="p">,</span><span class="w"> </span><span class="s1">'N/A'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="40">                <span class="nb">print</span><span class="p">()</span>
+</span><span data-line="41">            <span class="n">found</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">videos</span><span class="p">)</span>
+</span><span data-line="42">
+</span><span data-line="43">            <span class="k">if</span> <span class="ow">not</span> <span class="n">videos</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"has_more"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+</span><span data-line="44">                <span class="k">break</span>
+</span><span data-line="45">            <span class="n">cursor</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cursor"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 </span><span data-line="46">
-</span><span data-line="47"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-</span><span data-line="48">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">search_videos</span><span class="p">())</span>
+</span><span data-line="47">
+</span><span data-line="48"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span data-line="49">    <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">search_videos</span><span class="p">())</span>
 </span></pre></div>
 </div>
 </section>

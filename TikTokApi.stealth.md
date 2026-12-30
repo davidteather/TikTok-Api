@@ -21,7 +21,7 @@ Bot Detection Resources:
 
 <a id="TikTokApi.stealth.stealth.StealthConfig"></a>
 
-### *class* StealthConfig(webdriver: bool = True, webgl_vendor: bool = True, chrome_app: bool = True, chrome_csi: bool = True, chrome_load_times: bool = True, chrome_runtime: bool = True, iframe_content_window: bool = True, media_codecs: bool = True, navigator_hardware_concurrency: int = 4, navigator_languages: bool = False, navigator_permissions: bool = True, navigator_platform: bool = True, navigator_plugins: bool = True, navigator_user_agent: bool = False, navigator_vendor: bool = False, outerdimensions: bool = True, hairline: bool = True, vendor: str = 'Intel Inc.', renderer: str = 'Intel Iris OpenGL Engine', nav_vendor: str = 'Google Inc.', nav_user_agent: str = None, nav_platform: str = None, languages: Tuple[str] = ('en-US', 'en'), runOnInsecureOrigins: bool | None = None)
+### *class* StealthConfig(webdriver: bool = True, webgl_vendor: bool = True, chrome_app: bool = True, chrome_csi: bool = True, chrome_load_times: bool = True, chrome_runtime: bool = True, iframe_content_window: bool = True, media_codecs: bool = True, navigator_hardware_concurrency: int = 4, navigator_languages: bool = False, navigator_permissions: bool = True, navigator_platform: bool = True, navigator_plugins: bool = True, navigator_user_agent: bool = False, navigator_vendor: bool = False, outerdimensions: bool = True, hairline: bool = True, vendor: str = 'Intel Inc.', renderer: str = 'Intel Iris OpenGL Engine', nav_vendor: str = 'Google Inc.', nav_user_agent: str | None = None, nav_platform: str | None = None, languages: Tuple[str, ...] = ('en-US', 'en'), runOnInsecureOrigins: bool | None = None)
 
 Bases: `object`
 
@@ -125,15 +125,15 @@ def enabled_scripts():
 
 <a id="TikTokApi.stealth.stealth.StealthConfig.nav_user_agent"></a>
 
-#### nav_user_agent *: str* *= None*
+#### nav_user_agent *: str | None* *= None*
 
 <a id="TikTokApi.stealth.stealth.StealthConfig.nav_platform"></a>
 
-#### nav_platform *: str* *= None*
+#### nav_platform *: str | None* *= None*
 
 <a id="TikTokApi.stealth.stealth.StealthConfig.languages"></a>
 
-#### languages *: Tuple[str]* *= ('en-US', 'en')*
+#### languages *: Tuple[str, ...]* *= ('en-US', 'en')*
 
 <a id="TikTokApi.stealth.stealth.StealthConfig.runOnInsecureOrigins"></a>
 
@@ -145,6 +145,6 @@ def enabled_scripts():
 
 <a id="TikTokApi.stealth.stealth.stealth_async"></a>
 
-### *async* stealth_async(page: Page, config: [StealthConfig](#TikTokApi.stealth.stealth.StealthConfig) = None)
+### *async* stealth_async(page: Page, config: [StealthConfig](#TikTokApi.stealth.stealth.StealthConfig) | None = None)
 
 stealth the page

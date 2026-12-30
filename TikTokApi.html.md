@@ -12,7 +12,7 @@ The main class. It opens the browser, manages sessions and sends requests. See [
 
 <a id="TikTokApi.tiktok.TikTokApi"></a>
 
-### *class* TikTokApi(logging_level: int = 30, logger_name: str = None)
+### *class* TikTokApi(logging_level: int = 30, logger_name: str | None = None)
 
 The main TikTokApi class that contains all the endpoints.
 
@@ -73,7 +73,7 @@ alias of [`Playlist`](api/playlist.html.md#TikTokApi.api.playlist.Playlist)
 
 <a id="TikTokApi.tiktok.TikTokApi.create_sessions"></a>
 
-#### *async* create_sessions(num_sessions: int = 5, headless: bool = True, ms_tokens: str | list[str] | None = None, proxies: list[dict[str, Any] | ProxySettings] | None = None, proxy_provider: ProxyProvider | None = None, proxy_algorithm: Algorithm | None = None, sleep_after: int = 1, starting_url: str = 'https://www.tiktok.com', context_options: dict[str, Any] = {}, override_browser_args: list[str] | None = None, cookies: list[dict[str, Any]] | None = None, suppress_resource_load_types: list[str] | None = None, browser: str = 'chromium', executable_path: str | None = None, page_factory: Callable[[BrowserContext], Awaitable[Page]] | None = None, browser_context_factory: Callable[[Playwright], Awaitable[BrowserContext]] | None = None, timeout: int = 30000, enable_session_recovery: bool = True, allow_partial_sessions: bool = False, min_sessions: int | None = None)
+#### *async* create_sessions(num_sessions: int = 5, headless: bool = True, ms_tokens: str | list[str] | None = None, proxies: list[dict[str, Any] | ProxySettings] | None = None, proxy_provider: ProxyProvider | None = None, proxy_algorithm: Algorithm | None = None, sleep_after: int = 1, starting_url: str = 'https://www.tiktok.com', context_options: dict[str, Any] | None = None, override_browser_args: list[str] | None = None, cookies: list[dict[str, Any]] | None = None, suppress_resource_load_types: list[str] | None = None, browser: str = 'chromium', executable_path: str | None = None, page_factory: Callable[[BrowserContext], Awaitable[Page]] | None = None, browser_context_factory: Callable[[Playwright], Awaitable[BrowserContext]] | None = None, timeout: int = 30000, enable_session_recovery: bool = True, allow_partial_sessions: bool = False, min_sessions: int | None = None)
 
 Create sessions for use within the TikTokApi class.
 
@@ -190,7 +190,7 @@ Sign a url
 
 <a id="TikTokApi.tiktok.TikTokApi.make_request"></a>
 
-#### *async* make_request(url: str, headers: dict = None, params: dict = None, retries: int = 3, exponential_backoff: bool = True, \*\*kwargs)
+#### *async* make_request(url: str, headers: dict | None = None, params: dict | None = None, retries: int = 3, exponential_backoff: bool = True, \*\*kwargs)
 
 Makes a request to TikTok through a session.
 
@@ -252,7 +252,7 @@ Useful for monitoring and debugging.
 
 <a id="TikTokApi.tiktok.TikTokPlaywrightSession"></a>
 
-### *class* TikTokPlaywrightSession(context: Any, page: Any, proxy: str = None, params: dict = None, headers: dict = None, ms_token: str = None, base_url: str = 'https://www.tiktok.com', is_valid: bool = True)
+### *class* TikTokPlaywrightSession(context: Any, page: Any, proxy: ProxySettings | dict[str, Any] | None = None, params: dict | None = None, headers: dict | None = None, ms_token: str | None = None, base_url: str = 'https://www.tiktok.com', is_valid: bool = True)
 
 A TikTok session using Playwright
 
@@ -266,19 +266,19 @@ A TikTok session using Playwright
 
 <a id="TikTokApi.tiktok.TikTokPlaywrightSession.proxy"></a>
 
-#### proxy *: str* *= None*
+#### proxy *: ProxySettings | dict[str, Any] | None* *= None*
 
 <a id="TikTokApi.tiktok.TikTokPlaywrightSession.params"></a>
 
-#### params *: dict* *= None*
+#### params *: dict | None* *= None*
 
 <a id="TikTokApi.tiktok.TikTokPlaywrightSession.headers"></a>
 
-#### headers *: dict* *= None*
+#### headers *: dict | None* *= None*
 
 <a id="TikTokApi.tiktok.TikTokPlaywrightSession.ms_token"></a>
 
-#### ms_token *: str* *= None*
+#### ms_token *: str | None* *= None*
 
 <a id="TikTokApi.tiktok.TikTokPlaywrightSession.base_url"></a>
 
@@ -358,11 +358,11 @@ The response from TikTok was invalid, or the user, video, hashtag, sound or play
 
 <a id="TikTokApi.helpers.extract_video_id_from_url"></a>
 
-### extract_video_id_from_url(url, headers={}, proxy=None)
+### extract_video_id_from_url(url, headers=None, proxy=None)
 
 <a id="TikTokApi.helpers.random_choice"></a>
 
-### random_choice(choices: list)
+### random_choice(choices: list | None)
 
 Return a random choice from a list, or None if the list is empty
 

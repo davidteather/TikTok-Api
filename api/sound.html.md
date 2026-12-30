@@ -8,7 +8,7 @@ Create one with `api.sound(id="7016547803243022337")`. The ID is the number at t
 
 <a id="TikTokApi.api.sound.Sound"></a>
 
-### *class* Sound(id: str | None = None, data: str | None = None)
+### *class* Sound(id: str | None = None, data: dict | None = None)
 
 Bases: `object`
 
