@@ -36,7 +36,7 @@ async for playlist in user.playlists(count=10):
     print(playlist.name)
 ```
 
-`user.liked()` needs an account with public likes. In a live test in December 2026, TikTok still returned nothing for it.
+`user.liked()` needs an account with public likes. Most accounts keep them private, which gives no videos. They are public when `data["userInfo"]["user"]["openFavorite"]` is true.
 
 ## Videos and comments
 

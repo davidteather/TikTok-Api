@@ -142,6 +142,21 @@ def test_report_shows_types_but_not_values(tmp_path, checks):
     assert "private words" not in report
 
 
+def test_report_names_regressions_and_checks_that_prove_nothing(tmp_path):
+    results = {
+        "main": {"user_liked": "empty", "user_info": "ok", "user_videos": "ok: 3 of 3"},
+        "branch": {"user_liked": "empty", "user_info": "ok", "user_videos": "empty"},
+    }
+    for label, run in results.items():
+        run = {f"library/{name}": result for name, result in run.items()}
+        data = json.dumps({"results": run, "attributes": {}})
+        (tmp_path / f"{label}.json").write_text(data)
+    verify_live.write_report(tmp_path, list(results), ["library"], results["main"])
+    report = (tmp_path / "report.md").read_text()
+    assert "**Worse on branch:** `user_videos`\n" in report
+    assert "**Not ok on any version, proves nothing:** `user_liked`\n" in report
+
+
 @pytest.fixture
 def page():
     page = MagicMock()
