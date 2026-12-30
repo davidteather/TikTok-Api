@@ -13,12 +13,13 @@ Requirements:
 
 import asyncio
 import os
-from TikTokApi import TikTokApi
-from proxyproviders import Webshare, BrightData
-from proxyproviders.algorithms import RoundRobin, Random, First, Algorithm
 from typing import List
+
+from proxyproviders import BrightData, Webshare
+from proxyproviders.algorithms import Algorithm, Random, RoundRobin
 from proxyproviders.models.proxy import Proxy
 
+from TikTokApi import TikTokApi
 
 # Get your ms_token from browser cookies after visiting TikTok
 ms_token = os.environ.get("ms_token", None)

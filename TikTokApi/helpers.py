@@ -1,10 +1,11 @@
-from .exceptions import *
-
-import requests
 import random
 
+import requests
 
-def extract_video_id_from_url(url, headers={}, proxy=None):
+from .exceptions import InvalidResponseException
+
+
+def extract_video_id_from_url(url, headers=None, proxy=None):
     url = requests.head(
         url=url, allow_redirects=True, headers=headers, proxies=proxy, timeout=10
     ).url

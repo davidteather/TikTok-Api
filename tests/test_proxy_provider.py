@@ -1,11 +1,12 @@
-import pytest
 import os
+
+import pytest
 import requests
-from TikTokApi import TikTokApi
 from proxyproviders import ProxyProvider
-from proxyproviders.algorithms import RoundRobin, Random, Algorithm
+from proxyproviders.algorithms import RoundRobin
 from proxyproviders.models.proxy import Proxy, ProxyFormat
-from typing import List
+
+from TikTokApi import TikTokApi
 
 
 def test_proxy_format_playwright_with_auth():
@@ -109,6 +110,6 @@ async def test_proxy_actually_used():
         assert (
             "httpbin.org" in page_content.lower() or "origin" in page_content.lower()
         ), "Page didn't load httpbin.org"
-        assert (
-            our_ip not in page_content
-        ), f"Proxy not being used - detected our own IP: {our_ip}"
+        assert our_ip not in page_content, (
+            f"Proxy not being used - detected our own IP: {our_ip}"
+        )

@@ -1,7 +1,9 @@
-from TikTokApi import TikTokApi
-import os
 import logging
+import os
+
 import pytest
+
+from TikTokApi import TikTokApi
 
 pytestmark = pytest.mark.live
 
@@ -22,7 +24,7 @@ async def test_hashtag_videos():
         )
         tag = api.hashtag(name="funny")
         video_count = 0
-        async for video in tag.videos(count=30):
+        async for _video in tag.videos(count=30):
             video_count += 1
 
         assert video_count >= 30
@@ -41,7 +43,7 @@ async def test_hashtag_videos_multi_page():
         )
         tag = api.hashtag(name="funny", id="5424")
         video_count = 0
-        async for video in tag.videos(count=100):
+        async for _video in tag.videos(count=100):
             video_count += 1
 
         assert video_count >= 30

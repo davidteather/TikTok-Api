@@ -48,6 +48,13 @@ docs = { requires-python = ">=3.13" }
 module-name = "TikTokApi"
 module-root = ""
 
+[tool.ruff.format]
+exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E501"]
+
 [tool.pytest.ini_options]
 addopts = '-m "not live"'
 markers = [

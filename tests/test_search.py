@@ -1,6 +1,8 @@
-from TikTokApi import TikTokApi
 import os
+
 import pytest
+
+from TikTokApi import TikTokApi
 
 pytestmark = pytest.mark.live
 
@@ -20,7 +22,7 @@ async def test_users_single_page():
             headless=headless,
         )
         count = 0
-        async for user in api.search.users("therock", count=10):
+        async for _user in api.search.users("therock", count=10):
             count += 1
 
         assert count >= 10
@@ -41,7 +43,7 @@ async def test_users_multi_page():
             headless=headless,
         )
         count = 0
-        async for user in api.search.users("therock", count=50):
+        async for _user in api.search.users("therock", count=50):
             count += 1
 
         assert count >= 50

@@ -1,9 +1,10 @@
 from __future__ import annotations
+
+from typing import TYPE_CHECKING, AsyncIterator
+
 from ..exceptions import InvalidResponseException
 from ..helpers import _get_data
 from .video import Video
-
-from typing import TYPE_CHECKING, AsyncIterator
 
 if TYPE_CHECKING:
     from ..tiktok import TikTokApi

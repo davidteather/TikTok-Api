@@ -1,6 +1,8 @@
-from TikTokApi import TikTokApi
 import os
+
 import pytest
+
+from TikTokApi import TikTokApi
 
 pytestmark = pytest.mark.live
 
@@ -45,7 +47,7 @@ async def test_user_videos():
         user = api.user(username=username, sec_uid=sec_uid, user_id=user_id)
 
         count = 0
-        async for video in user.videos(count=30):
+        async for _video in user.videos(count=30):
             count += 1
 
         assert count >= 30
@@ -68,7 +70,7 @@ async def test_user_likes():
         )
 
         count = 0
-        async for video in user.liked(count=30):
+        async for _video in user.liked(count=30):
             count += 1
 
         assert count >= 30
@@ -88,7 +90,7 @@ async def test_user_playlists():
         user = api.user(username="mrbeast")
 
         count = 0
-        async for playlist in user.playlists(count=5):
+        async for _playlist in user.playlists(count=5):
             count += 1
 
         assert count >= 5

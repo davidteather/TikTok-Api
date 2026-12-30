@@ -1,7 +1,9 @@
 from __future__ import annotations
-from ..exceptions import *
+
+from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional
+
+from ..exceptions import InvalidResponseException
 from ..helpers import _get_data
-from typing import TYPE_CHECKING, ClassVar, Iterator, Optional
 
 if TYPE_CHECKING:
     from ..tiktok import TikTokApi

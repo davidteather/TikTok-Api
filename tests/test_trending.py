@@ -1,6 +1,8 @@
-from TikTokApi import TikTokApi
 import os
+
 import pytest
+
+from TikTokApi import TikTokApi
 
 pytestmark = pytest.mark.live
 
@@ -20,7 +22,7 @@ async def test_trending():
             headless=headless,
         )
         count = 0
-        async for video in api.trending.videos(count=100):
+        async for _video in api.trending.videos(count=100):
             count += 1
 
         assert count >= 100

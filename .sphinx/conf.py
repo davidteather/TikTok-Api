@@ -7,9 +7,9 @@
 # https://www.sphinx-doc.org/en/main/usage/configuration.html#project-information
 
 import json
+import os
 import re
 import sys
-import os
 
 from docutils import nodes
 
@@ -112,7 +112,9 @@ def sponsors_as_markdown(app, doctree):
     if not app.tags.has("agent"):
         return
     for raw in doctree.findall(nodes.raw):
-        links = re.findall(r'<a href="([^"]+)".*?alt="([^"]+)">(.*?)</a>', raw.astext(), re.S)
+        links = re.findall(
+            r'<a href="([^"]+)".*?alt="([^"]+)">(.*?)</a>', raw.astext(), re.S
+        )
         if links:
             raw["format"] = "markdown"
             raw.children = [

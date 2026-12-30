@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import asyncio
-import logging
 import dataclasses
-from typing import Any, Awaitable, Callable, Optional
-import random
-import time
 import json
+import logging
+import random
+from typing import Any, Awaitable, Callable, Optional
+from urllib.parse import quote, urlencode, urlparse
 
 from playwright.async_api import (
     Browser,
@@ -14,31 +14,28 @@ from playwright.async_api import (
     Page,
     Playwright,
     ProxySettings,
-    async_playwright,
     TimeoutError,
-    Error as PlaywrightError,
+    async_playwright,
 )
-from urllib.parse import urlencode, quote, urlparse
+from playwright.async_api import Error as PlaywrightError
 from proxyproviders import ProxyProvider
 from proxyproviders.algorithms import Algorithm
 from proxyproviders.models.proxy import ProxyFormat
 
-from .stealth import stealth_async
-from .helpers import random_choice
-
+from .api.comment import Comment
+from .api.hashtag import Hashtag
+from .api.playlist import Playlist
+from .api.search import Search
+from .api.sound import Sound
+from .api.trending import Trending
 from .api.user import User
 from .api.video import Video
-from .api.sound import Sound
-from .api.hashtag import Hashtag
-from .api.comment import Comment
-from .api.trending import Trending
-from .api.search import Search
-from .api.playlist import Playlist
-
 from .exceptions import (
-    InvalidJSONException,
     EmptyResponseException,
+    InvalidJSONException,
 )
+from .helpers import random_choice
+from .stealth import stealth_async
 
 
 @dataclasses.dataclass
@@ -314,7 +311,7 @@ class TikTokApi:
         url: str = "https://www.tiktok.com",
         ms_token: str | None = None,
         proxy: dict[str, Any] | ProxySettings | None = None,
-        context_options: dict[str, Any] = {},
+        context_options: dict[str, Any] | None = None,
         sleep_after: int = 1,
         cookies: dict[str, Any] | None = None,
         suppress_resource_load_types: list[str] = None,
@@ -338,7 +335,9 @@ class TikTokApi:
             if browser_context_factory is not None:
                 context = self.browser
             else:
-                context = await self.browser.new_context(proxy=proxy, **context_options)
+                context = await self.browser.new_context(
+                    proxy=proxy, **(context_options or {})
+                )
             if cookies is not None:
                 formatted_cookies = [
                     {"name": k, "value": v, "domain": urlparse(url).netloc, "path": "/"}
@@ -454,7 +453,7 @@ class TikTokApi:
         proxy_algorithm: Optional[Algorithm] = None,
         sleep_after: int = 1,
         starting_url: str = "https://www.tiktok.com",
-        context_options: dict[str, Any] = {},
+        context_options: dict[str, Any] | None = None,
         override_browser_args: list[str] | None = None,
         cookies: list[dict[str, Any]] | None = None,
         suppress_resource_load_types: list[str] | None = None,
@@ -536,6 +535,7 @@ class TikTokApi:
         if browser_context_factory is not None:
             self.browser = await browser_context_factory(self.playwright)
         elif browser == "chromium":
+            context_options = context_options or {}
             hide_headless = headless and "user_agent" not in context_options
             if headless and override_browser_args is None:
                 override_browser_args = ["--headless=new"]
@@ -780,7 +780,7 @@ class TikTokApi:
                 if attempts == max_attempts:
                     raise TimeoutError(
                         f"Failed to load tiktok after {max_attempts} attempts, consider using a proxy"
-                    )
+                    ) from e
 
                 try_urls = [
                     "https://www.tiktok.com/foryou",
@@ -907,12 +907,12 @@ class TikTokApi:
                     if data.get("status_code") != 0:
                         self.logger.error(f"Got an unexpected status code: {data}")
                     return data
-                except json.decoder.JSONDecodeError:
+                except json.decoder.JSONDecodeError as e:
                     if retry_count == retries:
                         self.logger.error(f"Failed to decode json response: {result}")
                         raise InvalidJSONException(
                             result, "TikTok returned invalid JSON."
-                        )
+                        ) from e
 
                     self.logger.info(
                         f"Failed a request, retrying ({retry_count}/{retries})"
