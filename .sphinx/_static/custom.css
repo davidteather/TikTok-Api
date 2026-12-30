@@ -1,3 +1,22 @@
+.badges p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  align-content: start;
+  min-height: 46px;
+}
+@media (max-width: 480px) {
+  .badges p {
+    min-height: 72px;
+  }
+}
+.badges a {
+  display: flex;
+}
+.badges img {
+  height: 20px;
+  margin: 0;
+}
 .sponsors a {
   color: #0b57b0;
   font-size: 0.9375rem;

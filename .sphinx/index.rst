@@ -6,6 +6,13 @@ TikTokApi
 
 An unofficial Python library for reading public data from TikTok: users, videos, comments, hashtags, sounds, playlists and trending.
 
+.. container:: badges
+
+   .. include:: ../README.md
+      :parser: myst_parser.sphinx_
+      :start-after: as well as much more.
+      :end-before: This api is designed
+
 It is **read-only**. It can't post, log in, or read anything you couldn't see on TikTok.com while logged out. It is free and `MIT licensed <https://github.com/davidteather/TikTok-Api/blob/main/LICENSE>`_.
 
 Sponsors
