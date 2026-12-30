@@ -65,7 +65,13 @@ If it worked earlier in the same run, your sessions broke and were closed. Call 
 
 ## Timeouts
 
-You may also see `Failed to load tiktok after 5 attempts`. TikTok's page loaded too slowly. Try `num_sessions=1` first, then another network. The first page load always has a 30 second limit, even if you set `timeout` ([#1054](https://github.com/davidteather/TikTok-Api/issues/1054)).
+You may also see `Failed to load tiktok after 5 attempts`. TikTok's page loaded too slowly, which happens on and off. [#1054](https://github.com/davidteather/TikTok-Api/issues/1054) tracks it. Run your script again with one session and more time:
+
+```python
+await api.create_sessions(num_sessions=1, sleep_after=3, timeout=90000)
+```
+
+This helps when the error mentions `wait_for_load_state`, but it can still time out. The first page load always has a 30 second limit, whatever `timeout` you set. If it keeps failing, try another network.
 
 ## InvalidResponseException
 
