@@ -7,6 +7,29 @@ import pytest
 from TikTokApi import TikTokApi, tiktok
 
 
+@pytest.fixture
+def page():
+    page = MagicMock(url="https://www.tiktok.com", close=AsyncMock())
+    page.evaluate = AsyncMock(return_value="value")
+    page.mouse.move = AsyncMock()
+    page.wait_for_load_state = AsyncMock()
+    return page
+
+
+@pytest.fixture
+def context(monkeypatch):
+    context = MagicMock(add_cookies=AsyncMock(), close=AsyncMock())
+    context.cookies = AsyncMock(
+        return_value=[{"name": "msToken", "value": "page-token"}]
+    )
+    monkeypatch.setattr(
+        tiktok,
+        "async_playwright",
+        lambda: MagicMock(start=AsyncMock(return_value=MagicMock(stop=AsyncMock()))),
+    )
+    return context
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "ms_tokens, allowed, sent",
@@ -21,22 +44,8 @@ from TikTokApi import TikTokApi, tiktok
     ],
 )
 async def test_ms_tokens_accepts_a_string_or_a_list(
-    monkeypatch, ms_tokens, allowed, sent
+    page, context, ms_tokens, allowed, sent
 ):
-    page = MagicMock(url="https://www.tiktok.com", close=AsyncMock())
-    page.evaluate = AsyncMock(return_value="value")
-    page.mouse.move = AsyncMock()
-    page.wait_for_load_state = AsyncMock()
-    context = MagicMock(add_cookies=AsyncMock(), close=AsyncMock())
-    context.cookies = AsyncMock(
-        return_value=[{"name": "msToken", "value": "page-token"}]
-    )
-    monkeypatch.setattr(
-        tiktok,
-        "async_playwright",
-        lambda: MagicMock(start=AsyncMock(return_value=MagicMock(stop=AsyncMock()))),
-    )
-
     async with TikTokApi() as api:
         await api.create_sessions(
             num_sessions=3,
@@ -55,3 +64,18 @@ async def test_ms_tokens_accepts_a_string_or_a_list(
     assert len(tokens) == 3
     assert set(tokens) <= allowed
     assert cookies == (tokens if sent else [])
+
+
+@pytest.mark.asyncio
+async def test_session_starts_when_the_page_never_goes_idle(page, context):
+    page.wait_for_load_state.side_effect = tiktok.TimeoutError("30000ms exceeded")
+
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            num_sessions=1,
+            sleep_after=0,
+            browser_context_factory=AsyncMock(return_value=context),
+            page_factory=AsyncMock(return_value=page),
+        )
+        assert [session.ms_token for session in api.sessions] == ["page-token"]
+    page.wait_for_load_state.assert_awaited_once_with("networkidle")

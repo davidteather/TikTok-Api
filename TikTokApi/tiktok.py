@@ -390,7 +390,10 @@ class TikTokApi:
             a, b = random.randint(1, 50), random.randint(100, 200)
 
             await page.mouse.move(x, y)
-            await page.wait_for_load_state("networkidle")
+            try:
+                await page.wait_for_load_state("networkidle")
+            except TimeoutError:
+                self.logger.info("TikTok is still loading, continuing anyway")
             await page.mouse.move(a, b)
 
             session = TikTokPlaywrightSession(
@@ -886,7 +889,7 @@ class TikTokApi:
                 if result == "":
                     raise EmptyResponseException(
                         result,
-                        "TikTok returned an empty response. They are detecting you're a bot, try some of these: headless=False, browser='webkit', consider using a proxy",
+                        "TikTok returned an empty response. They are detecting you're a bot. Wait a few minutes and try again, or consider using a proxy. See https://davidteather.github.io/TikTok-Api/troubleshooting.html",
                     )
 
                 try:

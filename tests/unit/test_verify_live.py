@@ -151,7 +151,7 @@ def test_report_names_regressions_and_checks_that_prove_nothing(tmp_path):
         run = {f"library/{name}": result for name, result in run.items()}
         data = json.dumps({"results": run, "attributes": {}})
         (tmp_path / f"{label}.json").write_text(data)
-    verify_live.write_report(tmp_path, list(results), ["library"], results["main"])
+    verify_live.write_report(tmp_path, results, ["library"], results["main"])
     report = (tmp_path / "report.md").read_text()
     assert "**Worse on branch:** `user_videos`\n" in report
     assert "**Not ok on any version, proves nothing:** `user_liked`\n" in report

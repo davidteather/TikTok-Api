@@ -304,7 +304,7 @@ def write_report(out, labels, transports, only):
                 worse.append(f"`{name}`")
         lines.append("")
         if worse:
-            lines += [f"**Worse on {labels[-1]}:** {', '.join(worse)}", ""]
+            lines += [f"**Worse on {list(labels)[-1]}:** {', '.join(worse)}", ""]
         if unproven:
             lines += [
                 f"**Not ok on any version, proves nothing:** {', '.join(unproven)}",
