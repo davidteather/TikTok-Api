@@ -27,25 +27,29 @@ TikTok-Api is an unofficial Python wrapper for TikTok.com, published on PyPI as 
 | `.sphinx/` | The documentation site. Guides are Markdown, the API reference is built from docstrings and Examples includes `examples/` |
 | `.agents/skills/` | Skills. `.claude/skills` links here |
 
-The version is in `setup.py`, `.sphinx/conf.py` and `CITATION.cff`. Change them together, and only for a release.
+The version is in `pyproject.toml`, `.sphinx/conf.py` and `CITATION.cff`. Change them together, and only for a release.
 
 ## Test
 
 ```sh
-pip install -r requirements.txt pytest pytest-asyncio
-pytest
+uv sync
+uv run pytest
+uv run ruff check --fix .
+uv run ruff format .
+uv run ty check
 ```
 
-- `pytest` runs the offline tests. They need no network, browser or token.
-- `ms_token=... pytest -m live` runs the live tests. They can fail because of TikTok rather than the code.
+- CI fails on any ruff or ty finding. Fix it rather than ignoring it.
+- `uv run pytest` runs the offline tests. They need no network, browser or token.
+- `ms_token=... uv run pytest -m live` runs the live tests. They can fail because of TikTok rather than the code.
 - A bug fix comes with an offline test that fails without the fix.
 - After changing anything in `TikTokApi/`, use the `verify-live` skill and put its table in the pull request.
 - Never say something works against TikTok when it was only tested offline.
 
 ## Change
 
-- Make the smallest correct change. Leave formatting, imports and unrelated code alone.
+- Make the smallest correct change. Leave unrelated code alone.
 - Public method signatures, `as_dict` and yielded types are used by many people. Say so in the pull request when one changes.
 - `count` is a hard cap in every method that takes it. `cursor` is TikTok's own value, not always an offset.
-- Dependency ranges are in both `requirements.txt` and `setup.py`. Change both.
+- Dependency ranges are in `pyproject.toml`. Run `uv lock` after changing them or the version, and commit `uv.lock`.
 - When you hit a roadblock that the next person will hit too, fix it in the script or skill that ran into it.

@@ -1,6 +1,8 @@
-from TikTokApi import TikTokApi
 import os
+
 import pytest
+
+from TikTokApi import TikTokApi
 
 pytestmark = pytest.mark.live
 

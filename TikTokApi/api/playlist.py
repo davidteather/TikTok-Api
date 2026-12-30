@@ -1,12 +1,14 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, ClassVar, AsyncIterator, Optional
+
+from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional
+
 from ..exceptions import InvalidResponseException
 from ..helpers import _get_data
 
 if TYPE_CHECKING:
     from ..tiktok import TikTokApi
-    from .video import Video
     from .user import User
+    from .video import Video
 
 
 class Playlist:
@@ -44,7 +46,7 @@ class Playlist:
         will not function correctly.
         """
 
-        if id is None and data.get("id") is None:
+        if id is None and (data is None or data.get("id") is None):
             raise TypeError("You must provide id parameter.")
 
         self.id = id

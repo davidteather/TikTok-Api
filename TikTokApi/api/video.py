@@ -1,23 +1,26 @@
 from __future__ import annotations
+
+import builtins
+import json
+from datetime import datetime
+from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional, Union
+
+import httpx
+import requests
+
+from ..exceptions import InvalidResponseException
 from ..helpers import (
     _get_data,
     extract_video_id_from_url,
     requests_cookie_to_playwright_cookie,
 )
-from typing import TYPE_CHECKING, ClassVar, AsyncIterator, Optional
-from datetime import datetime
-import requests
-from ..exceptions import InvalidResponseException
-import json
-import httpx
-from typing import Union, AsyncIterator
 
 if TYPE_CHECKING:
     from ..tiktok import TikTokApi
-    from .user import User
-    from .sound import Sound
-    from .hashtag import Hashtag
     from .comment import Comment
+    from .hashtag import Hashtag
+    from .sound import Sound
+    from .user import User
 
 
 class Video:
@@ -187,7 +190,7 @@ class Video:
 
     async def bytes(
         self, stream: bool = False, **kwargs
-    ) -> Union[bytes, AsyncIterator[bytes]]:
+    ) -> Union[builtins.bytes, AsyncIterator[builtins.bytes]]:
         """
         Returns the bytes of a TikTok Video.
 
@@ -269,7 +272,8 @@ class Video:
         self.sound = self.parent.sound(data=data)
 
         self.hashtags = [
-            self.parent.hashtag(data=hashtag) for hashtag in data.get("challenges") or []
+            self.parent.hashtag(data=hashtag)
+            for hashtag in data.get("challenges") or []
         ]
 
         if getattr(self, "id", None) is None:

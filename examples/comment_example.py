@@ -1,6 +1,7 @@
-from TikTokApi import TikTokApi
 import asyncio
 import os
+
+from TikTokApi import TikTokApi
 
 video_id = 7248300636498890011
 ms_token = os.environ.get("ms_token", None)  # set your own ms_token

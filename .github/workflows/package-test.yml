@@ -9,31 +9,53 @@ on:
       - nightly
       - "releases/*"
 
+permissions:
+  contents: read
+
 jobs:
+  Lint:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check --output-format github .
+      - run: uv run ruff format --check .
+      - run: uv run ty check --output-format github
+
   Unit-Tests:
-    timeout-minutes: 30
-    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest]
-        python-version: ["3.9", "3.11"]
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v2
-      - uses: microsoft/playwright-github-action@v1
-      - name: Install Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Setup dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest
-          pip install pytest-asyncio
-          python -m playwright install
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run pytest
 
-      - name: Run Tests
-        env:
-          ms_token: ${{ secrets.ms_token }}
-        run: pytest tests
+  Build:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv build --no-sources
+      - run: uv run --isolated --no-project --with dist/*.whl python -c "from TikTokApi import TikTokApi"
+      - run: uv run --isolated --no-project --with dist/*.tar.gz python -c "from TikTokApi import TikTokApi"
+      - name: Build documentation
+        run: |
+          cd .sphinx
+          uv run --locked --group docs make html

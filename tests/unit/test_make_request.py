@@ -70,6 +70,16 @@ async def test_leaves_signing_to_the_page(api_and_page, extra):
 
 
 @pytest.mark.asyncio
+async def test_params_and_session_headers_are_optional(api_and_page):
+    api, page = api_and_page
+    api.sessions[0].headers = None
+
+    await api.make_request("https://www.tiktok.com/api/test/")
+
+    assert fetched_query(page) == {"aid": ["1988"]}
+
+
+@pytest.mark.asyncio
 async def test_waits_until_the_page_can_sign(api_and_page):
     api, page = api_and_page
     page.wait_for_function.side_effect = lambda *args, **kwargs: (

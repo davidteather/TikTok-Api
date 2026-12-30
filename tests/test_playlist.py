@@ -1,6 +1,8 @@
-from TikTokApi import TikTokApi
 import os
+
 import pytest
+
+from TikTokApi import TikTokApi
 
 pytestmark = pytest.mark.live
 
@@ -40,7 +42,7 @@ async def test_playlist_videos():
         playlist = api.playlist(id=playlist_id)
 
         count = 0
-        async for video in playlist.videos(count=30):
+        async for _video in playlist.videos(count=30):
             count += 1
 
         assert count >= 30

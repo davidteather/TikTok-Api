@@ -1,6 +1,8 @@
-from TikTokApi import TikTokApi
 import os
+
 import pytest
+
+from TikTokApi import TikTokApi
 
 pytestmark = pytest.mark.live
 
@@ -22,7 +24,7 @@ async def test_sound_videos():
         )
         sound = api.sound(id=song_id)
         video_count = 0
-        async for video in sound.videos(count=100):
+        async for _video in sound.videos(count=100):
             video_count += 1
 
         assert video_count >= 100

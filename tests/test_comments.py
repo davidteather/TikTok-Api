@@ -1,6 +1,8 @@
-from TikTokApi import TikTokApi
 import os
+
 import pytest
+
+from TikTokApi import TikTokApi
 
 pytestmark = pytest.mark.live
 
@@ -22,7 +24,7 @@ async def test_comment_page():
         )
         video = api.video(id=video_id)
         count = 0
-        async for comment in video.comments(count=100):
+        async for _comment in video.comments(count=100):
             count += 1
 
         assert count >= 100

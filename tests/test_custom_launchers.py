@@ -1,10 +1,11 @@
-import tempfile
 import asyncio
-from playwright.async_api import BrowserContext, Page, Playwright
-from TikTokApi import TikTokApi
 import os
-import pytest
+import tempfile
 
+import pytest
+from playwright.async_api import BrowserContext, Page, Playwright
+
+from TikTokApi import TikTokApi
 from TikTokApi.stealth.stealth import stealth_async
 
 pytestmark = pytest.mark.live
@@ -30,7 +31,7 @@ async def test_browser_context_factory():
             headless=False,
             browser_context_factory=browser_context_factory,
         )
-        assert context_created_in_factory[0] == True
+        assert context_created_in_factory[0]
 
 
 @pytest.mark.asyncio
@@ -52,7 +53,7 @@ async def test_page_factory():
             headless=False,
             page_factory=page_factory,
         )
-        assert page_created_in_factory[0] == True
+        assert page_created_in_factory[0]
 
 
 @pytest.mark.asyncio
@@ -66,7 +67,9 @@ async def test_custom_login_flow_with_captcha_solve():
 
     async def captcha_solver_context_factory(p: Playwright) -> BrowserContext:
         ctx = await make_async_playwright_solver_context(
-            p, os.environ["API_KEY"], headless=False  # SadCaptcha key
+            p,
+            os.environ["API_KEY"],
+            headless=False,  # SadCaptcha key
         )
         return ctx
 

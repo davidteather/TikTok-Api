@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import json
 from dataclasses import dataclass
-from typing import Tuple, Optional, Dict
+from typing import Dict, Optional, Tuple
 
 from playwright.async_api import Page as AsyncPage
 
@@ -20,9 +20,9 @@ from .js.navigator_platform import navigator_platform
 from .js.navigator_plugins import navigator_plugins
 from .js.navigator_userAgent import navigator_userAgent
 from .js.navigator_vendor import navigator_vendor
+from .js.utils import utils
 from .js.webgl_vendor import webgl_vendor
 from .js.window_outerdimensions import window_outerdimensions
-from .js.utils import utils
 
 SCRIPTS: Dict[str, str] = {
     "chrome_csi": chrome_csi,
@@ -89,9 +89,9 @@ class StealthConfig:
     vendor: str = "Intel Inc."
     renderer: str = "Intel Iris OpenGL Engine"
     nav_vendor: str = "Google Inc."
-    nav_user_agent: str = None
-    nav_platform: str = None
-    languages: Tuple[str] = ("en-US", "en")
+    nav_user_agent: Optional[str] = None
+    nav_platform: Optional[str] = None
+    languages: Tuple[str, ...] = ("en-US", "en")
     runOnInsecureOrigins: Optional[bool] = None
 
     @property
@@ -147,7 +147,7 @@ class StealthConfig:
             yield SCRIPTS["webgl_vendor"]
 
 
-async def stealth_async(page: AsyncPage, config: StealthConfig = None):
+async def stealth_async(page: AsyncPage, config: Optional[StealthConfig] = None):
     """stealth the page"""
     for script in (config or StealthConfig()).enabled_scripts:
         await page.add_init_script(script)

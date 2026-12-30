@@ -1,7 +1,9 @@
 from __future__ import annotations
-from ..exceptions import *
+
+from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional
+
+from ..exceptions import InvalidResponseException
 from ..helpers import _get_data
-from typing import TYPE_CHECKING, ClassVar, Iterator, Optional
 
 if TYPE_CHECKING:
     from ..tiktok import TikTokApi
@@ -32,7 +34,7 @@ class Sound:
     original: Optional[bool]
     """Whether the song is original or not."""
 
-    def __init__(self, id: Optional[str] = None, data: Optional[str] = None):
+    def __init__(self, id: Optional[str] = None, data: Optional[dict] = None):
         """
         You must provide the id of the sound or it will not work.
         """
@@ -150,27 +152,27 @@ class Sound:
         keys = data.keys()
 
         if "musicInfo" in keys:
-            author = data.get("musicInfo").get("author")
+            author = data["musicInfo"].get("author")
             if isinstance(author, dict):
                 self.author = self.parent.user(data=author)
             elif isinstance(author, str):
                 self.author = self.parent.user(username=author)
 
-            if data.get("musicInfo").get("music"):
-                self.title = data.get("musicInfo").get("music").get("title")
-                self.id = data.get("musicInfo").get("music").get("id")
-                self.original = data.get("musicInfo").get("music").get("original")
-                self.play_url = data.get("musicInfo").get("music").get("playUrl")
-                self.cover_large = data.get("musicInfo").get("music").get("coverLarge")
-                self.duration = data.get("musicInfo").get("music").get("duration")
+            if data["musicInfo"].get("music"):
+                self.title = data["musicInfo"].get("music").get("title")
+                self.id = data["musicInfo"].get("music").get("id")
+                self.original = data["musicInfo"].get("music").get("original")
+                self.play_url = data["musicInfo"].get("music").get("playUrl")
+                self.cover_large = data["musicInfo"].get("music").get("coverLarge")
+                self.duration = data["musicInfo"].get("music").get("duration")
 
         if data.get("music"):
-            self.title = data.get("music").get("title")
-            self.id = data.get("music").get("id")
-            self.original = data.get("music").get("original")
-            self.play_url = data.get("music").get("playUrl")
-            self.cover_large = data.get("music").get("coverLarge")
-            self.duration = data.get("music").get("duration")
+            self.title = data["music"].get("title")
+            self.id = data["music"].get("id")
+            self.original = data["music"].get("original")
+            self.play_url = data["music"].get("playUrl")
+            self.cover_large = data["music"].get("coverLarge")
+            self.duration = data["music"].get("duration")
 
         if "stats" in keys:
             self.stats = data.get("stats")

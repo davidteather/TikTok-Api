@@ -1,0 +1,66 @@
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
+
+[project]
+name = "TikTokApi"
+version = "7.4.0"
+description = "The Unofficial TikTok API Wrapper in Python 3."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "David Teather", email = "contact.davidteather@gmail.com" }]
+keywords = ["tiktok", "python3", "api", "unofficial", "tiktok-api", "tiktok api"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Build Tools",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "requests>=2.31.0,<3.0",
+    "playwright>=1.36.0,<2.0",
+    "httpx>=0.27.0,<1.0",
+    "proxyproviders>=0.2.1,<1.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/davidteather/TikTok-Api"
+Documentation = "https://davidteather.github.io/TikTok-Api/"
+Issues = "https://github.com/davidteather/TikTok-Api/issues"
+
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio", "ruff>=0.17.8", "ty>=1.5.0"]
+docs = ["myst-parser", "shibuya", "sphinx", "sphinx-copybutton", "sphinx-llm"]
+
+[tool.uv]
+required-version = ">=0.14.0"
+
+[tool.uv.dependency-groups]
+docs = { requires-python = ">=3.13" }
+
+[tool.uv.build-backend]
+module-name = "TikTokApi"
+module-root = ""
+
+[tool.ruff.format]
+exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]
+ignore = ["E501"]
+
+[tool.ty.src]
+include = ["TikTokApi"]
+
+[tool.pytest.ini_options]
+addopts = '-m "not live"'
+markers = [
+    "live: tests that require real TikTok, Playwright browsers, network access, and ms_token",
+]
+testpaths = ["tests"]

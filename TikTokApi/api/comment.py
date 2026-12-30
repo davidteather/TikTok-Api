@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from typing import ClassVar, AsyncIterator, Optional
-from typing import TYPE_CHECKING, ClassVar, Optional
+from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional
 
 from TikTokApi.exceptions import InvalidResponseException
 from TikTokApi.helpers import _get_data
@@ -27,7 +26,7 @@ class Comment:
 
     id: str
     """The id of the comment"""
-    author: ClassVar[User]
+    author: User
     """The author of the comment"""
     text: str
     """The contents of the comment"""
@@ -45,7 +44,6 @@ class Comment:
             self.__extract_from_data()
 
     def __extract_from_data(self):
-        data = self.as_dict
         self.id = self.as_dict["cid"]
         self.text = self.as_dict["text"]
 

@@ -1,6 +1,7 @@
-from TikTokApi import TikTokApi
 import asyncio
 import os
+
+from TikTokApi import TikTokApi
 
 ms_token = os.environ.get(
     "ms_token", None

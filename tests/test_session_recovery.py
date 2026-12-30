@@ -4,11 +4,12 @@ Test session recovery functionality for TikTokApi
 These tests verify that the API can detect and recover from dead browser sessions.
 """
 
-import pytest
 import asyncio
 import os
+
+import pytest
+
 from TikTokApi import TikTokApi
-from playwright.async_api import Error as PlaywrightError
 
 pytestmark = pytest.mark.live
 
@@ -259,9 +260,9 @@ async def test_specific_session_index_validation(headless, ms_token):
 
         # Now sessions list has changed - session 1 is gone, only 0 and 2 remain
         assert len(api.sessions) == 2, "Dead session should be auto-removed"
-        assert (
-            dead_session_ref not in api.sessions
-        ), "Dead session should not be in list"
+        assert dead_session_ref not in api.sessions, (
+            "Dead session should not be in list"
+        )
 
         # Requesting with session_index=1 now should get one of the remaining valid sessions
         # (since the specific session doesn't exist anymore, recovery finds another)
@@ -363,9 +364,9 @@ async def test_session_recovery_with_lock(headless, ms_token):
         # Kill the session and mark as invalid
         await api.sessions[0].page.close()
         await api.sessions[0].context.close()
-        api.sessions[0].is_valid = (
-            False  # Mark as invalid so recovery knows to remove it
-        )
+        api.sessions[
+            0
+        ].is_valid = False  # Mark as invalid so recovery knows to remove it
 
         # Multiple concurrent recovery attempts
         async def recovery_task():

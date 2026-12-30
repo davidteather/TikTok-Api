@@ -5,6 +5,7 @@ from datetime import datetime
 
 import pytest
 
+from TikTokApi import TikTokApi
 from TikTokApi.api.sound import Sound
 from TikTokApi.exceptions import InvalidResponseException
 
@@ -187,3 +188,8 @@ async def test_missing_setup_is_explained(api_with_fake_request):
         await api.hashtag(id="1").info()
     with pytest.raises(TypeError, match=r"call video.info\(\)"):
         await api.video(id="1").bytes()
+
+
+def test_playlist_without_an_id_or_data_is_explained():
+    with pytest.raises(TypeError, match="You must provide id parameter"):
+        TikTokApi().playlist()
