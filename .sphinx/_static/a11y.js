@@ -24,15 +24,34 @@ window.addEventListener("load", () => {
   document.querySelectorAll(".js-copy").forEach((button) => {
     const label = button.querySelector("span:last-child");
     const text = label.textContent;
-    new MutationObserver(([change]) => {
-      if (change.target.dataset.icon !== "check") return;
-      status.textContent = "Copied";
-      label.textContent = "Copied";
+    const icon = button.querySelector("i");
+    const announce = (message) => {
+      status.textContent = message;
+      label.textContent = message;
       setTimeout(() => {
         status.textContent = "";
         label.textContent = text;
+        icon.dataset.icon = "copy";
       }, 2000);
-    }).observe(button, { subtree: true, attributeFilter: ["data-icon"] });
+    };
+    button.addEventListener(
+      "click",
+      (event) => {
+        event.stopImmediatePropagation();
+        const markdown = fetch(button.dataset.url).then((response) => {
+          if (!response.ok) throw new Error(response.status);
+          return response.text();
+        });
+        navigator.clipboard.write([new ClipboardItem({ "text/plain": markdown })]).then(
+          () => {
+            icon.dataset.icon = "check";
+            announce("Copied");
+          },
+          () => announce("Copy failed"),
+        );
+      },
+      true,
+    );
   });
 
   document.querySelector("button[aria-controls=lside]")?.setAttribute("aria-label", "Show all pages");
@@ -52,10 +71,11 @@ window.addEventListener("load", () => {
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && isOpen()) close();
     });
-    [panel, opener].forEach((element) => {
-      element.addEventListener("focusout", ({ relatedTarget }) => {
-        if (relatedTarget && isOpen() && !panel.contains(relatedTarget) && relatedTarget !== opener) document.body.click();
-      });
+    opener.addEventListener("focus", () => {
+      if (isOpen() && opener.matches(":focus-visible")) document.body.click();
+    });
+    panel.addEventListener("focusout", ({ relatedTarget }) => {
+      if (relatedTarget && isOpen() && !panel.contains(relatedTarget) && relatedTarget !== opener) document.body.click();
     });
 
     if (panel.getAttribute("role") !== "menu") return;
