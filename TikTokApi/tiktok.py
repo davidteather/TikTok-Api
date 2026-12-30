@@ -436,7 +436,7 @@ class TikTokApi:
         self,
         num_sessions: int = 5,
         headless: bool = True,
-        ms_tokens: list[str] | None = None,
+        ms_tokens: str | list[str] | None = None,
         proxies: list[dict[str, Any] | ProxySettings] | None = None,
         proxy_provider: Optional[ProxyProvider] = None,
         proxy_algorithm: Optional[Algorithm] = None,
@@ -465,7 +465,7 @@ class TikTokApi:
         Args:
             num_sessions (int): The amount of sessions you want to create.
             headless (bool): Whether or not you want the browser to be headless.
-            ms_tokens (list[str]): A list of msTokens to use for the sessions, you can get these from your cookies after visiting TikTok.
+            ms_tokens (str | list[str]): One msToken or a list of msTokens to use for the sessions, you can get these from your cookies after visiting TikTok.
                                    If you don't provide any, the sessions will try to get them themselves, but this is not guaranteed to work.
             proxies (list): **DEPRECATED - Use proxy_provider instead.** A list of proxies to use for the sessions.
                            This parameter is maintained for backwards compatibility but will be removed in a future version.
@@ -507,6 +507,9 @@ class TikTokApi:
             and allow you to perform custom actions on the page before the session is created.
             You can find examples in the test file: tests/test_custom_launchers.py
         """
+        if ms_tokens and isinstance(ms_tokens, str):
+            ms_tokens = [ms_tokens]
+
         self._session_recovery_enabled = enable_session_recovery
         self._proxy_provider = proxy_provider
         self._proxy_algorithm = proxy_algorithm
