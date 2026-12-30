@@ -69,7 +69,7 @@ If it worked earlier in the same run, your sessions broke and were closed. Call 
 
 A `TimeoutError` means TikTok's page loaded too slowly. It happens on and off, and it is usually not a mistake in your code. [#1054](https://github.com/davidteather/TikTok-Api/issues/1054) tracks it. Run your script again first.
 
-If the error mentions `wait_for_load_state`, upgrade. Since 7.4.0, the session starts even if the page is still loading.
+If the error mentions `wait_for_load_state`, upgrade. Since 7.4.0, this only happens when the page is stuck, not when it is just slow.
 
 The `timeout` setting doesn't change the other waits, such as the first `Page.goto` or `Failed to load tiktok after 5 attempts`. If those keep failing, try another network.
 

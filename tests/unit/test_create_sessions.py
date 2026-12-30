@@ -67,8 +67,9 @@ async def test_ms_tokens_accepts_a_string_or_a_list(
     assert cookies == (tokens if sent else [])
 
 
-async def create_one_session(page, context):
-    page.once = lambda event, handler: handler(MagicMock(headers={"accept": "*/*"}))
+async def create_one_session(page, context, sends_requests=True):
+    if sends_requests:
+        page.once = lambda event, handler: handler(MagicMock(headers={"a": "b"}))
     page.wait_for_load_state.side_effect = tiktok.TimeoutError("30000ms exceeded")
     async with TikTokApi() as api:
         await api.create_sessions(
@@ -100,6 +101,12 @@ async def test_a_page_that_cannot_sign_still_times_out(page, context, evaluate):
     with pytest.raises(tiktok.TimeoutError, match="30000ms exceeded"):
         await create_one_session(page, context)
     page.close.assert_awaited()
+
+
+@pytest.mark.asyncio
+async def test_a_page_that_sends_no_requests_still_times_out(page, context):
+    with pytest.raises(tiktok.TimeoutError, match="30000ms exceeded"):
+        await create_one_session(page, context, sends_requests=False)
 
 
 @pytest.mark.asyncio
