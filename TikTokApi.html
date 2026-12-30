@@ -1,224 +1,355 @@
-
-
 <!DOCTYPE html>
-<html class="writer-html5" lang="en" data-content_root="./">
+<html lang="en" data-accent-color="blue" data-content_root="./">
 <head>
-  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>TikTokApi - TikTokApi</title><link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="User" href="api/user.html" /><link rel="prev" title="API reference" href="TikTokApi.api.html" />
+      <link rel="canonical" href="https://davidteather.github.io/TikTok-Api/TikTokApi.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link media="print" rel="stylesheet" type="text/css" href="_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=ef279651" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/>
+  <meta property="og:url" content="https://davidteather.github.io/TikTok-Api/TikTokApi.html"/>
+  <meta property="og:title" content="TikTokApi"/>
+    <meta name="twitter:card" content="summary"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="The TikTokApi class, which manages browser sessions and makes requests, plus exceptions and helpers." name="description" />
 
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TikTokApi package &mdash; TikTokAPI v7.3.8 documentation</title>
-      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
-      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
-
-  
-    <link rel="canonical" href="https://davidteather.github.io/TikTok-Api/TikTokApi.html" />
-      <script src="_static/jquery.js?v=5d32c60e"></script>
-      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=a5bdbca4"></script>
-      <script src="_static/doctools.js?v=fd6eb6e6"></script>
-      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
-    <script src="_static/js/theme.js"></script>
-    <link rel="index" title="Index" href="genindex.html" />
-    <link rel="search" title="Search" href="search.html" /> 
-</head>
-
-<body class="wy-body-for-nav"> 
-  <div class="wy-grid-for-nav">
-    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
-      <div class="wy-side-scroll">
-        <div class="wy-side-nav-search" >
-
-          
-          
-          <a href="index.html" class="icon icon-home">
-            TikTokAPI
-          </a>
-<div role="search">
-  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
-    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
-    <input type="hidden" name="check_keywords" value="yes" />
-    <input type="hidden" name="area" value="default" />
-  </form>
+<link rel="alternate" type="text/markdown" href="TikTokApi.html.md">
+<link rel="describedby" href="llms.txt"></head>
+<body><a class="skip-link" href="#content">Skip to content</a>
+<div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="index.html">
+      
+      
+      <strong>TikTokApi</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"><ul><li class="link"><a href="quickstart.html">Quick start</a></li><li class="link"><a href="examples.html">Examples</a></li><li class="link"><a href="TikTokApi.api.html">API reference</a></li><li class="link"><a href="troubleshooting.html">Troubleshooting</a></li></ul></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/davidteather/TikTok-Api" aria-label="GitHub">
+    <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12c0 5.303 3.438 9.8 8.205 11.385c.6.113.82-.258.82-.577c0-.285-.01-1.04-.015-2.04c-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729c1.205.084 1.838 1.236 1.838 1.236c1.07 1.835 2.809 1.305 3.495.998c.108-.776.417-1.305.76-1.605c-2.665-.3-5.466-1.332-5.466-5.93c0-1.31.465-2.38 1.235-3.22c-.135-.303-.54-1.523.105-3.176c0 0 1.005-.322 3.3 1.23c.96-.267 1.98-.399 3-.405c1.02.006 2.04.138 3 .405c2.28-1.552 3.285-1.23 3.285-1.23c.645 1.653.24 2.873.12 3.176c.765.84 1.23 1.91 1.23 3.22c0 4.61-2.805 5.625-5.475 5.92c.42.36.81 1.096.81 2.22c0 1.606-.015 2.896-.015 3.286c0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+  </a>
+  <a href="https://discord.gg/yyPhbfma6f" aria-label="Discord">
+    <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M20.317 4.37a19.8 19.8 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.3 18.3 0 0 0-5.487 0a13 13 0 0 0-.617-1.25a.08.08 0 0 0-.079-.037A19.7 19.7 0 0 0 3.677 4.37a.1.1 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.08.08 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.08.08 0 0 0 .084-.028a14 14 0 0 0 1.226-1.994a.076.076 0 0 0-.041-.106a13 13 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128a10 10 0 0 0 .372-.292a.07.07 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.07.07 0 0 1 .078.01q.181.149.373.292a.077.077 0 0 1-.006.127a12.3 12.3 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.08.08 0 0 0 .084.028a19.8 19.8 0 0 0 6.002-3.03a.08.08 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.03M8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419c0-1.333.956-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.956 2.418-2.157 2.418m7.975 0c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.946 2.418-2.157 2.418"/></svg>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
 </div>
-        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
-              <!-- Local TOC -->
-              <div class="local-toc"><ul>
-<li><a class="reference internal" href="#">TikTokApi package</a></li>
-<li><a class="reference internal" href="#subpackages">Subpackages</a></li>
-<li><a class="reference internal" href="#tiktokapi-main-class">TikTokApi Main Class</a><ul>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><p class="caption" role="heading" aria-level="3"><span class="caption-text">Get started</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="install.html">Install</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="quickstart.html">Quick start</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="ms-token.html">Get an ms_token</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">Guides</span></p>
+<ul>
+<li class="toctree-l1 _expand"><a class="reference internal" href="reading-data.html">Read data</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="sessions.html">Sessions</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="proxies.html">Proxies</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="examples.html">Examples</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+</ul>
+<p class="caption" role="heading" aria-level="3"><span class="caption-text">API reference</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="TikTokApi.api.html">Overview</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">TikTokApi class</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="api/user.html">User</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="api/video.html">Video</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="api/comment.html">Comment</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="api/hashtag.html">Hashtag</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="api/sound.html">Sound</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="api/playlist.html">Playlist</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="api/search.html">Search</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="api/trending.html">Trending</a></li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi"><code class="docutils literal notranslate"><span class="pre">TikTokApi</span></code></a><ul>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.close_sessions"><code class="docutils literal notranslate"><span class="pre">TikTokApi.close_sessions()</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.comment"><code class="docutils literal notranslate"><span class="pre">TikTokApi.comment</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.create_sessions"><code class="docutils literal notranslate"><span class="pre">TikTokApi.create_sessions()</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.generate_js_fetch"><code class="docutils literal notranslate"><span class="pre">TikTokApi.generate_js_fetch()</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.generate_x_bogus"><code class="docutils literal notranslate"><span class="pre">TikTokApi.generate_x_bogus()</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.get_resource_stats"><code class="docutils literal notranslate"><span class="pre">TikTokApi.get_resource_stats()</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.get_session_content"><code class="docutils literal notranslate"><span class="pre">TikTokApi.get_session_content()</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.get_session_cookies"><code class="docutils literal notranslate"><span class="pre">TikTokApi.get_session_cookies()</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.hashtag"><code class="docutils literal notranslate"><span class="pre">TikTokApi.hashtag</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.health_check"><code class="docutils literal notranslate"><span class="pre">TikTokApi.health_check()</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.make_request"><code class="docutils literal notranslate"><span class="pre">TikTokApi.make_request()</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.playlist"><code class="docutils literal notranslate"><span class="pre">TikTokApi.playlist</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.run_fetch_script"><code class="docutils literal notranslate"><span class="pre">TikTokApi.run_fetch_script()</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.search"><code class="docutils literal notranslate"><span class="pre">TikTokApi.search</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.set_session_cookies"><code class="docutils literal notranslate"><span class="pre">TikTokApi.set_session_cookies()</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.sign_url"><code class="docutils literal notranslate"><span class="pre">TikTokApi.sign_url()</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.sound"><code class="docutils literal notranslate"><span class="pre">TikTokApi.sound</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.stop_playwright"><code class="docutils literal notranslate"><span class="pre">TikTokApi.stop_playwright()</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.trending"><code class="docutils literal notranslate"><span class="pre">TikTokApi.trending</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.user"><code class="docutils literal notranslate"><span class="pre">TikTokApi.user</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.video"><code class="docutils literal notranslate"><span class="pre">TikTokApi.video</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.sound"><code class="docutils literal notranslate"><span class="pre">TikTokApi.sound</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.hashtag"><code class="docutils literal notranslate"><span class="pre">TikTokApi.hashtag</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.comment"><code class="docutils literal notranslate"><span class="pre">TikTokApi.comment</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.trending"><code class="docutils literal notranslate"><span class="pre">TikTokApi.trending</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.search"><code class="docutils literal notranslate"><span class="pre">TikTokApi.search</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.playlist"><code class="docutils literal notranslate"><span class="pre">TikTokApi.playlist</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.create_sessions"><code class="docutils literal notranslate"><span class="pre">TikTokApi.create_sessions()</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.close_sessions"><code class="docutils literal notranslate"><span class="pre">TikTokApi.close_sessions()</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.generate_js_fetch"><code class="docutils literal notranslate"><span class="pre">TikTokApi.generate_js_fetch()</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.set_session_cookies"><code class="docutils literal notranslate"><span class="pre">TikTokApi.set_session_cookies()</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.get_session_cookies"><code class="docutils literal notranslate"><span class="pre">TikTokApi.get_session_cookies()</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.run_fetch_script"><code class="docutils literal notranslate"><span class="pre">TikTokApi.run_fetch_script()</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.generate_x_bogus"><code class="docutils literal notranslate"><span class="pre">TikTokApi.generate_x_bogus()</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.sign_url"><code class="docutils literal notranslate"><span class="pre">TikTokApi.sign_url()</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.make_request"><code class="docutils literal notranslate"><span class="pre">TikTokApi.make_request()</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.stop_playwright"><code class="docutils literal notranslate"><span class="pre">TikTokApi.stop_playwright()</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.get_session_content"><code class="docutils literal notranslate"><span class="pre">TikTokApi.get_session_content()</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.get_resource_stats"><code class="docutils literal notranslate"><span class="pre">TikTokApi.get_resource_stats()</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokApi.health_check"><code class="docutils literal notranslate"><span class="pre">TikTokApi.health_check()</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession"><code class="docutils literal notranslate"><span class="pre">TikTokPlaywrightSession</span></code></a><ul>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession.base_url"><code class="docutils literal notranslate"><span class="pre">TikTokPlaywrightSession.base_url</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession.context"><code class="docutils literal notranslate"><span class="pre">TikTokPlaywrightSession.context</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession.headers"><code class="docutils literal notranslate"><span class="pre">TikTokPlaywrightSession.headers</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession.is_valid"><code class="docutils literal notranslate"><span class="pre">TikTokPlaywrightSession.is_valid</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession.ms_token"><code class="docutils literal notranslate"><span class="pre">TikTokPlaywrightSession.ms_token</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession.page"><code class="docutils literal notranslate"><span class="pre">TikTokPlaywrightSession.page</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession.params"><code class="docutils literal notranslate"><span class="pre">TikTokPlaywrightSession.params</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession.proxy"><code class="docutils literal notranslate"><span class="pre">TikTokPlaywrightSession.proxy</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession.params"><code class="docutils literal notranslate"><span class="pre">TikTokPlaywrightSession.params</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession.headers"><code class="docutils literal notranslate"><span class="pre">TikTokPlaywrightSession.headers</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession.ms_token"><code class="docutils literal notranslate"><span class="pre">TikTokPlaywrightSession.ms_token</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession.base_url"><code class="docutils literal notranslate"><span class="pre">TikTokPlaywrightSession.base_url</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession.is_valid"><code class="docutils literal notranslate"><span class="pre">TikTokPlaywrightSession.is_valid</span></code></a></li>
 </ul>
 </li>
-</ul>
-</li>
-<li><a class="reference internal" href="#module-TikTokApi.exceptions">TikTokApi.exceptions module</a><ul>
+<li><a class="reference internal" href="#exceptions">Exceptions</a><ul>
+<li><a class="reference internal" href="#TikTokApi.exceptions.TikTokException"><code class="docutils literal notranslate"><span class="pre">TikTokException</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.exceptions.CaptchaException"><code class="docutils literal notranslate"><span class="pre">CaptchaException</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.exceptions.NotFoundException"><code class="docutils literal notranslate"><span class="pre">NotFoundException</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.exceptions.EmptyResponseException"><code class="docutils literal notranslate"><span class="pre">EmptyResponseException</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.exceptions.SoundRemovedException"><code class="docutils literal notranslate"><span class="pre">SoundRemovedException</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.exceptions.InvalidJSONException"><code class="docutils literal notranslate"><span class="pre">InvalidJSONException</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.exceptions.InvalidResponseException"><code class="docutils literal notranslate"><span class="pre">InvalidResponseException</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.exceptions.NotFoundException"><code class="docutils literal notranslate"><span class="pre">NotFoundException</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.exceptions.SoundRemovedException"><code class="docutils literal notranslate"><span class="pre">SoundRemovedException</span></code></a></li>
-<li><a class="reference internal" href="#TikTokApi.exceptions.TikTokException"><code class="docutils literal notranslate"><span class="pre">TikTokException</span></code></a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#module-TikTokApi.helpers">TikTokApi.helpers module</a><ul>
+<li><a class="reference internal" href="#module-TikTokApi.helpers">Helpers</a><ul>
 <li><a class="reference internal" href="#TikTokApi.helpers.extract_video_id_from_url"><code class="docutils literal notranslate"><span class="pre">extract_video_id_from_url()</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.helpers.random_choice"><code class="docutils literal notranslate"><span class="pre">random_choice()</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.helpers.requests_cookie_to_playwright_cookie"><code class="docutils literal notranslate"><span class="pre">requests_cookie_to_playwright_cookie()</span></code></a></li>
 </ul>
 </li>
 </ul>
-</div>
-        </div>
-      </div>
-    </nav>
-
-    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="index.html">TikTokAPI</a>
-      </nav>
-
-      <div class="wy-nav-content">
-        <div class="rst-content">
-          <div role="navigation" aria-label="Page navigation">
-  <ul class="wy-breadcrumbs">
-      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
-      <li class="breadcrumb-item active">TikTokApi package</li>
-      <li class="wy-breadcrumbs-aside">
-            <a href="_sources/TikTokApi.rst.txt" rel="nofollow"> View page source</a>
-      </li>
-  </ul>
-  <hr/>
-</div>
-          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
-           <div itemprop="articleBody">
-             
-  <section id="tiktokapi-package">
-<span id="tiktok-api-main"></span><h1>TikTokApi package<a class="headerlink" href="#tiktokapi-package" title="Link to this heading"></a></h1>
-</section>
-<section id="subpackages">
-<h1>Subpackages<a class="headerlink" href="#subpackages" title="Link to this heading"></a></h1>
-<div class="toctree-wrapper compound">
-<ul>
-<li class="toctree-l1"><a class="reference internal" href="TikTokApi.api.html">TikTokApi.api package</a></li>
-<li class="toctree-l1"><a class="reference internal" href="TikTokApi.api.html#comment">Comment</a></li>
-<li class="toctree-l1"><a class="reference internal" href="TikTokApi.api.html#user">User</a></li>
-<li class="toctree-l1"><a class="reference internal" href="TikTokApi.api.html#trending">Trending</a></li>
-<li class="toctree-l1"><a class="reference internal" href="TikTokApi.api.html#search">Search</a></li>
-<li class="toctree-l1"><a class="reference internal" href="TikTokApi.api.html#hashtags">Hashtags</a></li>
-<li class="toctree-l1"><a class="reference internal" href="TikTokApi.api.html#sound">Sound</a></li>
-<li class="toctree-l1"><a class="reference internal" href="TikTokApi.api.html#video">Video</a></li>
-</ul>
-</div>
-</section>
-<section id="tiktokapi-main-class">
-<h1>TikTokApi Main Class<a class="headerlink" href="#tiktokapi-main-class" title="Link to this heading"></a></h1>
-<p>This is the main TikTokApi module.
-It contains the TikTokApi class which is the main class of the package.</p>
+</div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/davidteather/TikTok-Api"
+  data-type="github" data-user="davidteather" data-repo="TikTok-Api">
+  <span class="w-8 flex items-center justify-around shrink-0 text-3xl">
+    <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12c0 5.303 3.438 9.8 8.205 11.385c.6.113.82-.258.82-.577c0-.285-.01-1.04-.015-2.04c-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729c1.205.084 1.838 1.236 1.838 1.236c1.07 1.835 2.809 1.305 3.495.998c.108-.776.417-1.305.76-1.605c-2.665-.3-5.466-1.332-5.466-5.93c0-1.31.465-2.38 1.235-3.22c-.135-.303-.54-1.523.105-3.176c0 0 1.005-.322 3.3 1.23c.96-.267 1.98-.399 3-.405c1.02.006 2.04.138 3 .405c2.28-1.552 3.285-1.23 3.285-1.23c.645 1.653.24 2.873.12 3.176c.765.84 1.23 1.91 1.23 3.22c0 4.61-2.805 5.625-5.475 5.92c.42.36.81 1.096.81 2.22c0 1.606-.015 2.896-.015 3.286c0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+  </span>
+  <span class="flex-grow px-2 break-all">
+    
+    
+      <span>TikTok-Api</span>
+    
+    <span class="flex text-sm repo-stats-count">
+      <span class="flex items-center pr-3">
+        <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg>
+        <strong class="js-repo-stars ml-1"></strong>
+      </span>
+      <span class="flex items-center">
+        <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9m6 3v3"/></g></svg>
+        <strong class="js-repo-forks ml-1"></strong>
+      </span>
+    </span>
+  </span>
+</a><div class="edit-this-page">
+  <a href="https://github.com/davidteather/TikTok-Api/blob/main/.sphinx/TikTokApi.rst">Edit this page</a>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">TikTokApi</span></a>
+        <meta itemprop="position" content="1" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://davidteather.github.io/TikTok-Api/TikTokApi.html.md"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://davidteather.github.io/TikTok-Api/TikTokApi.html.md">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://davidteather.github.io/TikTok-Api/TikTokApi.html.md" target="_blank" rel="nofollow"><svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 16 16"><g fill="currentColor"><path d="M14 3a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/><path fill-rule="evenodd" d="M9.146 8.146a.5.5 0 0 1 .708 0L11.5 9.793l1.646-1.647a.5.5 0 0 1 .708.708l-2 2a.5.5 0 0 1-.708 0l-2-2a.5.5 0 0 1 0-.708"/><path fill-rule="evenodd" d="M11.5 5a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 1 .5-.5"/><path d="M3.56 11V7.01h.056l1.428 3.239h.774l1.42-3.24h.056V11h1.073V5.001h-1.2l-1.71 3.894h-.039l-1.71-3.894H2.5V11z"/></g></svg>
+            <span>View as Markdown</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//davidteather.github.io/TikTok-Api/TikTokApi.html.md%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 16 16"><path fill="currentColor" d="M14.949 6.547a3.94 3.94 0 0 0-.348-3.273a4.11 4.11 0 0 0-4.4-1.934A4.1 4.1 0 0 0 8.423.2A4.15 4.15 0 0 0 6.305.086a4.1 4.1 0 0 0-1.891.948a4.04 4.04 0 0 0-1.158 1.753a4.1 4.1 0 0 0-1.563.679A4 4 0 0 0 .554 4.72a3.99 3.99 0 0 0 .502 4.731a3.94 3.94 0 0 0 .346 3.274a4.11 4.11 0 0 0 4.402 1.933c.382.425.852.764 1.377.995c.526.231 1.095.35 1.67.346c1.78.002 3.358-1.132 3.901-2.804a4.1 4.1 0 0 0 1.563-.68a4 4 0 0 0 1.14-1.253a3.99 3.99 0 0 0-.506-4.716m-6.097 8.406a3.05 3.05 0 0 1-1.945-.694l.096-.054l3.23-1.838a.53.53 0 0 0 .265-.455v-4.49l1.366.778q.02.011.025.035v3.722c-.003 1.653-1.361 2.992-3.037 2.996m-6.53-2.75a2.95 2.95 0 0 1-.36-2.01l.095.057L5.29 12.09a.53.53 0 0 0 .527 0l3.949-2.246v1.555a.05.05 0 0 1-.022.041L6.473 13.3c-1.454.826-3.311.335-4.15-1.098m-.85-6.94A3.02 3.02 0 0 1 3.07 3.949v3.785a.51.51 0 0 0 .262.451l3.93 2.237l-1.366.779a.05.05 0 0 1-.048 0L2.585 9.342a2.98 2.98 0 0 1-1.113-4.094zm11.216 2.571L8.747 5.576l1.362-.776a.05.05 0 0 1 .048 0l3.265 1.86a3 3 0 0 1 1.173 1.207a2.96 2.96 0 0 1-.27 3.2a3.05 3.05 0 0 1-1.36.997V8.279a.52.52 0 0 0-.276-.445m1.36-2.015l-.097-.057l-3.226-1.855a.53.53 0 0 0-.53 0L6.249 6.153V4.598a.04.04 0 0 1 .019-.04L9.533 2.7a3.07 3.07 0 0 1 3.257.139c.474.325.843.778 1.066 1.303c.223.526.289 1.103.191 1.664zM5.503 8.575L4.139 7.8a.05.05 0 0 1-.026-.037V4.049c0-.57.166-1.127.476-1.607s.752-.864 1.275-1.105a3.08 3.08 0 0 1 3.234.41l-.096.054l-3.23 1.838a.53.53 0 0 0-.265.455zm.742-1.577l1.758-1l1.762 1v2l-1.755 1l-1.762-1z"/></svg>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//davidteather.github.io/TikTok-Api/TikTokApi.html.md%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 16 16"><path fill="currentColor" d="m3.127 10.604l3.135-1.76l.053-.153l-.053-.085H6.11l-.525-.032l-1.791-.048l-1.554-.065l-1.505-.08l-.38-.081L0 7.832l.036-.234l.32-.214l.455.04l1.009.069l1.513.105l1.097.064l1.626.17h.259l.036-.105l-.089-.065l-.068-.064l-1.566-1.062l-1.695-1.121l-.887-.646l-.48-.327l-.243-.306l-.104-.67l.435-.48l.585.04l.15.04l.593.456l1.267.981l1.654 1.218l.242.202l.097-.068l.012-.049l-.109-.181l-.9-1.626l-.96-1.655l-.428-.686l-.113-.411a2 2 0 0 1-.068-.484l.496-.674L4.446 0l.662.089l.279.242l.411.94l.666 1.48l1.033 2.014l.302.597l.162.553l.06.17h.105v-.097l.085-1.134l.157-1.392l.154-1.792l.052-.504l.25-.605l.497-.327l.387.186l.319.456l-.045.294l-.19 1.23l-.37 1.93l-.243 1.29h.142l.161-.16l.654-.868l1.097-1.372l.484-.545l.565-.601l.363-.287h.686l.505.751l-.226.775l-.707.895l-.585.759l-.839 1.13l-.524.904l.048.072l.125-.012l1.897-.403l1.024-.186l1.223-.21l.553.258l.06.263l-.218.536l-1.307.323l-1.533.307l-2.284.54l-.028.02l.032.04l1.029.098l.44.024h1.077l2.005.15l.525.346l.315.424l-.053.323l-.807.411l-3.631-.863l-.872-.218h-.12v.073l.726.71l1.331 1.202l1.667 1.55l.084.383l-.214.302l-.226-.032l-1.464-1.101l-.565-.497l-1.28-1.077h-.084v.113l.295.432l1.557 2.34l.08.718l-.112.234l-.404.141l-.444-.08l-.911-1.28l-.94-1.44l-.759-1.291l-.093.053l-.448 4.821l-.21.246l-.484.186l-.403-.307l-.214-.496l.214-.98l.258-1.28l.21-1.016l.19-1.263l.112-.42l-.008-.028l-.092.012l-.953 1.307l-1.448 1.957l-1.146 1.227l-.274.109l-.477-.247l.045-.44l.266-.39l1.586-2.018l.956-1.25l.617-.723l-.004-.105h-.036l-4.212 2.736l-.75.096l-.324-.302l.04-.496l.154-.162l1.267-.871z"/></svg>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="tiktokapi">
+<span id="tiktokapi-main-class"></span><span id="tiktokapi-package"></span><span id="tiktok-api-main"></span><h1>TikTokApi<a class="headerlink" href="#tiktokapi" title="Link to this heading">#</a></h1>
+<p>The main class. It opens the browser, manages sessions and sends requests. See <a class="reference internal" href="sessions.html"><span class="doc">Sessions</span></a> for how to set it up.</p>
 <dl class="py class" id="module-TikTokApi.tiktok">
 <dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">TikTokApi.tiktok.</span></span><span class="sig-name descname"><span class="pre">TikTokApi</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">logging_level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>The main TikTokApi class that contains all the endpoints.</p>
-<dl>
-<dt>Import With:</dt><dd><div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
-<span class="n">api</span> <span class="o">=</span> <span class="n">TikTokApi</span><span class="p">()</span>
-</pre></div>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TikTokApi</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">logging_level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi" title="Link to this definition">#</a></dt>
+<dd><p>The main TikTokApi class that contains all the endpoints.</p>
+<p class="rubric">Example</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
+</span><span data-line="2"><span class="n">api</span> <span class="o">=</span> <span class="n">TikTokApi</span><span class="p">()</span>
+</span></pre></div>
 </div>
-</dd>
-</dl>
-<dl class="py method">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.close_sessions">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">close_sessions</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.close_sessions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.close_sessions" title="Link to this definition"></a></dt>
-<dd><p>Close all the sessions. Should be called when you’re done with the TikTokApi object</p>
-<p>This is called automatically when using the TikTokApi with “with”</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.user">
+<span class="sig-name descname"><span class="pre">user</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.user" title="Link to this definition">#</a></dt>
+<dd><p>alias of <a class="reference internal" href="api/user.html#TikTokApi.api.user.User" title="TikTokApi.api.user.User"><code class="xref py py-class docutils literal notranslate"><span class="pre">User</span></code></a></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.video">
+<span class="sig-name descname"><span class="pre">video</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.video" title="Link to this definition">#</a></dt>
+<dd><p>alias of <a class="reference internal" href="api/video.html#TikTokApi.api.video.Video" title="TikTokApi.api.video.Video"><code class="xref py py-class docutils literal notranslate"><span class="pre">Video</span></code></a></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.sound">
+<span class="sig-name descname"><span class="pre">sound</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.sound" title="Link to this definition">#</a></dt>
+<dd><p>alias of <a class="reference internal" href="api/sound.html#TikTokApi.api.sound.Sound" title="TikTokApi.api.sound.Sound"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sound</span></code></a></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.hashtag">
+<span class="sig-name descname"><span class="pre">hashtag</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.hashtag" title="Link to this definition">#</a></dt>
+<dd><p>alias of <a class="reference internal" href="api/hashtag.html#TikTokApi.api.hashtag.Hashtag" title="TikTokApi.api.hashtag.Hashtag"><code class="xref py py-class docutils literal notranslate"><span class="pre">Hashtag</span></code></a></p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.comment">
-<span class="sig-name descname"><span class="pre">comment</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.comment" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">comment</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.comment" title="Link to this definition">#</a></dt>
 <dd><p>alias of <a class="reference internal" href="api/comment.html#TikTokApi.api.comment.Comment" title="TikTokApi.api.comment.Comment"><code class="xref py py-class docutils literal notranslate"><span class="pre">Comment</span></code></a></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.trending">
+<span class="sig-name descname"><span class="pre">trending</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.trending" title="Link to this definition">#</a></dt>
+<dd><p>alias of <a class="reference internal" href="api/trending.html#TikTokApi.api.trending.Trending" title="TikTokApi.api.trending.Trending"><code class="xref py py-class docutils literal notranslate"><span class="pre">Trending</span></code></a></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.search">
+<span class="sig-name descname"><span class="pre">search</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.search" title="Link to this definition">#</a></dt>
+<dd><p>alias of <a class="reference internal" href="api/search.html#TikTokApi.api.search.Search" title="TikTokApi.api.search.Search"><code class="xref py py-class docutils literal notranslate"><span class="pre">Search</span></code></a></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.playlist">
+<span class="sig-name descname"><span class="pre">playlist</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.playlist" title="Link to this definition">#</a></dt>
+<dd><p>alias of <a class="reference internal" href="api/playlist.html#TikTokApi.api.playlist.Playlist" title="TikTokApi.api.playlist.Playlist"><code class="xref py py-class docutils literal notranslate"><span class="pre">Playlist</span></code></a></p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.create_sessions">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">create_sessions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">num_sessions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headless</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ms_tokens</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proxies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ProxySettings</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proxy_provider</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ProxyProvider</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proxy_algorithm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Algorithm</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sleep_after</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">starting_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'https://www.tiktok.com'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_options</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">override_browser_args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cookies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">suppress_resource_load_types</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">browser</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'chromium'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">executable_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">page_factory</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">BrowserContext</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Awaitable</span><span class="p"><span class="pre">[</span></span><span class="pre">Page</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">browser_context_factory</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">Playwright</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Awaitable</span><span class="p"><span class="pre">[</span></span><span class="pre">BrowserContext</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">30000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enable_session_recovery</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_partial_sessions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_sessions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.create_sessions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.create_sessions" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">create_sessions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">num_sessions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headless</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ms_tokens</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proxies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">ProxySettings</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proxy_provider</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">ProxyProvider</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proxy_algorithm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Algorithm</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sleep_after</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">starting_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'https://www.tiktok.com'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context_options</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">override_browser_args</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cookies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">suppress_resource_load_types</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">browser</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'chromium'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">executable_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">page_factory</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">BrowserContext</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Awaitable</span><span class="p"><span class="pre">[</span></span><span class="pre">Page</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">browser_context_factory</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">Playwright</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Awaitable</span><span class="p"><span class="pre">[</span></span><span class="pre">BrowserContext</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">30000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enable_session_recovery</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_partial_sessions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_sessions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.create_sessions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.create_sessions" title="Link to this definition">#</a></dt>
 <dd><p>Create sessions for use within the TikTokApi class.</p>
 <p>These sessions are what will carry out requesting your data from TikTok.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>num_sessions</strong> (<em>int</em>) – The amount of sessions you want to create.</p></li>
-<li><p><strong>headless</strong> (<em>bool</em>) – Whether or not you want the browser to be headless.</p></li>
-<li><p><strong>ms_tokens</strong> (<em>str</em><em> | </em><em>list</em><em>[</em><em>str</em><em>]</em>) – One msToken or a list of msTokens to use for the sessions, you can get these from your cookies after visiting TikTok.
-If you don’t provide any, the sessions will try to get them themselves, but this is not guaranteed to work.</p></li>
-<li><p><strong>proxies</strong> (<em>list</em>) – <strong>DEPRECATED - Use proxy_provider instead.</strong> A list of proxies to use for the sessions.
+<li><p><strong>num_sessions</strong> (<em>int</em>) -- The amount of sessions you want to create.</p></li>
+<li><p><strong>headless</strong> (<em>bool</em>) -- Whether or not you want the browser to be headless.</p></li>
+<li><p><strong>ms_tokens</strong> (<em>str</em><em> | </em><em>list</em><em>[</em><em>str</em><em>]</em>) -- One msToken or a list of msTokens to use for the sessions, you can get these from your cookies after visiting TikTok.
+If you don't provide any, the sessions will try to get them themselves, but this is not guaranteed to work.</p></li>
+<li><p><strong>proxies</strong> (<em>list</em>) -- <strong>DEPRECATED - Use proxy_provider instead.</strong> A list of proxies to use for the sessions.
 This parameter is maintained for backwards compatibility but will be removed in a future version.</p></li>
-<li><p><strong>proxy_provider</strong> (<em>ProxyProvider</em><em> | </em><em>None</em>) – A ProxyProvider instance for smart proxy rotation.
+<li><p><strong>proxy_provider</strong> (<em>ProxyProvider</em><em> | </em><em>None</em>) -- A ProxyProvider instance for smart proxy rotation.
 See examples/proxy_provider_example.py for usage examples. Full documentation: <a class="reference external" href="https://go.dteather.com/proxyproviders-docs?src=tiktokapi&amp;placement=proxy-docs">https://go.dteather.com/proxyproviders-docs?src=tiktokapi&amp;placement=proxy-docs</a></p></li>
-<li><p><strong>proxy_algorithm</strong> (<em>Algorithm</em><em> | </em><em>None</em>) – Algorithm for proxy selection (RoundRobin, Random, First, or custom) per session.
+<li><p><strong>proxy_algorithm</strong> (<em>Algorithm</em><em> | </em><em>None</em>) -- Algorithm for proxy selection (RoundRobin, Random, First, or custom) per session.
 Only used with proxy_provider. Defaults to RoundRobin if not specified.</p></li>
-<li><p><strong>sleep_after</strong> (<em>int</em>) – The amount of time to sleep after creating a session, this is to allow the msToken to be generated.</p></li>
-<li><p><strong>starting_url</strong> (<em>str</em>) – The url to start the sessions on, this is usually <a class="reference external" href="https://www.tiktok.com">https://www.tiktok.com</a>.</p></li>
-<li><p><strong>context_options</strong> (<em>dict</em>) – Options to pass to the playwright context.</p></li>
-<li><p><strong>override_browser_args</strong> (<em>list</em><em>[</em><em>dict</em><em>]</em>) – A list of dictionaries containing arguments to pass to the browser.</p></li>
-<li><p><strong>cookies</strong> (<em>list</em><em>[</em><em>dict</em><em>]</em>) – A list of cookies to use for the sessions, you can get these from your cookies after visiting TikTok.</p></li>
-<li><p><strong>suppress_resource_load_types</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>) – Types of resources to suppress playwright from loading, excluding more types will make playwright faster.. Types: document, stylesheet, image, media, font, script, textrack, xhr, fetch, eventsource, websocket, manifest, other.</p></li>
-<li><p><strong>browser</strong> (<em>str</em>) – firefox, chromium, or webkit; default is chromium</p></li>
-<li><p><strong>executable_path</strong> (<em>str</em>) – Path to the browser executable</p></li>
-<li><p><strong>page_factory</strong> (<em>Callable</em><em>[</em><em>[</em><em>BrowserContext</em><em>]</em><em>, </em><em>Awaitable</em><em>[</em><em>Page</em><em>]</em><em>]</em>) – Optional async function for instantiating pages.</p></li>
-<li><p><strong>browser_context_factory</strong> (<em>Callable</em><em>[</em><em>[</em><em>Playwright</em><em>]</em><em>, </em><em>Awaitable</em><em>[</em><em>BrowserContext</em><em>]</em><em>]</em>) – Optional async function for creating browser contexts. When provided, you can choose any browser (chromium/firefox/webkit) inside the factory, and the ‘browser’ parameter is ignored.</p></li>
-<li><p><strong>timeout</strong> (<em>int</em>) – The timeout in milliseconds for page navigation</p></li>
-<li><p><strong>enable_session_recovery</strong> (<em>bool</em>) – Enable automatic session recovery on failures (default: True)</p></li>
-<li><p><strong>allow_partial_sessions</strong> (<em>bool</em>) – If True, succeed even if some sessions fail to create. If False (default), fail if any session fails</p></li>
-<li><p><strong>min_sessions</strong> (<em>int</em><em> | </em><em>None</em>) – Minimum number of sessions required. Only used if allow_partial_sessions=True. If None, defaults to 1.</p></li>
+<li><p><strong>sleep_after</strong> (<em>int</em>) -- The amount of time to sleep after creating a session, this is to allow the msToken to be generated.</p></li>
+<li><p><strong>starting_url</strong> (<em>str</em>) -- The url to start the sessions on, this is usually <a class="reference external" href="https://www.tiktok.com">https://www.tiktok.com</a>.</p></li>
+<li><p><strong>context_options</strong> (<em>dict</em>) -- Options to pass to the playwright context.</p></li>
+<li><p><strong>override_browser_args</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>) -- Command line arguments to pass to the browser.</p></li>
+<li><p><strong>cookies</strong> (<em>list</em><em>[</em><em>dict</em><em>]</em>) -- Sets of cookies such as {'name': 'value'}. Each session picks one set at random.</p></li>
+<li><p><strong>suppress_resource_load_types</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>) -- Types of resources to suppress playwright from loading, excluding more types will make playwright faster.. Types: document, stylesheet, image, media, font, script, textrack, xhr, fetch, eventsource, websocket, manifest, other.</p></li>
+<li><p><strong>browser</strong> (<em>str</em>) -- firefox, chromium, or webkit; default is chromium</p></li>
+<li><p><strong>executable_path</strong> (<em>str</em>) -- Path to the browser executable</p></li>
+<li><p><strong>page_factory</strong> (<em>Callable</em><em>[</em><em>[</em><em>BrowserContext</em><em>]</em><em>, </em><em>Awaitable</em><em>[</em><em>Page</em><em>]</em><em>]</em>) -- Optional async function for instantiating pages.</p></li>
+<li><p><strong>browser_context_factory</strong> (<em>Callable</em><em>[</em><em>[</em><em>Playwright</em><em>]</em><em>, </em><em>Awaitable</em><em>[</em><em>BrowserContext</em><em>]</em><em>]</em>) -- Optional async function for creating browser contexts. When provided, you can choose any browser (chromium/firefox/webkit) inside the factory, and the 'browser' parameter is ignored.</p></li>
+<li><p><strong>timeout</strong> (<em>int</em>) -- The timeout in milliseconds for page navigation</p></li>
+<li><p><strong>enable_session_recovery</strong> (<em>bool</em>) -- Drop dead sessions and use the ones that still work (default: True). It does not create new ones.</p></li>
+<li><p><strong>allow_partial_sessions</strong> (<em>bool</em>) -- If True, succeed even if some sessions fail to create. If False (default), fail if any session fails</p></li>
+<li><p><strong>min_sessions</strong> (<em>int</em><em> | </em><em>None</em>) -- Minimum number of sessions required. Only used if allow_partial_sessions=True. If None, defaults to 1.</p></li>
 </ul>
 </dd>
 </dl>
-<dl>
-<dt>Example Usage:</dt><dd><div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
-
-<span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
-    <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span><span class="n">num_sessions</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="s1">'msToken1'</span><span class="p">,</span> <span class="s1">'msToken2'</span><span class="p">])</span>
-</pre></div>
+<p class="rubric">Example</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="k">async</span> <span class="k">with</span> <span class="n">TikTokApi</span><span class="p">()</span> <span class="k">as</span> <span class="n">api</span><span class="p">:</span>
+</span><span data-line="4">    <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span><span class="n">num_sessions</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">ms_tokens</span><span class="o">=</span><span class="p">[</span><span class="s1">'msToken1'</span><span class="p">,</span> <span class="s1">'msToken2'</span><span class="p">])</span>
+</span></pre></div>
 </div>
-</dd>
+<dl class="simple">
 <dt>Proxy Provider Usage:</dt><dd><p>For proxy provider examples with different algorithms and configurations,
 see examples/proxy_provider_example.py</p>
 </dd>
-<dt>Custom Launchers:</dt><dd><p>To implement custom functionality, such as login or captcha solving, when the session is being created,
+<dt>Custom Launchers:</dt><dd><p>To set up the browser or page yourself when the session is being created,
 you may use the keyword arguments <cite>browser_context_factory</cite> and <cite>page_factory</cite>.
 These arguments are callable functions that TikTok-Api will use to launch your browser and pages,
 and allow you to perform custom actions on the page before the session is created.
@@ -228,20 +359,127 @@ You can find examples in the test file: tests/test_custom_launchers.py</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.close_sessions">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">close_sessions</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.close_sessions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.close_sessions" title="Link to this definition">#</a></dt>
+<dd><p>Close all the sessions. Should be called when you're done with the TikTokApi object</p>
+<p>This is called automatically when using the TikTokApi with &quot;with&quot;</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.generate_js_fetch">
-<span class="sig-name descname"><span class="pre">generate_js_fetch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.generate_js_fetch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.generate_js_fetch" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">generate_js_fetch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.generate_js_fetch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.generate_js_fetch" title="Link to this definition">#</a></dt>
 <dd><p>Generate a javascript fetch function for use in playwright</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.set_session_cookies">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">set_session_cookies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cookies</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.set_session_cookies"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.set_session_cookies" title="Link to this definition">#</a></dt>
+<dd><p>Set the cookies for a session</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>session</strong> (<a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession" title="TikTokApi.tiktok.TikTokPlaywrightSession"><em>TikTokPlaywrightSession</em></a>) -- The session to set the cookies for.</p></li>
+<li><p><strong>cookies</strong> (<em>list</em><em>[</em><em>dict</em><em>]</em>) -- The cookies to set for the session, in Playwright's format.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.get_session_cookies">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_session_cookies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.get_session_cookies"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.get_session_cookies" title="Link to this definition">#</a></dt>
+<dd><p>Get the cookies for a session</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>session</strong> (<a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession" title="TikTokApi.tiktok.TikTokPlaywrightSession"><em>TikTokPlaywrightSession</em></a>) -- The session to get the cookies for.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The cookies for the session.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.run_fetch_script">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">run_fetch_script</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.run_fetch_script"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.run_fetch_script" title="Link to this definition">#</a></dt>
+<dd><p>Execute a javascript fetch function in a session</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>url</strong> (<em>str</em>) -- The url to fetch.</p></li>
+<li><p><strong>headers</strong> (<em>dict</em>) -- The headers to use for the fetch.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The result of the fetch. Seems to be a string or dict</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>any</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.generate_x_bogus">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">generate_x_bogus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.generate_x_bogus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.generate_x_bogus" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">generate_x_bogus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.generate_x_bogus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.generate_x_bogus" title="Link to this definition">#</a></dt>
 <dd><p>Generate the X-Bogus header for a url</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.sign_url">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">sign_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.sign_url"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.sign_url" title="Link to this definition">#</a></dt>
+<dd><p>Sign a url</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.make_request">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">make_request</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retries</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exponential_backoff</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.make_request"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.make_request" title="Link to this definition">#</a></dt>
+<dd><p>Makes a request to TikTok through a session.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>url</strong> (<em>str</em>) -- The url to make the request to. End it with a slash, or TikTok's page won't sign the request.</p></li>
+<li><p><strong>headers</strong> (<em>dict</em>) -- The headers to use for the request.</p></li>
+<li><p><strong>params</strong> (<em>dict</em>) -- The params to use for the request. Pass an empty dict if you have none.</p></li>
+<li><p><strong>retries</strong> (<em>int</em>) -- The total attempts for invalid JSON, or for a session that breaks during the request. Empty responses are not retried.</p></li>
+<li><p><strong>exponential_backoff</strong> (<em>bool</em>) -- Whether or not to use exponential backoff when retrying the request.</p></li>
+<li><p><strong>session_index</strong> (<em>int</em>) -- The index of the session you want to use, if not provided a random session will be used.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The json response from TikTok. It can be an error from TikTok, so check status_code.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="#TikTokApi.exceptions.EmptyResponseException" title="TikTokApi.exceptions.EmptyResponseException"><strong>EmptyResponseException</strong></a> -- If TikTok refuses the request.</p></li>
+<li><p><strong>Exception</strong> -- If the request fails.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.stop_playwright">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stop_playwright</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.stop_playwright"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.stop_playwright" title="Link to this definition">#</a></dt>
+<dd><p>Stop the playwright browser.</p>
+<p>Note: It's better to use close_sessions() which calls this automatically.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.get_session_content">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_session_content</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.get_session_content"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.get_session_content" title="Link to this definition">#</a></dt>
+<dd><p>Get the HTML of the page the session has open. The url is not used.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.get_resource_stats">
-<span class="sig-name descname"><span class="pre">get_resource_stats</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.get_resource_stats"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.get_resource_stats" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">get_resource_stats</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.get_resource_stats"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.get_resource_stats" title="Link to this definition">#</a></dt>
 <dd><p>Get statistics about current resource usage.</p>
 <p>Useful for monitoring and detecting potential memory leaks.</p>
 <dl class="field-list simple">
@@ -255,37 +493,8 @@ You can find examples in the test file: tests/test_custom_launchers.py</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.get_session_content">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_session_content</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.get_session_content"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.get_session_content" title="Link to this definition"></a></dt>
-<dd><p>Get the content of a url</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.get_session_cookies">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">get_session_cookies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.get_session_cookies"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.get_session_cookies" title="Link to this definition"></a></dt>
-<dd><p>Get the cookies for a session</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>session</strong> (<a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession" title="TikTokApi.tiktok.TikTokPlaywrightSession"><em>TikTokPlaywrightSession</em></a>) – The session to get the cookies for.</p>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The cookies for the session.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>dict</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.hashtag">
-<span class="sig-name descname"><span class="pre">hashtag</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.hashtag" title="Link to this definition"></a></dt>
-<dd><p>alias of <a class="reference internal" href="api/hashtag.html#TikTokApi.api.hashtag.Hashtag" title="TikTokApi.api.hashtag.Hashtag"><code class="xref py py-class docutils literal notranslate"><span class="pre">Hashtag</span></code></a></p>
-</dd></dl>
-
-<dl class="py method">
 <dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.health_check">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">health_check</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.health_check"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.health_check" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">health_check</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.health_check"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.health_check" title="Link to this definition">#</a></dt>
 <dd><p>Perform a health check on all resources.</p>
 <p>This actively validates all sessions and returns detailed health info.
 Useful for monitoring and debugging.</p>
@@ -299,264 +508,180 @@ Useful for monitoring and debugging.</p>
 </dl>
 </dd></dl>
 
-<dl class="py method">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.make_request">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">make_request</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retries</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exponential_backoff</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.make_request"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.make_request" title="Link to this definition"></a></dt>
-<dd><p>Makes a request to TikTok through a session.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>url</strong> (<em>str</em>) – The url to make the request to.</p></li>
-<li><p><strong>headers</strong> (<em>dict</em>) – The headers to use for the request.</p></li>
-<li><p><strong>params</strong> (<em>dict</em>) – The params to use for the request.</p></li>
-<li><p><strong>retries</strong> (<em>int</em>) – The amount of times to retry the request if it fails.</p></li>
-<li><p><strong>exponential_backoff</strong> (<em>bool</em>) – Whether or not to use exponential backoff when retrying the request.</p></li>
-<li><p><strong>session_index</strong> (<em>int</em>) – The index of the session you want to use, if not provided a random session will be used.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The json response from TikTok.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>dict</p>
-</dd>
-<dt class="field-even">Raises<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>Exception</strong> – If the request fails.</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.playlist">
-<span class="sig-name descname"><span class="pre">playlist</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.playlist" title="Link to this definition"></a></dt>
-<dd><p>alias of <code class="xref py py-class docutils literal notranslate"><span class="pre">Playlist</span></code></p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.run_fetch_script">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">run_fetch_script</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.run_fetch_script"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.run_fetch_script" title="Link to this definition"></a></dt>
-<dd><p>Execute a javascript fetch function in a session</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>url</strong> (<em>str</em>) – The url to fetch.</p></li>
-<li><p><strong>headers</strong> (<em>dict</em>) – The headers to use for the fetch.</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The result of the fetch. Seems to be a string or dict</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>any</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.search">
-<span class="sig-name descname"><span class="pre">search</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.search" title="Link to this definition"></a></dt>
-<dd><p>alias of <a class="reference internal" href="api/search.html#TikTokApi.api.search.Search" title="TikTokApi.api.search.Search"><code class="xref py py-class docutils literal notranslate"><span class="pre">Search</span></code></a></p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.set_session_cookies">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">set_session_cookies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">session</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cookies</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.set_session_cookies"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.set_session_cookies" title="Link to this definition"></a></dt>
-<dd><p>Set the cookies for a session</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>session</strong> (<a class="reference internal" href="#TikTokApi.tiktok.TikTokPlaywrightSession" title="TikTokApi.tiktok.TikTokPlaywrightSession"><em>TikTokPlaywrightSession</em></a>) – The session to set the cookies for.</p></li>
-<li><p><strong>cookies</strong> (<em>dict</em>) – The cookies to set for the session.</p></li>
-</ul>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.sign_url">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">sign_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.sign_url"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.sign_url" title="Link to this definition"></a></dt>
-<dd><p>Sign a url</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.sound">
-<span class="sig-name descname"><span class="pre">sound</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.sound" title="Link to this definition"></a></dt>
-<dd><p>alias of <a class="reference internal" href="api/sound.html#TikTokApi.api.sound.Sound" title="TikTokApi.api.sound.Sound"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sound</span></code></a></p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.stop_playwright">
-<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">stop_playwright</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokApi.stop_playwright"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.stop_playwright" title="Link to this definition"></a></dt>
-<dd><p>Stop the playwright browser.</p>
-<p>Note: It’s better to use close_sessions() which calls this automatically.</p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.trending">
-<span class="sig-name descname"><span class="pre">trending</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.trending" title="Link to this definition"></a></dt>
-<dd><p>alias of <a class="reference internal" href="api/trending.html#TikTokApi.api.trending.Trending" title="TikTokApi.api.trending.Trending"><code class="xref py py-class docutils literal notranslate"><span class="pre">Trending</span></code></a></p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.user">
-<span class="sig-name descname"><span class="pre">user</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.user" title="Link to this definition"></a></dt>
-<dd><p>alias of <a class="reference internal" href="api/user.html#TikTokApi.api.user.User" title="TikTokApi.api.user.User"><code class="xref py py-class docutils literal notranslate"><span class="pre">User</span></code></a></p>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokApi.video">
-<span class="sig-name descname"><span class="pre">video</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokApi.video" title="Link to this definition"></a></dt>
-<dd><p>alias of <a class="reference internal" href="api/video.html#TikTokApi.api.video.Video" title="TikTokApi.api.video.Video"><code class="xref py py-class docutils literal notranslate"><span class="pre">Video</span></code></a></p>
-</dd></dl>
-
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokPlaywrightSession">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">TikTokApi.tiktok.</span></span><span class="sig-name descname"><span class="pre">TikTokPlaywrightSession</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">page</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proxy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ms_token</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'https://www.tiktok.com'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_valid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokPlaywrightSession"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
-<p>A TikTok session using Playwright</p>
-<dl class="py attribute">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokPlaywrightSession.base_url">
-<span class="sig-name descname"><span class="pre">base_url</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'https://www.tiktok.com'</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.base_url" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TikTokPlaywrightSession</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">page</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proxy</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ms_token</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'https://www.tiktok.com'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_valid</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/tiktok.html#TikTokPlaywrightSession"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession" title="Link to this definition">#</a></dt>
+<dd><p>A TikTok session using Playwright</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokPlaywrightSession.context">
-<span class="sig-name descname"><span class="pre">context</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Any</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.context" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokPlaywrightSession.headers">
-<span class="sig-name descname"><span class="pre">headers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.headers" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokPlaywrightSession.is_valid">
-<span class="sig-name descname"><span class="pre">is_valid</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.is_valid" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokPlaywrightSession.ms_token">
-<span class="sig-name descname"><span class="pre">ms_token</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.ms_token" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">context</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Any</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.context" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokPlaywrightSession.page">
-<span class="sig-name descname"><span class="pre">page</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Any</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.page" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokPlaywrightSession.params">
-<span class="sig-name descname"><span class="pre">params</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.params" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">page</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Any</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.page" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokPlaywrightSession.proxy">
-<span class="sig-name descname"><span class="pre">proxy</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.proxy" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">proxy</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.proxy" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokPlaywrightSession.params">
+<span class="sig-name descname"><span class="pre">params</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.params" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokPlaywrightSession.headers">
+<span class="sig-name descname"><span class="pre">headers</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">dict</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.headers" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokPlaywrightSession.ms_token">
+<span class="sig-name descname"><span class="pre">ms_token</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.ms_token" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokPlaywrightSession.base_url">
+<span class="sig-name descname"><span class="pre">base_url</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'https://www.tiktok.com'</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.base_url" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.tiktok.TikTokPlaywrightSession.is_valid">
+<span class="sig-name descname"><span class="pre">is_valid</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></span><a class="headerlink" href="#TikTokApi.tiktok.TikTokPlaywrightSession.is_valid" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
-</section>
-<section id="module-TikTokApi.exceptions">
-<span id="tiktokapi-exceptions-module"></span><h1>TikTokApi.exceptions module<a class="headerlink" href="#module-TikTokApi.exceptions" title="Link to this heading"></a></h1>
+<section id="exceptions">
+<span id="tiktokapi-exceptions-module"></span><h2>Exceptions<a class="headerlink" href="#exceptions" title="Link to this heading">#</a></h2>
+<p>Import these from <code class="docutils literal notranslate"><span class="pre">TikTokApi.exceptions</span></code>. <a class="reference internal" href="troubleshooting.html"><span class="doc">Troubleshooting</span></a> covers <code class="docutils literal notranslate"><span class="pre">EmptyResponseException</span></code>, the one you are most likely to see.</p>
+<dl class="py exception" id="module-TikTokApi.exceptions">
+<dt class="sig sig-object py" id="TikTokApi.exceptions.TikTokException">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">TikTokException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_response</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/exceptions.html#TikTokException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.exceptions.TikTokException" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></p>
+<p>Generic exception that all other TikTok errors are children of.</p>
+</dd></dl>
+
 <dl class="py exception">
 <dt class="sig sig-object py" id="TikTokApi.exceptions.CaptchaException">
-<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">TikTokApi.exceptions.</span></span><span class="sig-name descname"><span class="pre">CaptchaException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_response</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/exceptions.html#CaptchaException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.exceptions.CaptchaException" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">CaptchaException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_response</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/exceptions.html#CaptchaException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.exceptions.CaptchaException" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#TikTokApi.exceptions.TikTokException" title="TikTokApi.exceptions.TikTokException"><code class="xref py py-class docutils literal notranslate"><span class="pre">TikTokException</span></code></a></p>
-<p>TikTok is showing captcha</p>
+<p>TikTok is showing captcha. The library does not raise this today.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="TikTokApi.exceptions.NotFoundException">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">NotFoundException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_response</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/exceptions.html#NotFoundException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.exceptions.NotFoundException" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#TikTokApi.exceptions.TikTokException" title="TikTokApi.exceptions.TikTokException"><code class="xref py py-class docutils literal notranslate"><span class="pre">TikTokException</span></code></a></p>
+<p>TikTok indicated that this object does not exist. The library does not raise this today. It raises InvalidResponseException instead.</p>
 </dd></dl>
 
 <dl class="py exception">
 <dt class="sig sig-object py" id="TikTokApi.exceptions.EmptyResponseException">
-<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">TikTokApi.exceptions.</span></span><span class="sig-name descname"><span class="pre">EmptyResponseException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_response</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/exceptions.html#EmptyResponseException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.exceptions.EmptyResponseException" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">EmptyResponseException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_response</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/exceptions.html#EmptyResponseException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.exceptions.EmptyResponseException" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#TikTokApi.exceptions.TikTokException" title="TikTokApi.exceptions.TikTokException"><code class="xref py py-class docutils literal notranslate"><span class="pre">TikTokException</span></code></a></p>
-<p>TikTok sent back an empty response.</p>
+<p>TikTok sent back an empty response, which means it refused the request. The Troubleshooting page lists what to try.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="TikTokApi.exceptions.SoundRemovedException">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">SoundRemovedException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_response</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/exceptions.html#SoundRemovedException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.exceptions.SoundRemovedException" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#TikTokApi.exceptions.TikTokException" title="TikTokApi.exceptions.TikTokException"><code class="xref py py-class docutils literal notranslate"><span class="pre">TikTokException</span></code></a></p>
+<p>This TikTok sound has no id from being removed by TikTok. The library does not raise this today.</p>
 </dd></dl>
 
 <dl class="py exception">
 <dt class="sig sig-object py" id="TikTokApi.exceptions.InvalidJSONException">
-<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">TikTokApi.exceptions.</span></span><span class="sig-name descname"><span class="pre">InvalidJSONException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_response</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/exceptions.html#InvalidJSONException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.exceptions.InvalidJSONException" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">InvalidJSONException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_response</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/exceptions.html#InvalidJSONException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.exceptions.InvalidJSONException" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#TikTokApi.exceptions.TikTokException" title="TikTokApi.exceptions.TikTokException"><code class="xref py py-class docutils literal notranslate"><span class="pre">TikTokException</span></code></a></p>
 <p>TikTok returned invalid JSON.</p>
 </dd></dl>
 
 <dl class="py exception">
 <dt class="sig sig-object py" id="TikTokApi.exceptions.InvalidResponseException">
-<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">TikTokApi.exceptions.</span></span><span class="sig-name descname"><span class="pre">InvalidResponseException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_response</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/exceptions.html#InvalidResponseException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.exceptions.InvalidResponseException" title="Link to this definition"></a></dt>
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">InvalidResponseException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_response</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/exceptions.html#InvalidResponseException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.exceptions.InvalidResponseException" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#TikTokApi.exceptions.TikTokException" title="TikTokApi.exceptions.TikTokException"><code class="xref py py-class docutils literal notranslate"><span class="pre">TikTokException</span></code></a></p>
-<p>The response from TikTok was invalid.</p>
-</dd></dl>
-
-<dl class="py exception">
-<dt class="sig sig-object py" id="TikTokApi.exceptions.NotFoundException">
-<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">TikTokApi.exceptions.</span></span><span class="sig-name descname"><span class="pre">NotFoundException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_response</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/exceptions.html#NotFoundException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.exceptions.NotFoundException" title="Link to this definition"></a></dt>
-<dd><p>Bases: <a class="reference internal" href="#TikTokApi.exceptions.TikTokException" title="TikTokApi.exceptions.TikTokException"><code class="xref py py-class docutils literal notranslate"><span class="pre">TikTokException</span></code></a></p>
-<p>TikTok indicated that this object does not exist.</p>
-</dd></dl>
-
-<dl class="py exception">
-<dt class="sig sig-object py" id="TikTokApi.exceptions.SoundRemovedException">
-<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">TikTokApi.exceptions.</span></span><span class="sig-name descname"><span class="pre">SoundRemovedException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_response</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/exceptions.html#SoundRemovedException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.exceptions.SoundRemovedException" title="Link to this definition"></a></dt>
-<dd><p>Bases: <a class="reference internal" href="#TikTokApi.exceptions.TikTokException" title="TikTokApi.exceptions.TikTokException"><code class="xref py py-class docutils literal notranslate"><span class="pre">TikTokException</span></code></a></p>
-<p>This TikTok sound has no id from being removed by TikTok.</p>
-</dd></dl>
-
-<dl class="py exception">
-<dt class="sig sig-object py" id="TikTokApi.exceptions.TikTokException">
-<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">TikTokApi.exceptions.</span></span><span class="sig-name descname"><span class="pre">TikTokException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_response</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/exceptions.html#TikTokException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.exceptions.TikTokException" title="Link to this definition"></a></dt>
-<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></p>
-<p>Generic exception that all other TikTok errors are children of.</p>
+<p>The response from TikTok was invalid, or the user, video, hashtag, sound or playlist does not exist.</p>
 </dd></dl>
 
 </section>
 <section id="module-TikTokApi.helpers">
-<span id="tiktokapi-helpers-module"></span><h1>TikTokApi.helpers module<a class="headerlink" href="#module-TikTokApi.helpers" title="Link to this heading"></a></h1>
+<span id="helpers"></span><span id="tiktokapi-helpers-module"></span><h2>Helpers<a class="headerlink" href="#module-TikTokApi.helpers" title="Link to this heading">#</a></h2>
 <dl class="py function">
 <dt class="sig sig-object py" id="TikTokApi.helpers.extract_video_id_from_url">
-<span class="sig-prename descclassname"><span class="pre">TikTokApi.helpers.</span></span><span class="sig-name descname"><span class="pre">extract_video_id_from_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proxy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/helpers.html#extract_video_id_from_url"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.helpers.extract_video_id_from_url" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">extract_video_id_from_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proxy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/helpers.html#extract_video_id_from_url"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.helpers.extract_video_id_from_url" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="TikTokApi.helpers.random_choice">
-<span class="sig-prename descclassname"><span class="pre">TikTokApi.helpers.</span></span><span class="sig-name descname"><span class="pre">random_choice</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">choices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/helpers.html#random_choice"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.helpers.random_choice" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">random_choice</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">choices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/helpers.html#random_choice"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.helpers.random_choice" title="Link to this definition">#</a></dt>
 <dd><p>Return a random choice from a list, or None if the list is empty</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="TikTokApi.helpers.requests_cookie_to_playwright_cookie">
-<span class="sig-prename descclassname"><span class="pre">TikTokApi.helpers.</span></span><span class="sig-name descname"><span class="pre">requests_cookie_to_playwright_cookie</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">req_c</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/helpers.html#requests_cookie_to_playwright_cookie"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.helpers.requests_cookie_to_playwright_cookie" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">requests_cookie_to_playwright_cookie</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">req_c</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/helpers.html#requests_cookie_to_playwright_cookie"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.helpers.requests_cookie_to_playwright_cookie" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 </section>
+</section>
 
-
-           </div>
-          </div>
-          <footer>
-
-  <hr/>
-
-  <div role="contentinfo">
-    <p>&#169; Copyright 2025, David Teather.</p>
-  </div>
-
-  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
-    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
-    provided by <a href="https://readthedocs.org">Read the Docs</a>.
-   
-
-</footer>
-        </div>
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="TikTokApi.api.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">API reference</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="api/user.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">User</div>
       </div>
-    </section>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2025, David Teather</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/davidteather/TikTok-Api" aria-label="GitHub">
+    <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12c0 5.303 3.438 9.8 8.205 11.385c.6.113.82-.258.82-.577c0-.285-.01-1.04-.015-2.04c-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729c1.205.084 1.838 1.236 1.838 1.236c1.07 1.835 2.809 1.305 3.495.998c.108-.776.417-1.305.76-1.605c-2.665-.3-5.466-1.332-5.466-5.93c0-1.31.465-2.38 1.235-3.22c-.135-.303-.54-1.523.105-3.176c0 0 1.005-.322 3.3 1.23c.96-.267 1.98-.399 3-.405c1.02.006 2.04.138 3 .405c2.28-1.552 3.285-1.23 3.285-1.23c.645 1.653.24 2.873.12 3.176c.765.84 1.23 1.91 1.23 3.22c0 4.61-2.805 5.625-5.475 5.92c.42.36.81 1.096.81 2.22c0 1.606-.015 2.896-.015 3.286c0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+  </a>
+  <a href="https://discord.gg/yyPhbfma6f" aria-label="Discord">
+    <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M20.317 4.37a19.8 19.8 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.3 18.3 0 0 0-5.487 0a13 13 0 0 0-.617-1.25a.08.08 0 0 0-.079-.037A19.7 19.7 0 0 0 3.677 4.37a.1.1 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.08.08 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.08.08 0 0 0 .084-.028a14 14 0 0 0 1.226-1.994a.076.076 0 0 0-.041-.106a13 13 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128a10 10 0 0 0 .372-.292a.07.07 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.07.07 0 0 1 .078.01q.181.149.373.292a.077.077 0 0 1-.006.127a12.3 12.3 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.08.08 0 0 0 .084.028a19.8 19.8 0 0 0 6.002-3.03a.08.08 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.03M8.02 15.33c-1.182 0-2.157-1.085-2.157-2.419c0-1.333.956-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.956 2.418-2.157 2.418m7.975 0c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.946 2.418-2.157 2.418"/></svg>
+  </a></div>
+    </div>
   </div>
-  <script>
-      jQuery(function () {
-          SphinxRtdTheme.Navigation.enable(true);
-      });
-  </script> 
-
-</body>
+</footer>
+      <script src="_static/documentation_options.js?v=a5bdbca4"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+      <script src="_static/shibuya.js?v=50760d75"></script>
+      <script src="_static/legacy-anchors.js?v=171ceaa2"></script>
+      <script src="_static/a11y.js?v=0025323e"></script></body>
 </html>

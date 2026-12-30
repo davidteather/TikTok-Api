@@ -1,0 +1,142 @@
+<a id="tiktokapi-api-user-module"></a>
+
+# User
+
+Create one with `api.user(username="therock")`. [`info()`](#TikTokApi.api.user.User.info) needs a username. The other methods need `sec_uid`, another ID TikTok gives each user. They make an extra request to find it.
+
+<a id="module-TikTokApi.api.user"></a>
+
+<a id="TikTokApi.api.user.User"></a>
+
+### *class* User(username: str | None = None, user_id: str | None = None, sec_uid: str | None = None, data: dict | None = None)
+
+Bases: `object`
+
+A TikTok User.
+
+### Example
+
+```python
+user = api.user(username='therock')
+```
+
+<a id="TikTokApi.api.user.User.user_id"></a>
+
+#### user_id *: str*
+
+The  ID of the user.
+
+<a id="TikTokApi.api.user.User.sec_uid"></a>
+
+#### sec_uid *: str*
+
+The sec UID of the user.
+
+<a id="TikTokApi.api.user.User.username"></a>
+
+#### username *: str*
+
+The username of the user.
+
+<a id="TikTokApi.api.user.User.as_dict"></a>
+
+#### as_dict *: dict*
+
+The raw data associated with this user.
+
+<a id="TikTokApi.api.user.User.info"></a>
+
+#### *async* info(\*\*kwargs) → dict
+
+Returns a dictionary of information associated with this User.
+
+* **Returns:**
+  A dictionary of information associated with this User.
+* **Return type:**
+  dict
+* **Raises:**
+  * [**EmptyResponseException**](../TikTokApi.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](../TikTokApi.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+user_data = await api.user(username='therock').info()
+```
+
+<a id="TikTokApi.api.user.User.playlists"></a>
+
+#### *async* playlists(count=20, cursor=0, \*\*kwargs) → AsyncIterator[[Playlist](playlist.md#TikTokApi.api.playlist.Playlist)]
+
+Returns a user's playlists.
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of playlists you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+* **Returns:**
+  Yields TikTokApi.playlist objects.
+* **Return type:**
+  async iterator/generator
+* **Raises:**
+  * [**EmptyResponseException**](../TikTokApi.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](../TikTokApi.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+async for playlist in api.user(username='therock').playlists():
+    print(playlist.name)
+```
+
+<a id="TikTokApi.api.user.User.videos"></a>
+
+#### *async* videos(count=30, cursor=0, \*\*kwargs) → AsyncIterator[[Video](video.md#TikTokApi.api.video.Video)]
+
+Returns a user's videos.
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of videos you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+    On 2026-12-29 it was a timestamp in milliseconds, such as 1797556411992.
+* **Returns:**
+  Yields TikTokApi.video objects.
+* **Return type:**
+  async iterator/generator
+* **Raises:**
+  * [**EmptyResponseException**](../TikTokApi.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](../TikTokApi.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+async for video in api.user(username="davidteathercodes").videos():
+    print(video.id)
+```
+
+<a id="TikTokApi.api.user.User.liked"></a>
+
+#### *async* liked(count: int = 30, cursor: int = 0, \*\*kwargs) → AsyncIterator[[Video](video.md#TikTokApi.api.video.Video)]
+
+Returns a user's liked posts if public. Most users keep them private, which gives no videos.
+They are public when openFavorite is true in the user part of user.info().
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of recent likes you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+* **Returns:**
+  Yields TikTokApi.video objects.
+* **Return type:**
+  async iterator/generator
+* **Raises:**
+  * [**EmptyResponseException**](../TikTokApi.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](../TikTokApi.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+async for video in api.user(username="spotify").liked():
+    print(video.id)
+```

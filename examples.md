@@ -1,0 +1,304 @@
+# Examples
+
+Each script runs on its own. Save it and run it with `python`. The scripts use your [`ms_token`](ms-token.md) if you set one, but you don't need to. They all come from the [examples folder](https://github.com/davidteather/TikTok-Api/tree/main/examples).
+
+## Trending videos
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+
+
+async def trending_videos():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+        async for video in api.trending.videos(count=30):
+            print(video)
+            print(video.as_dict)
+
+
+if __name__ == "__main__":
+    asyncio.run(trending_videos())
+```
+
+## User profile, videos and playlists
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+
+
+async def user_example():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+        user = api.user("therock")
+        user_data = await user.info()
+        print(user_data)
+
+        async for video in user.videos(count=30):
+            print(video)
+            print(video.as_dict)
+
+        async for playlist in user.playlists():
+            print(playlist)
+
+
+if __name__ == "__main__":
+    asyncio.run(user_example())
+```
+
+## Video details and download
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+
+
+async def get_video_example():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+        video = api.video(
+            url="https://www.tiktok.com/@davidteathercodes/video/7074717081563942186"
+        )
+
+        async for related_video in video.related_videos(count=10):
+            print(related_video)
+            print(related_video.as_dict)
+
+        video_info = await video.info()  # is HTML request, so avoid using this too much
+        print(video_info)
+        video_bytes = await video.bytes()
+        with open("video.mp4", "wb") as f:
+            f.write(video_bytes)
+
+
+if __name__ == "__main__":
+    asyncio.run(get_video_example())
+```
+
+## Comments and replies
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+video_id = 7248300636498890011
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+
+
+async def get_comments():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+        video = api.video(id=video_id)
+        async for comment in video.comments(count=30):
+            print(comment.author.username, comment.text)
+            async for reply in comment.replies(count=5):
+                print("   ", reply.author.username, reply.text)
+
+
+if __name__ == "__main__":
+    asyncio.run(get_comments())
+```
+
+## Hashtag videos
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+
+
+async def get_hashtag_videos():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+        tag = api.hashtag(name="funny")
+        async for video in tag.videos(count=30):
+            print(video)
+            print(video.as_dict)
+
+
+if __name__ == "__main__":
+    asyncio.run(get_hashtag_videos())
+```
+
+## Sound videos
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+sound_id = "7016547803243022337"
+
+
+async def sound_videos():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+        async for sound in api.sound(id=sound_id).videos(count=30):
+            print(sound)
+            print(sound.as_dict)
+
+
+if __name__ == "__main__":
+    asyncio.run(sound_videos())
+```
+
+## Playlists
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+
+
+async def user_example():
+    async with TikTokApi() as api:
+        await api.create_sessions(ms_tokens=[ms_token], num_sessions=1, sleep_after=3)
+        user = api.user("therock")
+
+        async for playlist in user.playlists(count=3):
+            print(playlist)
+            print(playlist.name)
+
+            async for video in playlist.videos(count=3):
+                print(video)
+                print(video.id)
+
+
+if __name__ == "__main__":
+    asyncio.run(user_example())
+```
+
+## Search users
+
+If this returns nothing, set an [`ms_token`](ms-token.md) from a browser that has already searched on TikTok.
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get(
+    "ms_token", None
+)  # set your own ms_token, needs to have done a search before for this to work
+
+
+async def search_users():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+        async for user in api.search.users("david teather", count=10):
+            print(user)
+
+
+if __name__ == "__main__":
+    asyncio.run(search_users())
+```
+
+## Search videos by keyword
+
+There is no built-in method for this, so it calls the endpoint with `make_request()`.
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+
+
+async def search_videos():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+
+        keyword = "funny cats"
+        cursor = 0
+        found = 0
+        max_videos = 30
+
+        search_url = "https://www.tiktok.com/api/search/item/full/"
+
+        while found < max_videos:
+            params = {
+                "keyword": keyword,
+                "count": 10,
+                "cursor": cursor,
+                "source": "search_video",
+            }
+
+            response = await api.make_request(url=search_url, params=params)
+
+            videos = response.get("item_list", [])
+            for video in videos[: max_videos - found]:
+                print(f"Description: {video.get('desc', 'N/A')}")
+                print(f"Author: @{video.get('author', {}).get('uniqueId', 'N/A')}")
+                print(f"Video ID: {video.get('id', 'N/A')}")
+                print()
+            found += len(videos)
+
+            if not videos or not response.get("has_more", False):
+                break
+            cursor = response.get("cursor", 0)
+
+
+if __name__ == "__main__":
+    asyncio.run(search_videos())
+```
+
+## Proxies
+
+See [Proxies](proxies.md), or the longer [proxy provider script](https://github.com/davidteather/TikTok-Api/blob/main/examples/proxy_provider_example.py).

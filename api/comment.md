@@ -1,0 +1,86 @@
+<a id="tiktokapi-api-comment-module"></a>
+
+# Comment
+
+You get these from [`Video.comments()`](video.md#TikTokApi.api.video.Video.comments). To load replies for a comment you build yourself, pass its `video_id`.
+
+<a id="module-TikTokApi.api.comment"></a>
+
+<a id="TikTokApi.api.comment.Comment"></a>
+
+### *class* Comment(data: dict | None = None, video_id: str | None = None)
+
+Bases: `object`
+
+A TikTok Comment.
+
+### Example
+
+```python
+async for comment in video.comments():
+    print(comment.text)
+    print(comment.as_dict)
+```
+
+<a id="TikTokApi.api.comment.Comment.id"></a>
+
+#### id *: str*
+
+The id of the comment
+
+<a id="TikTokApi.api.comment.Comment.author"></a>
+
+#### author *: ClassVar[[User](user.md#TikTokApi.api.user.User)]*
+
+The author of the comment
+
+<a id="TikTokApi.api.comment.Comment.text"></a>
+
+#### text *: str*
+
+The contents of the comment
+
+<a id="TikTokApi.api.comment.Comment.likes_count"></a>
+
+#### likes_count *: int*
+
+The amount of likes of the comment
+
+<a id="TikTokApi.api.comment.Comment.video_id"></a>
+
+#### video_id *: str | None*
+
+The ID of the video this comment is on. Needed by replies()
+
+<a id="TikTokApi.api.comment.Comment.as_dict"></a>
+
+#### as_dict *: dict*
+
+The raw data associated with this comment
+
+<a id="TikTokApi.api.comment.Comment.replies"></a>
+
+#### *async* replies(count=20, cursor=0, \*\*kwargs) → AsyncIterator[[Comment](#TikTokApi.api.comment.Comment)]
+
+Returns the replies to a comment.
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of replies you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+* **Returns:**
+  Yields TikTokApi.comment objects.
+* **Return type:**
+  async iterator/generator
+* **Raises:**
+  * **TypeError** -- If the comment was created without a video_id.
+  * [**EmptyResponseException**](../TikTokApi.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](../TikTokApi.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+async for comment in api.video(id='7041997751718137094').comments():
+    async for reply in comment.replies(count=5):
+        print(reply.text)
+```

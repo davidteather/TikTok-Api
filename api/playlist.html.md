@@ -1,0 +1,102 @@
+<a id="tiktokapi-api-playlist-module"></a>
+
+# Playlist
+
+Create one with `api.playlist(id="7426714779919797038")`, or get them from [`User.playlists()`](user.html.md#TikTokApi.api.user.User.playlists).
+
+<a id="module-TikTokApi.api.playlist"></a>
+
+<a id="TikTokApi.api.playlist.Playlist"></a>
+
+### *class* Playlist(id: str | None = None, data: dict | None = None)
+
+Bases: `object`
+
+A TikTok video playlist.
+
+### Example
+
+```python
+playlist = api.playlist(id='7426714779919797038')
+```
+
+<a id="TikTokApi.api.playlist.Playlist.name"></a>
+
+#### name *: str | None*
+
+The name of the playlist.
+
+<a id="TikTokApi.api.playlist.Playlist.video_count"></a>
+
+#### video_count *: int | None*
+
+The video count of the playlist.
+
+<a id="TikTokApi.api.playlist.Playlist.creator"></a>
+
+#### creator *: [User](user.html.md#TikTokApi.api.user.User) | None*
+
+The creator of the playlist.
+
+<a id="TikTokApi.api.playlist.Playlist.cover_url"></a>
+
+#### cover_url *: str | None*
+
+The cover URL of the playlist.
+
+<a id="TikTokApi.api.playlist.Playlist.id"></a>
+
+#### id *: str | None*
+
+The ID of the playlist.
+
+<a id="TikTokApi.api.playlist.Playlist.as_dict"></a>
+
+#### as_dict *: dict*
+
+The raw data associated with this Playlist.
+
+<a id="TikTokApi.api.playlist.Playlist.info"></a>
+
+#### *async* info(\*\*kwargs) → dict
+
+Returns a dictionary of information associated with this Playlist.
+
+* **Returns:**
+  A dictionary of information associated with this Playlist.
+* **Return type:**
+  dict
+* **Raises:**
+  * [**EmptyResponseException**](../TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](../TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+playlist_data = await api.playlist(id='7426714779919797038').info()
+```
+
+<a id="TikTokApi.api.playlist.Playlist.videos"></a>
+
+#### *async* videos(count=30, cursor=0, \*\*kwargs) → AsyncIterator[[Video](video.html.md#TikTokApi.api.video.Video)]
+
+Returns the videos in this playlist.
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of videos you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+* **Returns:**
+  Yields TikTokApi.video objects.
+* **Return type:**
+  async iterator/generator
+* **Raises:**
+  * [**EmptyResponseException**](../TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](../TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+async for video in api.playlist(id='7426714779919797038').videos():
+    print(video.id)
+```

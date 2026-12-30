@@ -1,0 +1,169 @@
+<a id="tiktokapi-api-video-module"></a>
+
+# Video
+
+Create one with `api.video(url="...")` or `api.video(id="...")`. [`info()`](#TikTokApi.api.video.Video.info) needs the URL. [`bytes()`](#TikTokApi.api.video.Video.bytes) needs a video that already has data, so call `info()` first or use a video you got from another method.
+
+<a id="module-TikTokApi.api.video"></a>
+
+<a id="TikTokApi.api.video.Video"></a>
+
+### *class* Video(id: str | None = None, url: str | None = None, data: dict | None = None, \*\*kwargs)
+
+Bases: `object`
+
+A TikTok Video class
+
+### Example
+
+```python
+video = api.video(id='7041997751718137094')
+```
+
+<a id="TikTokApi.api.video.Video.create_time"></a>
+
+#### create_time *: datetime | None*
+
+The creation time of the Video
+
+<a id="TikTokApi.api.video.Video.stats"></a>
+
+#### stats *: dict | None*
+
+TikTok's stats of the Video
+
+<a id="TikTokApi.api.video.Video.author"></a>
+
+#### author *: [User](user.md#TikTokApi.api.user.User) | None*
+
+The User who created the Video
+
+<a id="TikTokApi.api.video.Video.sound"></a>
+
+#### sound *: [Sound](sound.md#TikTokApi.api.sound.Sound) | None*
+
+The Sound that is associated with the Video
+
+<a id="TikTokApi.api.video.Video.hashtags"></a>
+
+#### hashtags *: list[[Hashtag](hashtag.md#TikTokApi.api.hashtag.Hashtag)] | None*
+
+A List of Hashtags on the Video
+
+<a id="TikTokApi.api.video.Video.url"></a>
+
+#### url *: str | None*
+
+The URL of the Video
+
+<a id="TikTokApi.api.video.Video.as_dict"></a>
+
+#### as_dict *: dict*
+
+The raw data associated with this Video.
+
+<a id="TikTokApi.api.video.Video.id"></a>
+
+#### id *: str | None*
+
+TikTok's ID of the Video
+
+<a id="TikTokApi.api.video.Video.info"></a>
+
+#### *async* info(\*\*kwargs) → dict
+
+Returns a dictionary of all data associated with a TikTok Video.
+
+The video needs its url to be set.
+
+Note: This is slow since it requires an HTTP request, avoid using this if possible.
+
+* **Returns:**
+  A dictionary of all data associated with a TikTok Video.
+* **Return type:**
+  dict
+* **Raises:**
+  [**InvalidResponseException**](../TikTokApi.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+url = "https://www.tiktok.com/@davidteathercodes/video/7106686413101468970"
+video_info = await api.video(url=url).info()
+```
+
+<a id="TikTokApi.api.video.Video.bytes"></a>
+
+#### *async* bytes(stream: bool = False, \*\*kwargs) → bytes | AsyncIterator[bytes]
+
+Returns the bytes of a TikTok Video.
+
+The video needs its data first. Call info() before this, or use a video that another method returned.
+
+* **Parameters:**
+  **stream** (*bool*) -- If True, returns an async iterator of chunks instead of all the bytes.
+* **Returns:**
+  The video file, or an async iterator of bytes if stream is True.
+* **Return type:**
+  bytes
+
+### Example
+
+```python
+video = api.video(url='https://www.tiktok.com/@davidteathercodes/video/7074717081563942186')
+await video.info()
+video_bytes = await video.bytes()
+
+# Saving The Video
+with open('saved_video.mp4', 'wb') as output:
+    output.write(video_bytes)
+
+# Streaming (if stream=True)
+async for chunk in await video.bytes(stream=True):
+    print(len(chunk))
+```
+
+<a id="TikTokApi.api.video.Video.comments"></a>
+
+#### *async* comments(count=20, cursor=0, \*\*kwargs) → AsyncIterator[[Comment](comment.md#TikTokApi.api.comment.Comment)]
+
+Returns the comments of a TikTok Video.
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of comments you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+    On 2026-12-29 it was 20 after a page with 15 comments, so it does not count
+    the comments returned.
+* **Returns:**
+  Yields TikTokApi.comment objects.
+* **Return type:**
+  async iterator/generator
+
+### Example
+
+```python
+async for comment in api.video(id='7041997751718137094').comments():
+    print(comment.text)
+```
+
+<a id="TikTokApi.api.video.Video.related_videos"></a>
+
+#### *async* related_videos(count: int = 30, cursor: int = 0, \*\*kwargs) → AsyncIterator[[Video](#TikTokApi.api.video.Video)]
+
+Returns related videos of a TikTok Video.
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of videos you want returned.
+  * **cursor** (*int*) -- Accepted but never sent to TikTok, so it has no effect.
+* **Returns:**
+  Yields TikTokApi.video objects.
+* **Return type:**
+  async iterator/generator
+
+### Example
+
+```python
+async for video in api.video(id='7041997751718137094').related_videos():
+    print(video.id)
+```

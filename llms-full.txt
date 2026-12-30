@@ -1,0 +1,2139 @@
+# index.html.md
+
+# TikTokApi
+
+An unofficial Python library for reading public data from TikTok: users, videos, comments, hashtags, sounds, playlists and trending.
+
+[![DOI](https://zenodo.org/badge/188710490.svg)](https://zenodo.org/badge/latestdoi/188710490) [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white&style=flat-square)](https://www.linkedin.com/in/davidteather/) [![Sponsor Me](https://img.shields.io/static/v1?label=Sponsor&message=%E2%9D%A4&logo=GitHub)](https://github.com/sponsors/davidteather) [![GitHub release (latest by date)](https://img.shields.io/github/v/release/davidteather/TikTok-Api)](https://github.com/davidteather/TikTok-Api/releases) [![GitHub](https://img.shields.io/github/license/davidteather/TikTok-Api)](https://github.com/davidteather/TikTok-Api/blob/main/LICENSE) [![Downloads](https://pepy.tech/badge/tiktokapi)](https://pypi.org/project/TikTokApi/) ![](https://visitor-badge.laobi.icu/badge?page_id=davidteather.TikTok-Api) [![Support Server](https://img.shields.io/discord/783108952111579166.svg?color=7289da&logo=discord&style=flat-square)](https://discord.gg/yyPhbfma6f)
+
+It is **read-only**. It can't post, log in, or read anything you couldn't see on TikTok.com while logged out. It is free and [MIT licensed](https://github.com/davidteather/TikTok-Api/blob/main/LICENSE).
+
+## Sponsors
+
+These sponsors have paid to be placed here or are my own affiliate links which I may earn a commission from, and beyond that I do not have any affiliation with them. The TikTokAPI package will always be free and open-source. If you wish to be a sponsor of this project check out my [GitHub sponsors page](https://github.com/sponsors/davidteather).
+
+* [TikApi](https://tikapi.io/?ref=davidteather): TikAPI is a paid TikTok API service providing a full out-of-the-box solution, making life easier for developers — trusted by 500+ companies.
+* [Ensemble Data](https://www.ensembledata.com/?utm_source=github&utm_medium=githubpage&utm_campaign=david_thea_github&utm_id=david_thea_github): EnsembleData is the leading API provider for scraping Tiktok, Instagram, Youtube, and more. Trusted by the major influencer marketing and social media listening platforms.
+* [Importly](https://www.importly.io/?utm_source=tiktok-api&utm_medium=sponsorship&utm_campaign=library-readme): Getting blocked on your server? Importly downloads videos, transcripts and metadata from TikTok, YouTube and 1,000+ other sites through one API. Free to try.
+* [TikHub API](https://tikhub.io/?utm_source=github&utm_medium=readme&utm_campaign=tiktok_api&ref=github_davidteather_tiktokapi): TikHub API Marketplace offers 1,400+ API endpoints across 15+ social platforms, including TikTok, Instagram, Threads, X, Reddit, etc., for just $1 per 1,000 requests.
+* [Webshare Proxies](https://go.dteather.com/webshare?src=tiktokapi&placement=readme): Cheap, Reliable Proxies: Supercharge your web scraping with fast, reliable proxies. Try 10 free datacenter proxies today!
+
+## Get started
+
+```sh
+pip install TikTokApi
+python -m playwright install chromium
+```
+
+```python
+import asyncio
+
+from TikTokApi import TikTokApi
+
+
+async def main():
+    async with TikTokApi() as api:
+        await api.create_sessions(num_sessions=1, sleep_after=3)
+        async for video in api.trending.videos(count=5):
+            print(video.id, video.author.username)
+
+
+asyncio.run(main())
+```
+
+[Quick start](quickstart.html.md) explains each line.
+
+#### WARNING
+TikTok still refuses some requests, and results vary between runs. You will see an `EmptyResponseException` or a loop that returns nothing. It is a known problem, tracked in [#1324](https://github.com/davidteather/TikTok-Api/issues/1324). [Troubleshooting](troubleshooting.html.md) covers what you can try.
+
+## Where to go next
+
+* **New here?** [Install](install.html.md), then [Quick start](quickstart.html.md).
+* **Know what you want to read?** Copy a script from [Examples](examples.html.md), or look up the class in the [API reference](TikTokApi.api.html.md).
+* **Something broke?** [Troubleshooting](troubleshooting.html.md).
+* **New to web scraping?** I made a [free course](https://go.dteather.com/everything-web-scraping?src=tiktokapi&placement=docs).
+* **Want TikTok Live events?** This library doesn't read them, but [this video](https://www.youtube.com/watch?v=307ijmA3_lc) shows how.
+* **Using a coding agent?** Give it [llms.txt](llms.txt). Every page also has a Markdown version, from the **Copy page** button or by changing `.html` to `.md` in its URL.
+
+<a id="how-to-support-the-project"></a>
+
+## Support the project
+
+* Star the [GitHub repository](https://github.com/davidteather/TikTok-Api) or [sponsor it](https://github.com/sponsors/davidteather).
+* Ask questions on [Discord](https://discord.gg/yyPhbfma6f) and report bugs on [GitHub](https://github.com/davidteather/TikTok-Api/issues). Pull requests are welcome.
+* Tell me what you're building on [LinkedIn](https://www.linkedin.com/in/davidteather/). I like hearing what people use it for.
+
+## Cite it
+
+Report the version you used and the date you collected the data. `pip show TikTokApi` prints the version. The DOI is [10.5281/zenodo.6842316](https://doi.org/10.5281/zenodo.6842316).
+
+```bibtex
+@software{teather_tiktokapi,
+  author  = {Teather, David},
+  title   = {TikTokAPI},
+  year    = {YEAR OF THAT VERSION},
+  url     = {https://github.com/davidteather/tiktok-api},
+  doi     = {10.5281/zenodo.6842316},
+  version = {VERSION YOU USED}
+}
+```
+
+
+# install.html.md
+
+# Install
+
+You need Python 3.9 or later.
+
+```sh
+pip install TikTokApi
+python -m playwright install chromium
+```
+
+The second command downloads the browser that TikTokApi drives. Leave off `chromium` to get Firefox and WebKit too.
+
+On a Linux server, use `python -m playwright install --with-deps chromium` to get the system packages too.
+
+Next, follow the [quick start](quickstart.html.md).
+
+## Upgrade
+
+TikTok changes often, so update before you report a problem. These docs describe v7.3.8. `pip show TikTokApi` prints the version you have, and the [releases page](https://github.com/davidteather/TikTok-Api/releases) lists what changed.
+
+```sh
+pip install --upgrade TikTokApi
+python -m playwright install chromium
+```
+
+## Docker
+
+Save this as `Dockerfile` next to your script:
+
+```dockerfile
+FROM python:3.12-slim-bookworm
+
+WORKDIR /app
+RUN apt-get update && apt-get install -y libatomic1
+RUN pip install --no-cache-dir TikTokApi && python -m playwright install --with-deps chromium
+COPY . .
+```
+
+Then run:
+
+```sh
+docker build . -t tiktokapi:latest
+docker run --rm -e ms_token tiktokapi:latest python3 your_script.py
+```
+
+`-e ms_token` passes your [`ms_token`](ms-token.html.md) into the container if you have set one. It is optional.
+
+## Video walkthrough
+
+[This video](https://www.youtube.com/watch?v=-uCt1x8kINQ) shows the setup. It uses an older version, but the install steps are the same.
+
+
+# quickstart.html.md
+
+# Quick start
+
+This prints five trending videos. [Install](install.html.md) the library first.
+
+## Run a script
+
+Save this as `trending.py` and run `python trending.py`.
+
+```python
+import asyncio
+
+from TikTokApi import TikTokApi
+
+
+async def main():
+    async with TikTokApi() as api:
+        await api.create_sessions(num_sessions=1, sleep_after=3)
+
+        async for video in api.trending.videos(count=5):
+            print(video.id, video.author.username, video.stats)
+
+
+asyncio.run(main())
+```
+
+You should see five lines, each with a video ID, a username and the video's stats. If you get `EmptyResponseException` instead, TikTok refused the request. See [Troubleshooting](troubleshooting.html.md#emptyresponseexception). If you get a `TimeoutError`, TikTok loaded too slowly. Run it again, or [give it more time](troubleshooting.html.md#timeouts).
+
+## What each part does
+
+`async def main()` and `await`
+: Loading a page takes time. `await` waits for one step to finish, and in a script it only works inside an `async def` function.
+
+`async with TikTokApi() as api`
+: Closes the browser when the block ends, even if your code fails.
+
+`create_sessions(...)`
+: Opens the browser and loads TikTok. Do this once, before any request. See [Sessions](sessions.html.md). You don't need a token or an account, but you can [pass an `ms_token`](ms-token.html.md).
+
+`async for`
+: Methods that return many items fetch them page by page as you loop. A plain `for` can't wait for the next page, so it gives an error.
+
+`count=5`
+: The most items you get. You may get fewer if TikTok has no more.
+
+`asyncio.run(main())`
+: Starts `main()`. Without it, nothing runs.
+
+## Use it in Jupyter
+
+Notebooks already run an event loop, so `asyncio.run()` fails there. Define `main()` as above, then run:
+
+```python
+await main()
+```
+
+## Next steps
+
+- [Read data](reading-data.html.md) from users, videos, comments and more
+- Copy a full script from [Examples](examples.html.md)
+- Look up a class in the [API reference](TikTokApi.api.html.md)
+
+
+# ms-token.html.md
+
+# Get an ms_token
+
+**This is optional.** Without a token, each session waits `sleep_after` seconds and uses the one TikTok gives its browser. Start with the [quick start](quickstart.html.md), and come back here if your requests return nothing.
+
+`ms_token` is the value of a cookie named `msToken` that TikTok sets in every browser. You don't need a TikTok account to get one.
+
+## Copy it from your browser
+
+You need a computer for this. Phone browsers don't have developer tools.
+
+1. Open [tiktok.com](https://www.tiktok.com) and scroll through a few videos.
+2. Open the developer tools. Press `F12`, or `Cmd+Option+I` on a Mac.
+3. Find the cookies for `https://www.tiktok.com`:
+   - **Chrome or Edge:** Application, then Cookies
+   - **Firefox:** Storage, then Cookies
+   - **Safari:** Storage, then Cookies. Turn on developer features in Settings first.
+4. Copy the value of `msToken`. If it is listed twice, use the one for `.tiktok.com`.
+
+## Use it
+
+Set it in your terminal:
+
+```sh
+export ms_token="paste-it-here"
+```
+
+On Windows PowerShell, use `$env:ms_token="paste-it-here"`.
+
+Then pass it when you create sessions:
+
+```python
+import os
+
+await api.create_sessions(
+    ms_tokens=[os.environ["ms_token"]],
+    num_sessions=1,
+    sleep_after=3,
+)
+```
+
+If you pass several tokens, each session picks one at random.
+
+#### WARNING
+Keep your token private. Don't commit it or paste it into an issue.
+
+## When to get a new one
+
+Your token only starts the session. TikTok replaces it in the session's browser as you make requests, so you don't need to update it while your script runs. If a script that worked starts failing, follow the steps in [Troubleshooting](troubleshooting.html.md).
+
+If [user search](api/search.html.md) returns nothing, try a token from a browser that has already searched on TikTok.
+
+
+# reading-data.html.md
+
+# Read data
+
+The snippets on this page need an open session. Put them where the comment is, or copy a complete script from [Examples](examples.html.md). In a notebook, replace the last line with `await main()`.
+
+```python
+import asyncio
+
+from TikTokApi import TikTokApi
+
+
+async def main():
+    async with TikTokApi() as api:
+        await api.create_sessions(num_sessions=1, sleep_after=3)
+        # snippets go here
+
+
+asyncio.run(main())
+```
+
+## Users
+
+```python
+user = api.user(username="therock")
+data = await user.info()
+
+async for video in user.videos(count=30):
+    print(video.id)
+
+async for playlist in user.playlists(count=10):
+    print(playlist.name)
+```
+
+`user.liked()` needs an account with public likes. Most accounts keep them private, which gives no videos. They are public when `data["userInfo"]["user"]["openFavorite"]` is true.
+
+## Videos and comments
+
+```python
+video = api.video(url="https://www.tiktok.com/@davidteathercodes/video/7074717081563942186")
+data = await video.info()
+
+async for comment in video.comments(count=30):
+    print(comment.author.username, comment.text)
+
+    async for reply in comment.replies(count=5):
+        print("  ", reply.text)
+```
+
+Create sessions before you call `api.video(url=...)`, because it uses one to look up the ID.
+
+## Download a video
+
+```python
+video = api.video(url="https://www.tiktok.com/@davidteathercodes/video/7074717081563942186")
+await video.info()
+
+with open("video.mp4", "wb") as f:
+    f.write(await video.bytes())
+```
+
+`bytes()` needs the video's data, so call `info()` first. You can skip that for videos you got from another method, such as `user.videos()`.
+
+## Hashtags, sounds and playlists
+
+```python
+async for video in api.hashtag(name="funny").videos(count=30):
+    print(video.id)
+
+async for video in api.sound(id="7016547803243022337").videos(count=30):
+    print(video.id)
+
+async for video in api.playlist(id="7426714779919797038").videos(count=30):
+    print(video.id)
+```
+
+## Get every field
+
+Attributes like `video.stats` cover the common fields. Users you get from a search, a video or a comment have only basic fields until you call `await user.info()`. Everything TikTok sent for an item is in its `as_dict`:
+
+```python
+print(video.as_dict["desc"])
+```
+
+Here is [an example of a full video](https://gist.github.com/davidteather/7c30780bbc30772ba11ec9e0b909e99d). TikTok changes these fields without notice, so use `.get()` for fields that might be missing.
+
+`video.stats` has `playCount`, `diggCount` (likes), `commentCount` and `shareCount`. The values can be text, so convert them with `int()`.
+
+## Save to a table
+
+This needs `pip install pandas`.
+
+```python
+import pandas as pd
+
+rows = []
+async for video in api.hashtag(name="funny").videos(count=100):
+    rows.append({
+        "id": video.id,
+        "created": video.create_time,
+        "author": video.author.username,
+        "description": video.as_dict.get("desc"),
+        "plays": int(video.stats["playCount"]),
+        "likes": int(video.stats["diggCount"]),
+    })
+
+pd.DataFrame(rows).to_csv("videos.csv", index=False)
+```
+
+`create_time` is in your computer's time zone. For a comment's date, use `comment.as_dict["create_time"]`, which is in seconds since 1970 (UTC).
+
+## Know the limits of the data
+
+- **It is not a complete list or a random sample.** TikTok decides what to return and in what order.
+- **Two runs can differ**, even with the same code.
+- **Counts such as plays and likes are from the moment you asked.** Save the date you collected them.
+
+## Count and cursor
+
+- `count` is the most items you get. You may get fewer.
+- `cursor` is TikTok's own value for the next page. Its format depends on the endpoint and can change, so leave it alone and raise `count` to get more. `video.related_videos()` accepts it but ignores it.
+
+You can't resume a loop where it stopped, because these methods don't tell you the cursor they reached. Start again and skip the IDs you already saved. If you need the cursor, use `make_request()`.
+
+## Call other endpoints
+
+`make_request()` sends a request to any TikTok web address that returns JSON. TikTok's page signs the request, so leave `msToken` and `X-Bogus` out of `params`. End the URL with a slash, such as `/api/recommend/item_list/`, and put everything after it in `params`. Without the slash the request isn't signed, and TikTok sends nothing back. Use it when there is no method for what you need. If TikTok answers with an error, you get that answer back instead of an exception, so check its `status_code` or `statusCode`. Anything other than 0 is an error. [Search videos by keyword](examples.html.md#search-videos-by-keyword) is a full example.
+
+
+# sessions.html.md
+
+# Sessions
+
+A session is one browser tab that sends your requests. Create them once, then reuse them:
+
+```python
+async with TikTokApi() as api:
+    await api.create_sessions(num_sessions=1, sleep_after=3)
+```
+
+## Common options
+
+| Option           | Default      | What it does                                                                                                                                  |
+|------------------|--------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| `num_sessions`   | `5`          | How many tabs to open. Start with 1 while testing.                                                                                            |
+| `ms_tokens`      | none         | Optional [token](ms-token.html.md) to start with, or a list of them.                                               |
+| `headless`       | `True`       | Set to `False` to see the browser. A server without a screen needs `xvfb-run python your_script.py`.                                          |
+| `browser`        | `"chromium"` | Or `"firefox"` or `"webkit"`, which TikTok refused more often in live tests. Install them with `python -m playwright install firefox webkit`. |
+| `sleep_after`    | `1`          | Seconds to wait for TikTok to set a token when you didn't pass one.                                                                           |
+| `timeout`        | `30000`      | Navigation timeout in milliseconds. The first page load always uses 30 seconds.                                                               |
+| `proxy_provider` | none         | See [Proxies](proxies.html.md).                                                                                   |
+
+The [`create_sessions` reference](TikTokApi.html.md#TikTokApi.tiktok.TikTokApi.create_sessions) lists every option.
+
+## Use several sessions
+
+Each request picks a session at random. To choose one yourself, pass `session_index` to any method that makes a request:
+
+```python
+data = await api.user(username="therock").info(session_index=0)
+```
+
+By default, `create_sessions` fails if any session fails. To keep going with the ones that worked:
+
+```python
+await api.create_sessions(
+    num_sessions=5,
+    allow_partial_sessions=True,
+    min_sessions=2,
+)
+```
+
+If a request breaks a session, the library closes it, uses another one and does not open a replacement. One failed request can be enough, so use more than one session for long jobs. When none are left, clean up and start again:
+
+```python
+await api.close_sessions()
+await api.create_sessions(num_sessions=5, sleep_after=3)
+```
+
+Use one `TikTokApi()` at a time. A second one in the same process takes over the objects made by the first.
+
+## Clean up
+
+`async with` closes everything for you. Without it, close the sessions yourself:
+
+```python
+api = TikTokApi()
+try:
+    await api.create_sessions(num_sessions=1)
+finally:
+    await api.close_sessions()
+```
+
+## See what is happening
+
+```python
+import logging
+
+api = TikTokApi(logging_level=logging.INFO)
+```
+
+
+# proxies.html.md
+
+# Proxies
+
+TikTok often refuses requests from servers and from networks that send a lot of them. A proxy sends your sessions through a different address. It can help, but it is not a guaranteed fix.
+
+## Use a proxy provider
+
+TikTokApi works with [ProxyProviders](https://go.dteather.com/proxyproviders?src=tiktokapi&placement=docs), which is installed with it. This example uses [Webshare](https://go.dteather.com/webshare?src=tiktokapi&placement=docs) (affiliate link):
+
+```python
+import os
+
+from proxyproviders import Webshare
+from TikTokApi import TikTokApi
+
+provider = Webshare(api_key=os.environ["WEBSHARE_API_KEY"])
+
+async with TikTokApi() as api:
+    await api.create_sessions(
+        num_sessions=3,
+        proxy_provider=provider,
+    )
+```
+
+Each session gets one proxy and keeps it. To change how they are chosen, pass `proxy_algorithm`:
+
+```python
+from proxyproviders.algorithms import Random
+
+await api.create_sessions(num_sessions=3, proxy_provider=provider, proxy_algorithm=Random())
+```
+
+The [ProxyProviders docs](https://go.dteather.com/proxyproviders-docs?src=tiktokapi&placement=docs) list the other providers and algorithms.
+
+## Use your own proxies
+
+`proxies` takes a list of [Playwright proxy settings](https://playwright.dev/python/docs/network#http-proxy). It is deprecated, so prefer `proxy_provider` in new code. You can't use both. Each session picks one from the list at random.
+
+```python
+await api.create_sessions(
+    num_sessions=1,
+    proxies=[{"server": "http://proxy.example.com:8080", "username": "user", "password": "pass"}],
+)
+```
+
+## Known gaps
+
+`api.video(url=...)`, `video.info()` and `video.bytes()` connect directly instead of through the browser, and **they ignore the session's proxy**. TikTok sees your own address for these three. This is tracked in [#1325](https://github.com/davidteather/TikTok-Api/issues/1325).
+
+## Which kind to buy
+
+My [lesson on proxies](https://go.dteather.com/everything-web-scraping-proxies?src=tiktokapi&placement=docs) explains the difference between datacenter and residential proxies. I've personally had success with [Webshare's residential proxies](https://go.dteather.com/webshare?src=tiktokapi&placement=docs) (affiliate link), but you might have success on their free datacenter IPs or a cheaper competitor.
+
+
+# examples.html.md
+
+# Examples
+
+Each script runs on its own. Save it and run it with `python`. The scripts use your [`ms_token`](ms-token.html.md) if you set one, but you don't need to. They all come from the [examples folder](https://github.com/davidteather/TikTok-Api/tree/main/examples).
+
+## Trending videos
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+
+
+async def trending_videos():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+        async for video in api.trending.videos(count=30):
+            print(video)
+            print(video.as_dict)
+
+
+if __name__ == "__main__":
+    asyncio.run(trending_videos())
+```
+
+## User profile, videos and playlists
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+
+
+async def user_example():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+        user = api.user("therock")
+        user_data = await user.info()
+        print(user_data)
+
+        async for video in user.videos(count=30):
+            print(video)
+            print(video.as_dict)
+
+        async for playlist in user.playlists():
+            print(playlist)
+
+
+if __name__ == "__main__":
+    asyncio.run(user_example())
+```
+
+## Video details and download
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+
+
+async def get_video_example():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+        video = api.video(
+            url="https://www.tiktok.com/@davidteathercodes/video/7074717081563942186"
+        )
+
+        async for related_video in video.related_videos(count=10):
+            print(related_video)
+            print(related_video.as_dict)
+
+        video_info = await video.info()  # is HTML request, so avoid using this too much
+        print(video_info)
+        video_bytes = await video.bytes()
+        with open("video.mp4", "wb") as f:
+            f.write(video_bytes)
+
+
+if __name__ == "__main__":
+    asyncio.run(get_video_example())
+```
+
+## Comments and replies
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+video_id = 7248300636498890011
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+
+
+async def get_comments():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+        video = api.video(id=video_id)
+        async for comment in video.comments(count=30):
+            print(comment.author.username, comment.text)
+            async for reply in comment.replies(count=5):
+                print("   ", reply.author.username, reply.text)
+
+
+if __name__ == "__main__":
+    asyncio.run(get_comments())
+```
+
+## Hashtag videos
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+
+
+async def get_hashtag_videos():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+        tag = api.hashtag(name="funny")
+        async for video in tag.videos(count=30):
+            print(video)
+            print(video.as_dict)
+
+
+if __name__ == "__main__":
+    asyncio.run(get_hashtag_videos())
+```
+
+## Sound videos
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+sound_id = "7016547803243022337"
+
+
+async def sound_videos():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+        async for sound in api.sound(id=sound_id).videos(count=30):
+            print(sound)
+            print(sound.as_dict)
+
+
+if __name__ == "__main__":
+    asyncio.run(sound_videos())
+```
+
+## Playlists
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+
+
+async def user_example():
+    async with TikTokApi() as api:
+        await api.create_sessions(ms_tokens=[ms_token], num_sessions=1, sleep_after=3)
+        user = api.user("therock")
+
+        async for playlist in user.playlists(count=3):
+            print(playlist)
+            print(playlist.name)
+
+            async for video in playlist.videos(count=3):
+                print(video)
+                print(video.id)
+
+
+if __name__ == "__main__":
+    asyncio.run(user_example())
+```
+
+## Search users
+
+If this returns nothing, set an [`ms_token`](ms-token.html.md) from a browser that has already searched on TikTok.
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get(
+    "ms_token", None
+)  # set your own ms_token, needs to have done a search before for this to work
+
+
+async def search_users():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+        async for user in api.search.users("david teather", count=10):
+            print(user)
+
+
+if __name__ == "__main__":
+    asyncio.run(search_users())
+```
+
+## Search videos by keyword
+
+There is no built-in method for this, so it calls the endpoint with `make_request()`.
+
+```python
+from TikTokApi import TikTokApi
+import asyncio
+import os
+
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
+
+
+async def search_videos():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+        )
+
+        keyword = "funny cats"
+        cursor = 0
+        found = 0
+        max_videos = 30
+
+        search_url = "https://www.tiktok.com/api/search/item/full/"
+
+        while found < max_videos:
+            params = {
+                "keyword": keyword,
+                "count": 10,
+                "cursor": cursor,
+                "source": "search_video",
+            }
+
+            response = await api.make_request(url=search_url, params=params)
+
+            videos = response.get("item_list", [])
+            for video in videos[: max_videos - found]:
+                print(f"Description: {video.get('desc', 'N/A')}")
+                print(f"Author: @{video.get('author', {}).get('uniqueId', 'N/A')}")
+                print(f"Video ID: {video.get('id', 'N/A')}")
+                print()
+            found += len(videos)
+
+            if not videos or not response.get("has_more", False):
+                break
+            cursor = response.get("cursor", 0)
+
+
+if __name__ == "__main__":
+    asyncio.run(search_videos())
+```
+
+## Proxies
+
+See [Proxies](proxies.html.md), or the longer [proxy provider script](https://github.com/davidteather/TikTok-Api/blob/main/examples/proxy_provider_example.py).
+
+
+# troubleshooting.html.md
+
+# Troubleshooting
+
+Update first with `pip install --upgrade TikTokApi`. Then find your error below.
+
+## EmptyResponseException
+
+> TikTok returned an empty response. They are detecting you're a bot
+
+TikTok accepted the connection but sent nothing back. **This is usually not a mistake in your code.** Results vary between runs, networks and kinds of request. [#1324](https://github.com/davidteather/TikTok-Api/issues/1324) tracks it.
+
+None of these is a sure fix, but they are worth trying in this order:
+
+1. Check your version with `pip show TikTokApi`. In 7.3.8 and earlier, most requests come back empty, so upgrade if you have one of those.
+2. Run the [trending script](quickstart.html.md). If it works and yours doesn't, TikTok is probably refusing that kind of request, and your setup is fine.
+3. Use the default browser. The error message suggests `browser="webkit"`, but WebKit failed more often than Chromium in live tests in December 2026.
+4. Wait a few minutes and try again.
+5. Try another network or a [proxy](proxies.html.md), especially on a server.
+6. [Pass an `ms_token`](ms-token.html.md) from your own browser.
+
+If you call `make_request()` yourself, check that the URL [ends in a slash](reading-data.html.md#call-other-endpoints).
+
+To keep your script running when it happens:
+
+```python
+from TikTokApi.exceptions import EmptyResponseException
+
+try:
+    data = await api.user(username="therock").info()
+except EmptyResponseException:
+    print("TikTok refused this request")
+```
+
+The library does not retry empty responses. Wait minutes, not seconds, before you try again. Repeated requests can make it worse.
+
+## Executable doesn't exist
+
+You may also see `Browser has no attribute`. Both mean the browser isn't installed. Run:
+
+```sh
+python -m playwright install chromium
+```
+
+## Async mistakes
+
+| Message                                                      | Fix                                                                        |
+|--------------------------------------------------------------|----------------------------------------------------------------------------|
+| `'async_generator' object is not iterable`                   | Use `async for`, not `for`                                                 |
+| `object async_generator can't be used in 'await' expression` | Remove `await` and use `async for`                                         |
+| `coroutine ... was never awaited`                            | Add `await` before `info()`, `bytes()` or `create_sessions()`              |
+| `asyncio.run() cannot be called from a running event loop`   | In a Jupyter notebook, use `await main()` instead of `asyncio.run(main())` |
+
+## No sessions created, please create sessions first
+
+You may also see `No valid sessions available`. Call `await api.create_sessions(...)` before anything else, including `api.video(url=...)`.
+
+If it worked earlier in the same run, your sessions broke and were closed. Call `await api.close_sessions()`, then `create_sessions` again.
+
+## "You must provide the video_id"
+
+`comment.replies()` needs to know the video. Comments from `video.comments()` already do. If you build one yourself, pass `video_id`.
+
+## Timeouts
+
+A `TimeoutError` means TikTok's page loaded too slowly. It happens on and off, and it is usually not a mistake in your code. [#1054](https://github.com/davidteather/TikTok-Api/issues/1054) tracks it. Run your script again first.
+
+If the error mentions `wait_for_load_state`, give the page 90 seconds instead of 30. Add `timeout=90000` to the `create_sessions` line you already have:
+
+```python
+await api.create_sessions(timeout=90000, num_sessions=1, sleep_after=3)
+```
+
+It can still time out, but less often. `timeout` doesn't change the other waits, such as the first `Page.goto` or `Failed to load tiktok after 5 attempts`. For those, or if it keeps failing, try another network.
+
+To catch it in your code, use `from playwright.async_api import TimeoutError`.
+
+## InvalidResponseException
+
+> TikTok returned an error. This may not exist or may not be public.
+
+The user, video, hashtag, sound or playlist probably doesn't exist, was removed or is private. Check it in your browser. Version 7.3.8 and earlier raise a `KeyError` or return nothing instead.
+
+```python
+from TikTokApi.exceptions import InvalidResponseException
+
+try:
+    data = await api.user(username="therock").info()
+except InvalidResponseException:
+    print("This user doesn't exist or isn't public")
+```
+
+## You must call video.info() before video.bytes()
+
+Call `await video.info()` first. See [Download a video](reading-data.html.md#download-a-video). Version 7.3.8 and earlier say `'Video' object has no attribute 'as_dict'`.
+
+## The loop ends early or with no items
+
+There may be nothing to return, such as a user with no videos or with [private likes](reading-data.html.md#users). Check in your browser.
+
+TikTok also sometimes sends no items, or only one, and says there are no more. This happens most often with hashtag videos. Run it again, because the next try may return a full list.
+
+## Still stuck?
+
+Search the [open and closed issues](https://github.com/davidteather/TikTok-Api/issues?q=is%3Aissue), because the same problems come back when TikTok changes. If yours is new, [open an issue](https://github.com/davidteather/TikTok-Api/issues/new/choose) with your version, the full error and a short script. Leave out your `ms_token`, cookies and proxy password. You can also ask on [Discord](https://discord.gg/yyPhbfma6f).
+
+
+# TikTokApi.api.html.md
+
+<a id="tiktok-api-docs"></a>
+
+# API reference
+
+Start with [`TikTokApi`](TikTokApi.html.md#TikTokApi.tiktok.TikTokApi), which opens the browser and makes requests. It gives you one class for each kind of TikTok object.
+
+| Class                                                   | Create it with                 | Methods                                               |
+|---------------------------------------------------------|--------------------------------|-------------------------------------------------------|
+| [User](api/user.html.md)     | `api.user(username="therock")` | `info()`, `videos()`, `liked()`, `playlists()`        |
+| [Video](api/video.html.md)    | `api.video(url="...")`         | `info()`, `comments()`, `related_videos()`, `bytes()` |
+| [Comment](api/comment.html.md)  | `video.comments()`             | `replies()`                                           |
+| [Hashtag](api/hashtag.html.md)  | `api.hashtag(name="funny")`    | `info()`, `videos()`                                  |
+| [Sound](api/sound.html.md)    | `api.sound(id="...")`          | `info()`, `videos()`                                  |
+| [Playlist](api/playlist.html.md) | `api.playlist(id="...")`       | `info()`, `videos()`                                  |
+| [Search](api/search.html.md)   | `api.search`                   | `users()`                                             |
+| [Trending](api/trending.html.md) | `api.trending`                 | `videos()`                                            |
+
+`info()` and `bytes()` need `await`. Every other method in the table is an async generator, so loop over it with `async for`.
+
+
+# TikTokApi.html.md
+
+<a id="tiktok-api-main"></a>
+
+<a id="tiktokapi-package"></a>
+
+<a id="tiktokapi-main-class"></a>
+
+# TikTokApi
+
+The main class. It opens the browser, manages sessions and sends requests. See [Sessions](sessions.html.md) for how to set it up.
+
+<a id="module-TikTokApi.tiktok"></a>
+
+<a id="TikTokApi.tiktok.TikTokApi"></a>
+
+### *class* TikTokApi(logging_level: int = 30, logger_name: str = None)
+
+The main TikTokApi class that contains all the endpoints.
+
+### Example
+
+```python
+from TikTokApi import TikTokApi
+api = TikTokApi()
+```
+
+<a id="TikTokApi.tiktok.TikTokApi.user"></a>
+
+#### user
+
+alias of [`User`](api/user.html.md#TikTokApi.api.user.User)
+
+<a id="TikTokApi.tiktok.TikTokApi.video"></a>
+
+#### video
+
+alias of [`Video`](api/video.html.md#TikTokApi.api.video.Video)
+
+<a id="TikTokApi.tiktok.TikTokApi.sound"></a>
+
+#### sound
+
+alias of [`Sound`](api/sound.html.md#TikTokApi.api.sound.Sound)
+
+<a id="TikTokApi.tiktok.TikTokApi.hashtag"></a>
+
+#### hashtag
+
+alias of [`Hashtag`](api/hashtag.html.md#TikTokApi.api.hashtag.Hashtag)
+
+<a id="TikTokApi.tiktok.TikTokApi.comment"></a>
+
+#### comment
+
+alias of [`Comment`](api/comment.html.md#TikTokApi.api.comment.Comment)
+
+<a id="TikTokApi.tiktok.TikTokApi.trending"></a>
+
+#### trending
+
+alias of [`Trending`](api/trending.html.md#TikTokApi.api.trending.Trending)
+
+<a id="TikTokApi.tiktok.TikTokApi.search"></a>
+
+#### search
+
+alias of [`Search`](api/search.html.md#TikTokApi.api.search.Search)
+
+<a id="TikTokApi.tiktok.TikTokApi.playlist"></a>
+
+#### playlist
+
+alias of [`Playlist`](api/playlist.html.md#TikTokApi.api.playlist.Playlist)
+
+<a id="TikTokApi.tiktok.TikTokApi.create_sessions"></a>
+
+#### *async* create_sessions(num_sessions: int = 5, headless: bool = True, ms_tokens: str | list[str] | None = None, proxies: list[dict[str, Any] | ProxySettings] | None = None, proxy_provider: ProxyProvider | None = None, proxy_algorithm: Algorithm | None = None, sleep_after: int = 1, starting_url: str = 'https://www.tiktok.com', context_options: dict[str, Any] = {}, override_browser_args: list[str] | None = None, cookies: list[dict[str, Any]] | None = None, suppress_resource_load_types: list[str] | None = None, browser: str = 'chromium', executable_path: str | None = None, page_factory: Callable[[BrowserContext], Awaitable[Page]] | None = None, browser_context_factory: Callable[[Playwright], Awaitable[BrowserContext]] | None = None, timeout: int = 30000, enable_session_recovery: bool = True, allow_partial_sessions: bool = False, min_sessions: int | None = None)
+
+Create sessions for use within the TikTokApi class.
+
+These sessions are what will carry out requesting your data from TikTok.
+
+* **Parameters:**
+  * **num_sessions** (*int*) -- The amount of sessions you want to create.
+  * **headless** (*bool*) -- Whether or not you want the browser to be headless.
+  * **ms_tokens** (*str* *|* *list* *[**str* *]*) -- One msToken or a list of msTokens to use for the sessions, you can get these from your cookies after visiting TikTok.
+    If you don't provide any, the sessions will try to get them themselves, but this is not guaranteed to work.
+  * **proxies** (*list*) -- **DEPRECATED - Use proxy_provider instead.** A list of proxies to use for the sessions.
+    This parameter is maintained for backwards compatibility but will be removed in a future version.
+  * **proxy_provider** (*ProxyProvider* *|* *None*) -- A ProxyProvider instance for smart proxy rotation.
+    See examples/proxy_provider_example.py for usage examples. Full documentation: [https://go.dteather.com/proxyproviders-docs?src=tiktokapi&placement=proxy-docs](https://go.dteather.com/proxyproviders-docs?src=tiktokapi&placement=proxy-docs)
+  * **proxy_algorithm** (*Algorithm* *|* *None*) -- Algorithm for proxy selection (RoundRobin, Random, First, or custom) per session.
+    Only used with proxy_provider. Defaults to RoundRobin if not specified.
+  * **sleep_after** (*int*) -- The amount of time to sleep after creating a session, this is to allow the msToken to be generated.
+  * **starting_url** (*str*) -- The url to start the sessions on, this is usually [https://www.tiktok.com](https://www.tiktok.com).
+  * **context_options** (*dict*) -- Options to pass to the playwright context.
+  * **override_browser_args** (*list* *[**str* *]*) -- Command line arguments to pass to the browser.
+  * **cookies** (*list* *[**dict* *]*) -- Sets of cookies such as {'name': 'value'}. Each session picks one set at random.
+  * **suppress_resource_load_types** (*list* *[**str* *]*) -- Types of resources to suppress playwright from loading, excluding more types will make playwright faster.. Types: document, stylesheet, image, media, font, script, textrack, xhr, fetch, eventsource, websocket, manifest, other.
+  * **browser** (*str*) -- firefox, chromium, or webkit; default is chromium
+  * **executable_path** (*str*) -- Path to the browser executable
+  * **page_factory** (*Callable* *[* *[**BrowserContext* *]* *,* *Awaitable* *[**Page* *]* *]*) -- Optional async function for instantiating pages.
+  * **browser_context_factory** (*Callable* *[* *[**Playwright* *]* *,* *Awaitable* *[**BrowserContext* *]* *]*) -- Optional async function for creating browser contexts. When provided, you can choose any browser (chromium/firefox/webkit) inside the factory, and the 'browser' parameter is ignored.
+  * **timeout** (*int*) -- The timeout in milliseconds for page navigation
+  * **enable_session_recovery** (*bool*) -- Drop dead sessions and use the ones that still work (default: True). It does not create new ones.
+  * **allow_partial_sessions** (*bool*) -- If True, succeed even if some sessions fail to create. If False (default), fail if any session fails
+  * **min_sessions** (*int* *|* *None*) -- Minimum number of sessions required. Only used if allow_partial_sessions=True. If None, defaults to 1.
+
+### Example
+
+```python
+from TikTokApi import TikTokApi
+
+async with TikTokApi() as api:
+    await api.create_sessions(num_sessions=5, ms_tokens=['msToken1', 'msToken2'])
+```
+
+Proxy Provider Usage:
+: For proxy provider examples with different algorithms and configurations,
+  see examples/proxy_provider_example.py
+
+Custom Launchers:
+: To set up the browser or page yourself when the session is being created,
+  you may use the keyword arguments browser_context_factory and page_factory.
+  These arguments are callable functions that TikTok-Api will use to launch your browser and pages,
+  and allow you to perform custom actions on the page before the session is created.
+  You can find examples in the test file: tests/test_custom_launchers.py
+
+<a id="TikTokApi.tiktok.TikTokApi.close_sessions"></a>
+
+#### *async* close_sessions()
+
+Close all the sessions. Should be called when you're done with the TikTokApi object
+
+This is called automatically when using the TikTokApi with "with"
+
+<a id="TikTokApi.tiktok.TikTokApi.generate_js_fetch"></a>
+
+#### generate_js_fetch(method: str, url: str, headers: dict) → str
+
+Generate a javascript fetch function for use in playwright
+
+<a id="TikTokApi.tiktok.TikTokApi.set_session_cookies"></a>
+
+#### *async* set_session_cookies(session, cookies)
+
+Set the cookies for a session
+
+* **Parameters:**
+  * **session** ([*TikTokPlaywrightSession*](TikTokApi.html.md#TikTokApi.tiktok.TikTokPlaywrightSession)) -- The session to set the cookies for.
+  * **cookies** (*list* *[**dict* *]*) -- The cookies to set for the session, in Playwright's format.
+
+<a id="TikTokApi.tiktok.TikTokApi.get_session_cookies"></a>
+
+#### *async* get_session_cookies(session)
+
+Get the cookies for a session
+
+* **Parameters:**
+  **session** ([*TikTokPlaywrightSession*](TikTokApi.html.md#TikTokApi.tiktok.TikTokPlaywrightSession)) -- The session to get the cookies for.
+* **Returns:**
+  The cookies for the session.
+* **Return type:**
+  dict
+
+<a id="TikTokApi.tiktok.TikTokApi.run_fetch_script"></a>
+
+#### *async* run_fetch_script(url: str, headers: dict, \*\*kwargs)
+
+Execute a javascript fetch function in a session
+
+* **Parameters:**
+  * **url** (*str*) -- The url to fetch.
+  * **headers** (*dict*) -- The headers to use for the fetch.
+* **Returns:**
+  The result of the fetch. Seems to be a string or dict
+* **Return type:**
+  any
+
+<a id="TikTokApi.tiktok.TikTokApi.generate_x_bogus"></a>
+
+#### *async* generate_x_bogus(url: str, \*\*kwargs)
+
+Generate the X-Bogus header for a url
+
+<a id="TikTokApi.tiktok.TikTokApi.sign_url"></a>
+
+#### *async* sign_url(url: str, \*\*kwargs)
+
+Sign a url
+
+<a id="TikTokApi.tiktok.TikTokApi.make_request"></a>
+
+#### *async* make_request(url: str, headers: dict = None, params: dict = None, retries: int = 3, exponential_backoff: bool = True, \*\*kwargs)
+
+Makes a request to TikTok through a session.
+
+* **Parameters:**
+  * **url** (*str*) -- The url to make the request to. End it with a slash, or TikTok's page won't sign the request.
+  * **headers** (*dict*) -- The headers to use for the request.
+  * **params** (*dict*) -- The params to use for the request. Pass an empty dict if you have none.
+  * **retries** (*int*) -- The total attempts for invalid JSON, or for a session that breaks during the request. Empty responses are not retried.
+  * **exponential_backoff** (*bool*) -- Whether or not to use exponential backoff when retrying the request.
+  * **session_index** (*int*) -- The index of the session you want to use, if not provided a random session will be used.
+* **Returns:**
+  The json response from TikTok. It can be an error from TikTok, so check status_code.
+* **Return type:**
+  dict
+* **Raises:**
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * **Exception** -- If the request fails.
+
+<a id="TikTokApi.tiktok.TikTokApi.stop_playwright"></a>
+
+#### *async* stop_playwright()
+
+Stop the playwright browser.
+
+Note: It's better to use close_sessions() which calls this automatically.
+
+<a id="TikTokApi.tiktok.TikTokApi.get_session_content"></a>
+
+#### *async* get_session_content(url: str, \*\*kwargs)
+
+Get the HTML of the page the session has open. The url is not used.
+
+<a id="TikTokApi.tiktok.TikTokApi.get_resource_stats"></a>
+
+#### get_resource_stats() → dict
+
+Get statistics about current resource usage.
+
+Useful for monitoring and detecting potential memory leaks.
+
+* **Returns:**
+  Statistics including session count, browser status, etc.
+* **Return type:**
+  dict
+
+<a id="TikTokApi.tiktok.TikTokApi.health_check"></a>
+
+#### *async* health_check() → dict
+
+Perform a health check on all resources.
+
+This actively validates all sessions and returns detailed health info.
+Useful for monitoring and debugging.
+
+* **Returns:**
+  Health check results
+* **Return type:**
+  dict
+
+<a id="TikTokApi.tiktok.TikTokPlaywrightSession"></a>
+
+### *class* TikTokPlaywrightSession(context: Any, page: Any, proxy: str = None, params: dict = None, headers: dict = None, ms_token: str = None, base_url: str = 'https://www.tiktok.com', is_valid: bool = True)
+
+A TikTok session using Playwright
+
+<a id="TikTokApi.tiktok.TikTokPlaywrightSession.context"></a>
+
+#### context *: Any*
+
+<a id="TikTokApi.tiktok.TikTokPlaywrightSession.page"></a>
+
+#### page *: Any*
+
+<a id="TikTokApi.tiktok.TikTokPlaywrightSession.proxy"></a>
+
+#### proxy *: str* *= None*
+
+<a id="TikTokApi.tiktok.TikTokPlaywrightSession.params"></a>
+
+#### params *: dict* *= None*
+
+<a id="TikTokApi.tiktok.TikTokPlaywrightSession.headers"></a>
+
+#### headers *: dict* *= None*
+
+<a id="TikTokApi.tiktok.TikTokPlaywrightSession.ms_token"></a>
+
+#### ms_token *: str* *= None*
+
+<a id="TikTokApi.tiktok.TikTokPlaywrightSession.base_url"></a>
+
+#### base_url *: str* *= 'https://www.tiktok.com'*
+
+<a id="TikTokApi.tiktok.TikTokPlaywrightSession.is_valid"></a>
+
+#### is_valid *: bool* *= True*
+
+<a id="tiktokapi-exceptions-module"></a>
+
+## Exceptions
+
+Import these from `TikTokApi.exceptions`. [Troubleshooting](troubleshooting.html.md) covers `EmptyResponseException`, the one you are most likely to see.
+
+<a id="module-TikTokApi.exceptions"></a>
+
+<a id="TikTokApi.exceptions.TikTokException"></a>
+
+### *exception* TikTokException(raw_response, message, error_code=None)
+
+Bases: `Exception`
+
+Generic exception that all other TikTok errors are children of.
+
+<a id="TikTokApi.exceptions.CaptchaException"></a>
+
+### *exception* CaptchaException(raw_response, message, error_code=None)
+
+Bases: [`TikTokException`](TikTokApi.html.md#TikTokApi.exceptions.TikTokException)
+
+TikTok is showing captcha. The library does not raise this today.
+
+<a id="TikTokApi.exceptions.NotFoundException"></a>
+
+### *exception* NotFoundException(raw_response, message, error_code=None)
+
+Bases: [`TikTokException`](TikTokApi.html.md#TikTokApi.exceptions.TikTokException)
+
+TikTok indicated that this object does not exist. The library does not raise this today. It raises InvalidResponseException instead.
+
+<a id="TikTokApi.exceptions.EmptyResponseException"></a>
+
+### *exception* EmptyResponseException(raw_response, message, error_code=None)
+
+Bases: [`TikTokException`](TikTokApi.html.md#TikTokApi.exceptions.TikTokException)
+
+TikTok sent back an empty response, which means it refused the request. The Troubleshooting page lists what to try.
+
+<a id="TikTokApi.exceptions.SoundRemovedException"></a>
+
+### *exception* SoundRemovedException(raw_response, message, error_code=None)
+
+Bases: [`TikTokException`](TikTokApi.html.md#TikTokApi.exceptions.TikTokException)
+
+This TikTok sound has no id from being removed by TikTok. The library does not raise this today.
+
+<a id="TikTokApi.exceptions.InvalidJSONException"></a>
+
+### *exception* InvalidJSONException(raw_response, message, error_code=None)
+
+Bases: [`TikTokException`](TikTokApi.html.md#TikTokApi.exceptions.TikTokException)
+
+TikTok returned invalid JSON.
+
+<a id="TikTokApi.exceptions.InvalidResponseException"></a>
+
+### *exception* InvalidResponseException(raw_response, message, error_code=None)
+
+Bases: [`TikTokException`](TikTokApi.html.md#TikTokApi.exceptions.TikTokException)
+
+The response from TikTok was invalid, or the user, video, hashtag, sound or playlist does not exist.
+
+<a id="tiktokapi-helpers-module"></a>
+
+## Helpers
+
+<a id="TikTokApi.helpers.extract_video_id_from_url"></a>
+
+### extract_video_id_from_url(url, headers={}, proxy=None)
+
+<a id="TikTokApi.helpers.random_choice"></a>
+
+### random_choice(choices: list)
+
+Return a random choice from a list, or None if the list is empty
+
+<a id="TikTokApi.helpers.requests_cookie_to_playwright_cookie"></a>
+
+### requests_cookie_to_playwright_cookie(req_c)
+
+
+# api/user.html.md
+
+<a id="tiktokapi-api-user-module"></a>
+
+# User
+
+Create one with `api.user(username="therock")`. [`info()`](api/user.html.md#TikTokApi.api.user.User.info) needs a username. The other methods need `sec_uid`, another ID TikTok gives each user. They make an extra request to find it.
+
+<a id="module-TikTokApi.api.user"></a>
+
+<a id="TikTokApi.api.user.User"></a>
+
+### *class* User(username: str | None = None, user_id: str | None = None, sec_uid: str | None = None, data: dict | None = None)
+
+Bases: `object`
+
+A TikTok User.
+
+### Example
+
+```python
+user = api.user(username='therock')
+```
+
+<a id="TikTokApi.api.user.User.user_id"></a>
+
+#### user_id *: str*
+
+The  ID of the user.
+
+<a id="TikTokApi.api.user.User.sec_uid"></a>
+
+#### sec_uid *: str*
+
+The sec UID of the user.
+
+<a id="TikTokApi.api.user.User.username"></a>
+
+#### username *: str*
+
+The username of the user.
+
+<a id="TikTokApi.api.user.User.as_dict"></a>
+
+#### as_dict *: dict*
+
+The raw data associated with this user.
+
+<a id="TikTokApi.api.user.User.info"></a>
+
+#### *async* info(\*\*kwargs) → dict
+
+Returns a dictionary of information associated with this User.
+
+* **Returns:**
+  A dictionary of information associated with this User.
+* **Return type:**
+  dict
+* **Raises:**
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+user_data = await api.user(username='therock').info()
+```
+
+<a id="TikTokApi.api.user.User.playlists"></a>
+
+#### *async* playlists(count=20, cursor=0, \*\*kwargs) → AsyncIterator[[Playlist](api/playlist.html.md#TikTokApi.api.playlist.Playlist)]
+
+Returns a user's playlists.
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of playlists you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+* **Returns:**
+  Yields TikTokApi.playlist objects.
+* **Return type:**
+  async iterator/generator
+* **Raises:**
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+async for playlist in api.user(username='therock').playlists():
+    print(playlist.name)
+```
+
+<a id="TikTokApi.api.user.User.videos"></a>
+
+#### *async* videos(count=30, cursor=0, \*\*kwargs) → AsyncIterator[[Video](api/video.html.md#TikTokApi.api.video.Video)]
+
+Returns a user's videos.
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of videos you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+    On 2026-12-29 it was a timestamp in milliseconds, such as 1797556411992.
+* **Returns:**
+  Yields TikTokApi.video objects.
+* **Return type:**
+  async iterator/generator
+* **Raises:**
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+async for video in api.user(username="davidteathercodes").videos():
+    print(video.id)
+```
+
+<a id="TikTokApi.api.user.User.liked"></a>
+
+#### *async* liked(count: int = 30, cursor: int = 0, \*\*kwargs) → AsyncIterator[[Video](api/video.html.md#TikTokApi.api.video.Video)]
+
+Returns a user's liked posts if public. Most users keep them private, which gives no videos.
+They are public when openFavorite is true in the user part of user.info().
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of recent likes you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+* **Returns:**
+  Yields TikTokApi.video objects.
+* **Return type:**
+  async iterator/generator
+* **Raises:**
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+async for video in api.user(username="spotify").liked():
+    print(video.id)
+```
+
+
+# api/video.html.md
+
+<a id="tiktokapi-api-video-module"></a>
+
+# Video
+
+Create one with `api.video(url="...")` or `api.video(id="...")`. [`info()`](api/video.html.md#TikTokApi.api.video.Video.info) needs the URL. [`bytes()`](api/video.html.md#TikTokApi.api.video.Video.bytes) needs a video that already has data, so call `info()` first or use a video you got from another method.
+
+<a id="module-TikTokApi.api.video"></a>
+
+<a id="TikTokApi.api.video.Video"></a>
+
+### *class* Video(id: str | None = None, url: str | None = None, data: dict | None = None, \*\*kwargs)
+
+Bases: `object`
+
+A TikTok Video class
+
+### Example
+
+```python
+video = api.video(id='7041997751718137094')
+```
+
+<a id="TikTokApi.api.video.Video.create_time"></a>
+
+#### create_time *: datetime | None*
+
+The creation time of the Video
+
+<a id="TikTokApi.api.video.Video.stats"></a>
+
+#### stats *: dict | None*
+
+TikTok's stats of the Video
+
+<a id="TikTokApi.api.video.Video.author"></a>
+
+#### author *: [User](api/user.html.md#TikTokApi.api.user.User) | None*
+
+The User who created the Video
+
+<a id="TikTokApi.api.video.Video.sound"></a>
+
+#### sound *: [Sound](api/sound.html.md#TikTokApi.api.sound.Sound) | None*
+
+The Sound that is associated with the Video
+
+<a id="TikTokApi.api.video.Video.hashtags"></a>
+
+#### hashtags *: list[[Hashtag](api/hashtag.html.md#TikTokApi.api.hashtag.Hashtag)] | None*
+
+A List of Hashtags on the Video
+
+<a id="TikTokApi.api.video.Video.url"></a>
+
+#### url *: str | None*
+
+The URL of the Video
+
+<a id="TikTokApi.api.video.Video.as_dict"></a>
+
+#### as_dict *: dict*
+
+The raw data associated with this Video.
+
+<a id="TikTokApi.api.video.Video.id"></a>
+
+#### id *: str | None*
+
+TikTok's ID of the Video
+
+<a id="TikTokApi.api.video.Video.info"></a>
+
+#### *async* info(\*\*kwargs) → dict
+
+Returns a dictionary of all data associated with a TikTok Video.
+
+The video needs its url to be set.
+
+Note: This is slow since it requires an HTTP request, avoid using this if possible.
+
+* **Returns:**
+  A dictionary of all data associated with a TikTok Video.
+* **Return type:**
+  dict
+* **Raises:**
+  [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+url = "https://www.tiktok.com/@davidteathercodes/video/7106686413101468970"
+video_info = await api.video(url=url).info()
+```
+
+<a id="TikTokApi.api.video.Video.bytes"></a>
+
+#### *async* bytes(stream: bool = False, \*\*kwargs) → bytes | AsyncIterator[bytes]
+
+Returns the bytes of a TikTok Video.
+
+The video needs its data first. Call info() before this, or use a video that another method returned.
+
+* **Parameters:**
+  **stream** (*bool*) -- If True, returns an async iterator of chunks instead of all the bytes.
+* **Returns:**
+  The video file, or an async iterator of bytes if stream is True.
+* **Return type:**
+  bytes
+
+### Example
+
+```python
+video = api.video(url='https://www.tiktok.com/@davidteathercodes/video/7074717081563942186')
+await video.info()
+video_bytes = await video.bytes()
+
+# Saving The Video
+with open('saved_video.mp4', 'wb') as output:
+    output.write(video_bytes)
+
+# Streaming (if stream=True)
+async for chunk in await video.bytes(stream=True):
+    print(len(chunk))
+```
+
+<a id="TikTokApi.api.video.Video.comments"></a>
+
+#### *async* comments(count=20, cursor=0, \*\*kwargs) → AsyncIterator[[Comment](api/comment.html.md#TikTokApi.api.comment.Comment)]
+
+Returns the comments of a TikTok Video.
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of comments you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+    On 2026-12-29 it was 20 after a page with 15 comments, so it does not count
+    the comments returned.
+* **Returns:**
+  Yields TikTokApi.comment objects.
+* **Return type:**
+  async iterator/generator
+
+### Example
+
+```python
+async for comment in api.video(id='7041997751718137094').comments():
+    print(comment.text)
+```
+
+<a id="TikTokApi.api.video.Video.related_videos"></a>
+
+#### *async* related_videos(count: int = 30, cursor: int = 0, \*\*kwargs) → AsyncIterator[[Video](api/video.html.md#TikTokApi.api.video.Video)]
+
+Returns related videos of a TikTok Video.
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of videos you want returned.
+  * **cursor** (*int*) -- Accepted but never sent to TikTok, so it has no effect.
+* **Returns:**
+  Yields TikTokApi.video objects.
+* **Return type:**
+  async iterator/generator
+
+### Example
+
+```python
+async for video in api.video(id='7041997751718137094').related_videos():
+    print(video.id)
+```
+
+
+# api/comment.html.md
+
+<a id="tiktokapi-api-comment-module"></a>
+
+# Comment
+
+You get these from [`Video.comments()`](api/video.html.md#TikTokApi.api.video.Video.comments). To load replies for a comment you build yourself, pass its `video_id`.
+
+<a id="module-TikTokApi.api.comment"></a>
+
+<a id="TikTokApi.api.comment.Comment"></a>
+
+### *class* Comment(data: dict | None = None, video_id: str | None = None)
+
+Bases: `object`
+
+A TikTok Comment.
+
+### Example
+
+```python
+async for comment in video.comments():
+    print(comment.text)
+    print(comment.as_dict)
+```
+
+<a id="TikTokApi.api.comment.Comment.id"></a>
+
+#### id *: str*
+
+The id of the comment
+
+<a id="TikTokApi.api.comment.Comment.author"></a>
+
+#### author *: ClassVar[[User](api/user.html.md#TikTokApi.api.user.User)]*
+
+The author of the comment
+
+<a id="TikTokApi.api.comment.Comment.text"></a>
+
+#### text *: str*
+
+The contents of the comment
+
+<a id="TikTokApi.api.comment.Comment.likes_count"></a>
+
+#### likes_count *: int*
+
+The amount of likes of the comment
+
+<a id="TikTokApi.api.comment.Comment.video_id"></a>
+
+#### video_id *: str | None*
+
+The ID of the video this comment is on. Needed by replies()
+
+<a id="TikTokApi.api.comment.Comment.as_dict"></a>
+
+#### as_dict *: dict*
+
+The raw data associated with this comment
+
+<a id="TikTokApi.api.comment.Comment.replies"></a>
+
+#### *async* replies(count=20, cursor=0, \*\*kwargs) → AsyncIterator[[Comment](api/comment.html.md#TikTokApi.api.comment.Comment)]
+
+Returns the replies to a comment.
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of replies you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+* **Returns:**
+  Yields TikTokApi.comment objects.
+* **Return type:**
+  async iterator/generator
+* **Raises:**
+  * **TypeError** -- If the comment was created without a video_id.
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+async for comment in api.video(id='7041997751718137094').comments():
+    async for reply in comment.replies(count=5):
+        print(reply.text)
+```
+
+
+# api/hashtag.html.md
+
+<a id="tiktokapi-api-hashtag-module"></a>
+
+# Hashtag
+
+Create one with `api.hashtag(name="funny")`, without the `#`.
+
+<a id="module-TikTokApi.api.hashtag"></a>
+
+<a id="TikTokApi.api.hashtag.Hashtag"></a>
+
+### *class* Hashtag(name: str | None = None, id: str | None = None, data: dict | None = None)
+
+Bases: `object`
+
+A TikTok Hashtag/Challenge.
+
+### Example
+
+```python
+hashtag = api.hashtag(name='funny')
+async for video in hashtag.videos():
+    print(video.id)
+```
+
+<a id="TikTokApi.api.hashtag.Hashtag.name"></a>
+
+#### name *: str | None*
+
+The name of the hashtag (omitting the #)
+
+<a id="TikTokApi.api.hashtag.Hashtag.id"></a>
+
+#### id *: str | None*
+
+The ID of the hashtag
+
+<a id="TikTokApi.api.hashtag.Hashtag.as_dict"></a>
+
+#### as_dict *: dict*
+
+The raw data associated with this hashtag.
+
+<a id="TikTokApi.api.hashtag.Hashtag.info"></a>
+
+#### *async* info(\*\*kwargs) → dict
+
+Returns all information sent by TikTok related to this hashtag.
+
+### Example
+
+```python
+hashtag = api.hashtag(name='funny')
+hashtag_data = await hashtag.info()
+```
+
+<a id="TikTokApi.api.hashtag.Hashtag.videos"></a>
+
+#### *async* videos(count=30, cursor=0, \*\*kwargs) → AsyncIterator[[Video](api/video.html.md#TikTokApi.api.video.Video)]
+
+Returns TikTok videos that have this hashtag in the caption.
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of videos you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+* **Returns:**
+  Yields TikTokApi.video objects.
+* **Return type:**
+  async iterator/generator
+* **Raises:**
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+async for video in api.hashtag(name='funny').videos():
+    print(video.id)
+```
+
+
+# api/sound.html.md
+
+<a id="tiktokapi-api-sound-module"></a>
+
+# Sound
+
+Create one with `api.sound(id="7016547803243022337")`. The ID is the number at the end of a sound's URL.
+
+<a id="module-TikTokApi.api.sound"></a>
+
+<a id="TikTokApi.api.sound.Sound"></a>
+
+### *class* Sound(id: str | None = None, data: str | None = None)
+
+Bases: `object`
+
+A TikTok Sound/Music/Song.
+
+### Example
+
+```python
+sound = api.sound(id='7016547803243022337')
+```
+
+<a id="TikTokApi.api.sound.Sound.title"></a>
+
+#### title *: str | None*
+
+The title of the song.
+
+<a id="TikTokApi.api.sound.Sound.author"></a>
+
+#### author *: [User](api/user.html.md#TikTokApi.api.user.User) | None*
+
+The author of the song (if it exists)
+
+<a id="TikTokApi.api.sound.Sound.duration"></a>
+
+#### duration *: int | None*
+
+The duration of the song in seconds.
+
+<a id="TikTokApi.api.sound.Sound.original"></a>
+
+#### original *: bool | None*
+
+Whether the song is original or not.
+
+<a id="TikTokApi.api.sound.Sound.id"></a>
+
+#### id *: str*
+
+TikTok's ID for the sound
+
+<a id="TikTokApi.api.sound.Sound.info"></a>
+
+#### *async* info(\*\*kwargs) → dict
+
+Returns all information sent by TikTok related to this sound.
+
+* **Returns:**
+  The raw data returned by TikTok.
+* **Return type:**
+  dict
+* **Raises:**
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+sound_info = await api.sound(id='7016547803243022337').info()
+```
+
+<a id="TikTokApi.api.sound.Sound.videos"></a>
+
+#### *async* videos(count=30, cursor=0, \*\*kwargs) → AsyncIterator[[Video](api/video.html.md#TikTokApi.api.video.Video)]
+
+Returns Video objects of videos created with this sound.
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of videos you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+* **Returns:**
+  Yields TikTokApi.video objects.
+* **Return type:**
+  async iterator/generator
+* **Raises:**
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+async for video in api.sound(id='7016547803243022337').videos():
+    print(video.id)
+```
+
+
+# api/playlist.html.md
+
+<a id="tiktokapi-api-playlist-module"></a>
+
+# Playlist
+
+Create one with `api.playlist(id="7426714779919797038")`, or get them from [`User.playlists()`](api/user.html.md#TikTokApi.api.user.User.playlists).
+
+<a id="module-TikTokApi.api.playlist"></a>
+
+<a id="TikTokApi.api.playlist.Playlist"></a>
+
+### *class* Playlist(id: str | None = None, data: dict | None = None)
+
+Bases: `object`
+
+A TikTok video playlist.
+
+### Example
+
+```python
+playlist = api.playlist(id='7426714779919797038')
+```
+
+<a id="TikTokApi.api.playlist.Playlist.name"></a>
+
+#### name *: str | None*
+
+The name of the playlist.
+
+<a id="TikTokApi.api.playlist.Playlist.video_count"></a>
+
+#### video_count *: int | None*
+
+The video count of the playlist.
+
+<a id="TikTokApi.api.playlist.Playlist.creator"></a>
+
+#### creator *: [User](api/user.html.md#TikTokApi.api.user.User) | None*
+
+The creator of the playlist.
+
+<a id="TikTokApi.api.playlist.Playlist.cover_url"></a>
+
+#### cover_url *: str | None*
+
+The cover URL of the playlist.
+
+<a id="TikTokApi.api.playlist.Playlist.id"></a>
+
+#### id *: str | None*
+
+The ID of the playlist.
+
+<a id="TikTokApi.api.playlist.Playlist.as_dict"></a>
+
+#### as_dict *: dict*
+
+The raw data associated with this Playlist.
+
+<a id="TikTokApi.api.playlist.Playlist.info"></a>
+
+#### *async* info(\*\*kwargs) → dict
+
+Returns a dictionary of information associated with this Playlist.
+
+* **Returns:**
+  A dictionary of information associated with this Playlist.
+* **Return type:**
+  dict
+* **Raises:**
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+playlist_data = await api.playlist(id='7426714779919797038').info()
+```
+
+<a id="TikTokApi.api.playlist.Playlist.videos"></a>
+
+#### *async* videos(count=30, cursor=0, \*\*kwargs) → AsyncIterator[[Video](api/video.html.md#TikTokApi.api.video.Video)]
+
+Returns the videos in this playlist.
+
+* **Parameters:**
+  * **count** (*int*) -- The amount of videos you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+* **Returns:**
+  Yields TikTokApi.video objects.
+* **Return type:**
+  async iterator/generator
+* **Raises:**
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+async for video in api.playlist(id='7426714779919797038').videos():
+    print(video.id)
+```
+
+
+# api/search.html.md
+
+<a id="tiktokapi-api-search-module"></a>
+
+# Search
+
+Call it directly as `api.search.users("david teather")`. Only user search is built in. For videos, see ["Search videos by keyword" in Examples](examples.html.md).
+
+<a id="module-TikTokApi.api.search"></a>
+
+<a id="TikTokApi.api.search.Search"></a>
+
+### *class* Search
+
+Bases: `object`
+
+Contains static methods about searching TikTok for a phrase.
+
+<a id="TikTokApi.api.search.Search.users"></a>
+
+#### *static* users(search_term, count=10, cursor=0, \*\*kwargs) → AsyncIterator[[User](api/user.html.md#TikTokApi.api.user.User)]
+
+Searches for users.
+
+Note: If this returns nothing, try an ms_token from a browser that has already searched on TikTok.
+
+* **Parameters:**
+  * **search_term** (*str*) -- The phrase you want to search for.
+  * **count** (*int*) -- The amount of users you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+    On 2026-12-29 it was a running count (10, 20, 30).
+* **Returns:**
+  Yields TikTokApi.user objects.
+* **Return type:**
+  async iterator/generator
+* **Raises:**
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+async for user in api.search.users('david teather'):
+    print(user.username)
+```
+
+<a id="TikTokApi.api.search.Search.search_type"></a>
+
+#### *static* search_type(search_term, obj_type, count=10, cursor=0, \*\*kwargs) → AsyncIterator
+
+Searches for a specific type of object. But you shouldn't use this directly, use the other methods.
+
+Note: If this returns nothing, try an ms_token from a browser that has already searched on TikTok.
+Note: Only user search is supported. The Examples page searches for videos with make_request().
+
+* **Parameters:**
+  * **search_term** (*str*) -- The phrase you want to search for.
+  * **obj_type** (*str*) -- The type of object you want to search for (user)
+  * **count** (*int*) -- The amount of users you want returned.
+  * **cursor** (*int*) -- TikTok's own value for the next page. The format depends on the
+    endpoint and can change. Most people should leave this alone and raise count.
+* **Returns:**
+  Yields TikTokApi.user objects.
+* **Return type:**
+  async iterator/generator
+* **Raises:**
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+async for user in api.search.search_type('david teather', 'user'):
+    print(user.username)
+```
+
+
+# api/trending.html.md
+
+<a id="tiktokapi-api-trending-module"></a>
+
+# Trending
+
+Call it directly as `api.trending.videos(count=30)`.
+
+<a id="module-TikTokApi.api.trending"></a>
+
+<a id="TikTokApi.api.trending.Trending"></a>
+
+### *class* Trending
+
+Bases: `object`
+
+Contains static methods related to trending objects on TikTok.
+
+<a id="TikTokApi.api.trending.Trending.videos"></a>
+
+#### *static* videos(count=30, \*\*kwargs) → AsyncIterator[[Video](api/video.html.md#TikTokApi.api.video.Video)]
+
+Returns Videos that are trending on TikTok.
+
+* **Parameters:**
+  **count** (*int*) -- The amount of videos you want returned.
+* **Returns:**
+  Yields TikTokApi.video objects.
+* **Return type:**
+  async iterator/generator
+* **Raises:**
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
+
+### Example
+
+```python
+async for video in api.trending.videos():
+    print(video.id)
+```
+
+

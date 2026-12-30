@@ -1,0 +1,44 @@
+# TikTokApi
+
+> Unofficial Python library that reads public TikTok data: users, videos, comments, hashtags, sounds, playlists, user search and trending.
+
+- These docs describe TikTokApi v7.3.8. In 7.3.8 and earlier, most requests come back empty.
+- Install with `pip install TikTokApi`, then `python -m playwright install chromium`. Python 3.9 or later.
+- Read-only. It cannot post, log in or read private data.
+- Everything is async. Call `await api.create_sessions(...)` inside `async with TikTokApi() as api:` before any request.
+- Methods that return many items are async generators. Use `async for`, never `await` or a plain `for`.
+- `info()`, `bytes()` and `make_request()` are coroutines. Use `await`.
+- A user, video, hashtag, sound or playlist that does not exist raises `InvalidResponseException`.
+- Call `await video.info()` before `await video.bytes()`, unless another method returned the video.
+- `api.video(url=...)`, `video.info()` and `video.bytes()` do not go through the session proxy.
+- There is no `api.search.videos()`. See the Examples page for video search with `make_request()`.
+- An `ms_token` is optional. TikTok's page signs requests, so never add `msToken` or `X-Bogus` to `params`.
+- `EmptyResponseException`, or a loop with no items, usually means TikTok refused the request, not a mistake in the calling code. Results vary between runs. Keep the default browser. See the Troubleshooting page.
+
+2025, David Teather
+
+## Pages
+
+- [TikTokApi](index.html.md): TikTokApi is an unofficial Python library for reading public TikTok data. Install it and run your first script.
+- [Install](install.html.md): Install TikTokApi and the browser it needs, with pip or Docker.
+- [Quick start](quickstart.html.md): Run your first TikTokApi script and understand each line.
+- [Get an ms_token](ms-token.html.md): What ms_token is, how to copy it from your browser and how to pass it to TikTokApi.
+- [Read data](reading-data.html.md): Read users, videos, comments, hashtags, sounds and playlists with TikTokApi, use the raw data and download videos.
+- [Sessions](sessions.html.md): Configure the browser sessions TikTokApi uses, including how many, which browser, timeouts and cleanup.
+- [Proxies](proxies.html.md): Send TikTokApi sessions through proxies with the ProxyProviders package.
+- [Examples](examples.html.md): Complete TikTokApi scripts for trending, users, videos, comments, hashtags, sounds, playlists and search.
+- [Troubleshooting](troubleshooting.html.md): Fix common TikTokApi errors, including EmptyResponseException, missing browsers, timeouts and async mistakes.
+- [API reference](TikTokApi.api.html.md): Every TikTokApi class, how to create it and what it can read.
+- [TikTokApi](TikTokApi.html.md): The TikTokApi class, which manages browser sessions and makes requests, plus exceptions and helpers.
+- [User](api/user.html.md): Read a TikTok profile, its videos, liked videos and playlists.
+- [Video](api/video.html.md): Read a TikTok video, its comments and related videos, or download it.
+- [Comment](api/comment.html.md): Read a TikTok comment and its replies.
+- [Hashtag](api/hashtag.html.md): Read a TikTok hashtag and the videos that use it.
+- [Sound](api/sound.html.md): Read a TikTok sound and the videos that use it.
+- [Playlist](api/playlist.html.md): Read a TikTok playlist and its videos.
+- [Search](api/search.html.md): Search TikTok for users.
+- [Trending](api/trending.html.md): Read the videos trending on TikTok.
+
+## Optional
+
+- [llms-full.txt](llms-full.txt): Complete documentation in a single file.
