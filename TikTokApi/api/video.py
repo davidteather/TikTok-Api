@@ -24,10 +24,10 @@ class Video:
     """
     A TikTok Video class
 
-    Example Usage
-    ```py
-    video = api.video(id='7041997751718137094')
-    ```
+    Example:
+        .. code-block:: python
+
+            video = api.video(id='7041997751718137094')
     """
 
     parent: ClassVar[TikTokApi]
@@ -83,6 +83,8 @@ class Video:
         """
         Returns a dictionary of all data associated with a TikTok Video.
 
+        The video needs its url to be set.
+
         Note: This is slow since it requires an HTTP request, avoid using this if possible.
 
         Returns:
@@ -91,7 +93,7 @@ class Video:
         Raises:
             InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
 
-        Example Usage:
+        Example:
             .. code-block:: python
 
                 url = "https://www.tiktok.com/@davidteathercodes/video/7106686413101468970"
@@ -189,10 +191,15 @@ class Video:
         """
         Returns the bytes of a TikTok Video.
 
-        TODO:
-            Not implemented yet.
+        The video needs its data first. Call info() before this, or use a video that another method returned.
 
-        Example Usage:
+        Args:
+            stream (bool): If True, returns an async iterator of chunks instead of all the bytes.
+
+        Returns:
+            bytes: The video file, or an async iterator of bytes if stream is True.
+
+        Example:
             .. code-block:: python
 
                 video = api.video(url='https://www.tiktok.com/@davidteathercodes/video/7074717081563942186')
@@ -205,7 +212,7 @@ class Video:
 
                 # Streaming (if stream=True)
                 async for chunk in await video.bytes(stream=True):
-                    # Process or upload chunk
+                    print(len(chunk))
         """
         if getattr(self, "as_dict", None) is None:
             raise TypeError("You must call video.info() before video.bytes().")
@@ -284,12 +291,11 @@ class Video:
         Returns:
             async iterator/generator: Yields TikTokApi.comment objects.
 
-        Example Usage
-        .. code-block:: python
+        Example:
+            .. code-block:: python
 
-            async for comment in api.video(id='7041997751718137094').comments():
-                # do something
-        ```
+                async for comment in api.video(id='7041997751718137094').comments():
+                    print(comment.text)
         """
         found = 0
         while found < count:
@@ -335,12 +341,11 @@ class Video:
         Returns:
             async iterator/generator: Yields TikTokApi.video objects.
 
-        Example Usage
-        .. code-block:: python
+        Example:
+            .. code-block:: python
 
-            async for related_videos in api.video(id='7041997751718137094').related_videos():
-                # do something
-        ```
+                async for video in api.video(id='7041997751718137094').related_videos():
+                    print(video.id)
         """
         seen = set()
         while len(seen) < count:

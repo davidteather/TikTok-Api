@@ -1,0 +1,55 @@
+---
+myst:
+  html_meta:
+    description: Install TikTokApi and the browser it needs, with pip or Docker.
+---
+
+# Install
+
+You need Python 3.9 or later.
+
+```sh
+pip install TikTokApi
+python -m playwright install chromium
+```
+
+The second command downloads the browser that TikTokApi drives. Leave off `chromium` to get Firefox and WebKit too.
+
+On a Linux server, use `python -m playwright install --with-deps chromium` to get the system packages too.
+
+Next, follow the [quick start](quickstart.md).
+
+## Upgrade
+
+TikTok changes often, so update before you report a problem. These docs describe {sub-ref}`release`. `pip show TikTokApi` prints the version you have, and the [releases page](https://github.com/davidteather/TikTok-Api/releases) lists what changed.
+
+```sh
+pip install --upgrade TikTokApi
+python -m playwright install chromium
+```
+
+## Docker
+
+Save this as `Dockerfile` next to your script:
+
+```dockerfile
+FROM python:3.12-slim-bookworm
+
+WORKDIR /app
+RUN apt-get update && apt-get install -y libatomic1
+RUN pip install --no-cache-dir TikTokApi && python -m playwright install --with-deps chromium
+COPY . .
+```
+
+Then run:
+
+```sh
+docker build . -t tiktokapi:latest
+docker run --rm -e ms_token tiktokapi:latest python3 your_script.py
+```
+
+`-e ms_token` passes your [`ms_token`](ms-token.md) into the container if you have set one. It is optional.
+
+## Video walkthrough
+
+[This video](https://www.youtube.com/watch?v=-uCt1x8kINQ) shows the setup. It uses an older version, but the install steps are the same.

@@ -61,7 +61,7 @@ async def custom_algorithm_example():
             headless=True,
         )
 
-        async for video in api.search.videos("python", count=5):
+        async for video in api.hashtag(name="python").videos(count=5):
             print(f"Found: {video.id}")
 
 
@@ -81,7 +81,7 @@ async def random_algorithm_example():
         user = api.user(username="tiktok")
         user_data = await user.info()
         print(
-            f"User: {user_data['uniqueId']}, Followers: {user_data['stats']['followerCount']}"
+            f"User: {user.username}, Followers: {user_data['userInfo']['stats']['followerCount']}"
         )
 
 

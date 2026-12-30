@@ -19,7 +19,7 @@ class Search:
         """
         Searches for users.
 
-        Note: Your ms_token needs to have done a search before for this to work.
+        Note: If this returns nothing, try an ms_token from a browser that has already searched on TikTok.
 
         Args:
             search_term (str): The phrase you want to search for.
@@ -32,13 +32,14 @@ class Search:
             async iterator/generator: Yields TikTokApi.user objects.
 
         Raises:
+            EmptyResponseException: If TikTok refuses the request.
             InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
 
-        Example Usage:
+        Example:
             .. code-block:: python
 
                 async for user in api.search.users('david teather'):
-                    # do something
+                    print(user.username)
         """
         async for user in Search.search_type(
             search_term, "user", count=count, cursor=cursor, **kwargs
@@ -52,8 +53,8 @@ class Search:
         """
         Searches for a specific type of object. But you shouldn't use this directly, use the other methods.
 
-        Note: Your ms_token needs to have done a search before for this to work.
-        Note: Currently only supports searching for users, other endpoints require auth.
+        Note: If this returns nothing, try an ms_token from a browser that has already searched on TikTok.
+        Note: Only user search is supported. The Examples page searches for videos with make_request().
 
         Args:
             search_term (str): The phrase you want to search for.
@@ -63,16 +64,17 @@ class Search:
                 endpoint and can change. Most people should leave this alone and raise count.
 
         Returns:
-            async iterator/generator: Yields TikTokApi.video objects.
+            async iterator/generator: Yields TikTokApi.user objects.
 
         Raises:
+            EmptyResponseException: If TikTok refuses the request.
             InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
 
-        Example Usage:
+        Example:
             .. code-block:: python
 
                 async for user in api.search.search_type('david teather', 'user'):
-                    # do something
+                    print(user.username)
         """
         found = 0
         search_id = ""

@@ -98,9 +98,8 @@ If you want a quick video to listen for [TikTok Live](https://www.youtube.com/wa
 Clone this repository onto a local machine (or just the Dockerfile since it installs TikTokApi from pip) then run the following commands.
 
 ```sh
-docker pull mcr.microsoft.com/playwright:focal
 docker build . -t tiktokapi:latest
-docker run -v TikTokApi --rm tiktokapi:latest python3 your_script.py
+docker run --rm -e ms_token tiktokapi:latest python3 your_script.py
 ```
 
 **Note** this assumes your script is named your_script.py and lives in the root of this directory.

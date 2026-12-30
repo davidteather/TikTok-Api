@@ -2,9 +2,7 @@ from TikTokApi import TikTokApi
 import asyncio
 import os
 
-ms_token = os.environ.get(
-    "ms_token", None
-)  # set your own ms_token, think it might need to have visited a profile
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
 
 
 async def user_example():
@@ -18,7 +16,7 @@ async def user_example():
 
             async for video in playlist.videos(count=3):
                 print(video)
-                print(video.url)
+                print(video.id)
 
 
 if __name__ == "__main__":
