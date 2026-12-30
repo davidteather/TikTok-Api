@@ -32,10 +32,12 @@ class Comment:
     """The contents of the comment"""
     likes_count: int
     """The amount of likes of the comment"""
+    video_id: Optional[str]
     as_dict: dict
     """The raw data associated with this comment"""
 
-    def __init__(self, data: Optional[dict] = None):
+    def __init__(self, data: Optional[dict] = None, video_id: Optional[str] = None):
+        self.video_id = video_id
         if data is not None:
             self.as_dict = data
             self.__extract_from_data()
@@ -52,13 +54,18 @@ class Comment:
         self.likes_count = self.as_dict["digg_count"]
 
     async def replies(self, count=20, cursor=0, **kwargs) -> AsyncIterator[Comment]:
+        if self.video_id is None:
+            raise TypeError(
+                "You must provide the video_id when creating this class to use this method."
+            )
+
         found = 0
 
         while found < count:
             params = {
                 "count": 20,
                 "cursor": cursor,
-                "item_id": self.author.user_id,
+                "item_id": self.video_id,
                 "comment_id": self.id,
             }
 
@@ -75,8 +82,10 @@ class Comment:
                 )
 
             for comment in resp.get("comments", []):
-                yield self.parent.comment(data=comment)
+                yield self.parent.comment(data=comment, video_id=self.video_id)
                 found += 1
+                if found >= count:
+                    return
 
             if not resp.get("has_more", False):
                 return

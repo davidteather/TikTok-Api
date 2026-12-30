@@ -103,10 +103,14 @@ class Search:
                         sec_uid=sec_uid, user_id=uid, username=username
                     )
                     found += 1
+                    if found >= count:
+                        return
             elif obj_type == "item":
                 for video in resp.get("item_list", []):
                     yield Search.parent.video(data=video)
                     found += 1
+                    if found >= count:
+                        return
 
             if not resp.get("has_more", False):
                 return

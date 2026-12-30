@@ -38,7 +38,7 @@
         <img src="https://raw.githubusercontent.com/davidteather/TikTok-Api/main/imgs/tikhub.png" width="100" alt="TikHub API">
         <b></b>
         <div>
-         <b>TikHub API</b> 提供 700+ 个端点，覆盖 14+ 个社交平台的数据抓取与分析，<br>包括视频、用户、评论、店铺、商品与趋势等——一站式搞定。
+         <b>TikHub API Marketplace</b> 提供 1,400+ 个 API 端点，覆盖 15+ 个社交平台，<br>包括 TikTok、Instagram、Threads、X、Reddit 等，每 1,000 次请求仅需 1 美元。
         </div>
     </a>
     <br>

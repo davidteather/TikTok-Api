@@ -2,6 +2,8 @@ from TikTokApi import TikTokApi
 import os
 import pytest
 
+pytestmark = pytest.mark.live
+
 playlist_id = "7281443725770476321"
 playlist_name = "Doctor Who"
 playlist_creator = "bbc"

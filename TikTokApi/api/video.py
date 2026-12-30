@@ -110,6 +110,7 @@ class Video:
         # extract tag <script id="SIGI_STATE" type="application/json">{..}</script>
         # extract json in the middle
 
+        video_info = None
         start = r.text.find('<script id="SIGI_STATE" type="application/json">')
         if start != -1:
             start += len('<script id="SIGI_STATE" type="application/json">')
@@ -123,8 +124,9 @@ class Video:
                 )
 
             data = json.loads(r.text[start:end])
-            video_info = data["ItemModule"][self.id]
-        else:
+            video_info = data.get("ItemModule", {}).get(str(self.id))
+
+        if video_info is None:
             # Try __UNIVERSAL_DATA_FOR_REHYDRATION__ next
 
             # extract tag <script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json">{..}</script>
@@ -205,10 +207,12 @@ class Video:
 
         cookies = await self.parent.get_session_cookies(session)
 
-        h = session.headers
-        h["range"] = "bytes=0-"
-        h["accept-encoding"] = "identity;q=1, *;q=0"
-        h["referer"] = "https://www.tiktok.com/"
+        h = {
+            **(session.headers or {}),
+            "range": "bytes=0-",
+            "accept-encoding": "identity;q=1, *;q=0",
+            "referer": "https://www.tiktok.com/",
+        }
 
         if stream:
 
@@ -294,8 +298,10 @@ class Video:
                 )
 
             for video in resp.get("comments", []):
-                yield self.parent.comment(data=video)
+                yield self.parent.comment(data=video, video_id=self.id)
                 found += 1
+                if found >= count:
+                    return
 
             if not resp.get("has_more", False):
                 return
@@ -344,6 +350,8 @@ class Video:
             for video in resp.get("itemList", []):
                 yield self.parent.video(data=video)
                 found += 1
+                if found >= count:
+                    return
 
     def __repr__(self):
         return self.__str__()
