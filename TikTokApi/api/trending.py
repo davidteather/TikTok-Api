@@ -13,8 +13,8 @@ class Trending:
 
     parent: TikTokApi
 
-    @staticmethod
-    async def videos(count=30, **kwargs) -> AsyncIterator[Video]:
+    @classmethod
+    async def videos(cls, count=30, **kwargs) -> AsyncIterator[Video]:
         """
         Returns Videos that are trending on TikTok.
 
@@ -40,7 +40,7 @@ class Trending:
                 "count": count,
             }
 
-            resp = await Trending.parent.make_request(
+            resp = await cls.parent.make_request(
                 url="https://www.tiktok.com/api/recommend/item_list/",
                 params=params,
                 headers=kwargs.get("headers"),
@@ -53,7 +53,7 @@ class Trending:
                 )
 
             for video in resp.get("itemList", []):
-                yield Trending.parent.video(data=video)
+                yield cls.parent.video(data=video)
                 found += 1
                 if found >= count:
                     return

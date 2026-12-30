@@ -157,7 +157,7 @@ class Playlist:
         self.cover_url = data.get("cover", None)
 
         if None in [self.id, self.name, self.video_count, self.creator, self.cover_url]:
-            User.parent.logger.error(
+            self.parent.logger.error(
                 f"Failed to create Playlist with data: {data}\nwhich has keys {data.keys()}"
             )
 

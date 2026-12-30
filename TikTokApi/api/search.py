@@ -13,8 +13,10 @@ class Search:
 
     parent: TikTokApi
 
-    @staticmethod
-    async def users(search_term, count=10, cursor=0, **kwargs) -> AsyncIterator[User]:
+    @classmethod
+    async def users(
+        cls, search_term, count=10, cursor=0, **kwargs
+    ) -> AsyncIterator[User]:
         """
         Searches for users.
 
@@ -36,14 +38,14 @@ class Search:
                 async for user in api.search.users('david teather'):
                     # do something
         """
-        async for user in Search.search_type(
+        async for user in cls.search_type(
             search_term, "user", count=count, cursor=cursor, **kwargs
         ):
             yield user
 
-    @staticmethod
+    @classmethod
     async def search_type(
-        search_term, obj_type, count=10, cursor=0, **kwargs
+        cls, search_term, obj_type, count=10, cursor=0, **kwargs
     ) -> AsyncIterator:
         """
         Searches for a specific type of object. But you shouldn't use this directly, use the other methods.
@@ -82,7 +84,7 @@ class Search:
             if search_id != "":
                 params["search_id"] = search_id
 
-            resp = await Search.parent.make_request(
+            resp = await cls.parent.make_request(
                 url=f"https://www.tiktok.com/api/search/{obj_type}/full/",
                 params=params,
                 headers=kwargs.get("headers"),
@@ -99,7 +101,7 @@ class Search:
                     sec_uid = user.get("user_info").get("sec_uid")
                     uid = user.get("user_info").get("user_id")
                     username = user.get("user_info").get("unique_id")
-                    yield Search.parent.user(
+                    yield cls.parent.user(
                         sec_uid=sec_uid, user_id=uid, username=username
                     )
                     found += 1
@@ -107,7 +109,7 @@ class Search:
                         return
             elif obj_type == "item":
                 for video in resp.get("item_list", []):
-                    yield Search.parent.video(data=video)
+                    yield cls.parent.video(data=video)
                     found += 1
                     if found >= count:
                         return

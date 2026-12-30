@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import copyreg
 import logging
 import dataclasses
 from typing import Any, Awaitable, Callable, Optional
@@ -55,6 +56,27 @@ class TikTokPlaywrightSession:
     is_valid: bool = True
 
 
+class _BoundType(type):
+    """The type of the classes made by _bind"""
+
+
+# Pickle bound classes as the public class, as they can't be imported by name
+copyreg.pickle(_BoundType, lambda cls: (_public_class, cls.__bases__))
+
+
+def _public_class(cls: type) -> type:
+    return cls
+
+
+def _bind(cls: type, api: TikTokApi) -> type:
+    """Create a subclass of cls whose parent is api, so instances don't share it"""
+    return _BoundType(
+        cls.__name__,
+        (cls,),
+        {"__module__": cls.__module__, "__doc__": cls.__doc__, "parent": api},
+    )
+
+
 class TikTokApi:
     """The main TikTokApi class that contains all the endpoints.
 
@@ -94,6 +116,8 @@ class TikTokApi:
             logger_name = __name__
         self.__create_logger(logger_name, logging_level)
 
+        # Objects made without an instance, such as User(...) or an unpickled
+        # Video, use the most recent TikTokApi
         User.parent = self
         Video.parent = self
         Sound.parent = self
@@ -102,6 +126,15 @@ class TikTokApi:
         Trending.parent = self
         Search.parent = self
         Playlist.parent = self
+
+        self.user = _bind(User, self)
+        self.video = _bind(Video, self)
+        self.sound = _bind(Sound, self)
+        self.hashtag = _bind(Hashtag, self)
+        self.comment = _bind(Comment, self)
+        self.trending = _bind(Trending, self)
+        self.search = _bind(Search, self)
+        self.playlist = _bind(Playlist, self)
 
         self.browser: Browser = None
         self.playwright: Playwright = None

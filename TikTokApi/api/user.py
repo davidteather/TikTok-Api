@@ -270,7 +270,7 @@ class User:
             )
 
         if None in (self.username, self.user_id, self.sec_uid):
-            User.parent.logger.error(
+            self.parent.logger.error(
                 f"Failed to create User with data: {data}\nwhich has keys {data.keys()}"
             )
 

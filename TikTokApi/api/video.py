@@ -255,7 +255,7 @@ class Video:
         ]
 
         if getattr(self, "id", None) is None:
-            Video.parent.logger.error(
+            self.parent.logger.error(
                 f"Failed to create Video with data: {data}\nwhich has keys {data.keys()}"
             )
 
