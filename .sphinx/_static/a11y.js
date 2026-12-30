@@ -52,8 +52,10 @@ window.addEventListener("load", () => {
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && isOpen()) close();
     });
-    panel.addEventListener("focusout", ({ relatedTarget }) => {
-      if (relatedTarget && isOpen() && !panel.contains(relatedTarget) && relatedTarget !== opener) document.body.click();
+    [panel, opener].forEach((element) => {
+      element.addEventListener("focusout", ({ relatedTarget }) => {
+        if (relatedTarget && isOpen() && !panel.contains(relatedTarget) && relatedTarget !== opener) document.body.click();
+      });
     });
 
     if (panel.getAttribute("role") !== "menu") return;

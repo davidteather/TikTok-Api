@@ -19,7 +19,7 @@ async with TikTokApi() as api:
 | Option | Default | What it does |
 | --- | --- | --- |
 | `num_sessions` | `5` | How many tabs to open. Start with 1 while testing. |
-| `ms_tokens` | none | Optional [tokens](ms-token.md) to start with. |
+| `ms_tokens` | none | Optional [token](ms-token.md) to start with, or a list of them. |
 | `headless` | `True` | Set to `False` to see the browser. A server without a screen needs `xvfb-run python your_script.py`. |
 | `browser` | `"chromium"` | Or `"firefox"` or `"webkit"`, which TikTok refused more often in live tests. Install them with `python -m playwright install firefox webkit`. |
 | `sleep_after` | `1` | Seconds to wait for TikTok to set a token when you didn't pass one. |
