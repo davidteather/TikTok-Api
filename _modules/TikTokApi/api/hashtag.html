@@ -138,7 +138,6 @@
 
         <span class="n">url_params</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"challengeName"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-            <span class="s2">"msToken"</span><span class="p">:</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">),</span>
         <span class="p">}</span>
 
         <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>

@@ -597,6 +597,7 @@
         <span class="k">if</span> <span class="n">browser_context_factory</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">browser</span> <span class="o">=</span> <span class="k">await</span> <span class="n">browser_context_factory</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">playwright</span><span class="p">)</span>
         <span class="k">elif</span> <span class="n">browser</span> <span class="o">==</span> <span class="s2">"chromium"</span><span class="p">:</span>
+            <span class="n">hide_headless</span> <span class="o">=</span> <span class="n">headless</span> <span class="ow">and</span> <span class="s2">"user_agent"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">context_options</span>
             <span class="k">if</span> <span class="n">headless</span> <span class="ow">and</span> <span class="n">override_browser_args</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">override_browser_args</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"--headless=new"</span><span class="p">]</span>
                 <span class="n">headless</span> <span class="o">=</span> <span class="kc">False</span>  <span class="c1"># managed by the arg</span>
@@ -606,6 +607,14 @@
                 <span class="n">proxy</span><span class="o">=</span><span class="n">random_choice</span><span class="p">(</span><span class="n">proxies</span><span class="p">),</span>
                 <span class="n">executable_path</span><span class="o">=</span><span class="n">executable_path</span><span class="p">,</span>
             <span class="p">)</span>
+            <span class="k">if</span> <span class="n">hide_headless</span><span class="p">:</span>
+                <span class="n">page</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">browser</span><span class="o">.</span><span class="n">new_page</span><span class="p">()</span>
+                <span class="n">user_agent</span> <span class="o">=</span> <span class="k">await</span> <span class="n">page</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="s2">"navigator.userAgent"</span><span class="p">)</span>
+                <span class="k">await</span> <span class="n">page</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+                <span class="n">context_options</span> <span class="o">=</span> <span class="p">{</span>
+                    <span class="o">**</span><span class="n">context_options</span><span class="p">,</span>
+                    <span class="s2">"user_agent"</span><span class="p">:</span> <span class="n">user_agent</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"HeadlessChrome"</span><span class="p">,</span> <span class="s2">"Chrome"</span><span class="p">),</span>
+                <span class="p">}</span>
         <span class="k">elif</span> <span class="n">browser</span> <span class="o">==</span> <span class="s2">"firefox"</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">browser</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">playwright</span><span class="o">.</span><span class="n">firefox</span><span class="o">.</span><span class="n">launch</span><span class="p">(</span>
                 <span class="n">headless</span><span class="o">=</span><span class="n">headless</span><span class="p">,</span>
@@ -833,16 +842,7 @@
             <span class="k">raise</span></div>
 
 
-<div class="viewcode-block" id="TikTokApi.generate_x_bogus">
-<a class="viewcode-back" href="../../TikTokApi.html#TikTokApi.tiktok.TikTokApi.generate_x_bogus">[docs]</a>
-    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">generate_x_bogus</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Generate the X-Bogus header for a url"""</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">_</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_valid_session_index</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-            <span class="c1"># Fallback to old method for backwards compatibility</span>
-            <span class="n">_</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_session</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_wait_for_page_signing</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">TikTokPlaywrightSession</span><span class="p">):</span>
         <span class="n">max_attempts</span> <span class="o">=</span> <span class="mi">5</span>
         <span class="n">attempts</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="k">while</span> <span class="n">attempts</span> <span class="o">&lt;</span> <span class="n">max_attempts</span><span class="p">:</span>
@@ -869,9 +869,21 @@
                 <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">page</span><span class="o">.</span><span class="n">goto</span><span class="p">(</span><span class="n">random</span><span class="o">.</span><span class="n">choice</span><span class="p">(</span><span class="n">try_urls</span><span class="p">))</span>
             <span class="k">except</span> <span class="n">PlaywrightError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
                 <span class="c1"># Session died</span>
-                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Session died during x-bogus generation: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Session died waiting for page signing: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_mark_session_invalid</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
                 <span class="k">raise</span>
+
+<div class="viewcode-block" id="TikTokApi.generate_x_bogus">
+<a class="viewcode-back" href="../../TikTokApi.html#TikTokApi.tiktok.TikTokApi.generate_x_bogus">[docs]</a>
+    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">generate_x_bogus</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Generate the X-Bogus header for a url"""</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_valid_session_index</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+            <span class="c1"># Fallback to old method for backwards compatibility</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_session</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_wait_for_page_signing</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
 
         <span class="k">try</span><span class="p">:</span>
             <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">session</span><span class="o">.</span><span class="n">page</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span>
@@ -953,30 +965,16 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">headers</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">headers</span>
 
-        <span class="c1"># get msToken</span>
-        <span class="k">if</span> <span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"msToken"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="c1"># try to get msToken from session</span>
-            <span class="k">if</span> <span class="n">session</span><span class="o">.</span><span class="n">ms_token</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">params</span><span class="p">[</span><span class="s2">"msToken"</span><span class="p">]</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">ms_token</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="c1"># we'll try to read it from cookies</span>
-                <span class="n">cookies</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_session_cookies</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
-                <span class="n">ms_token</span> <span class="o">=</span> <span class="n">cookies</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"msToken"</span><span class="p">)</span>
-                <span class="k">if</span> <span class="n">ms_token</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                        <span class="s2">"Failed to get msToken from cookies, trying to make the request anyway (probably will fail)"</span>
-                    <span class="p">)</span>
-                <span class="n">params</span><span class="p">[</span><span class="s2">"msToken"</span><span class="p">]</span> <span class="o">=</span> <span class="n">ms_token</span>
-
-        <span class="n">encoded_params</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">?</span><span class="si">{</span><span class="n">urlencode</span><span class="p">(</span><span class="n">params</span><span class="p">,</span><span class="w"> </span><span class="n">safe</span><span class="o">=</span><span class="s1">'='</span><span class="p">,</span><span class="w"> </span><span class="n">quote_via</span><span class="o">=</span><span class="n">quote</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-        <span class="n">signed_url</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">sign_url</span><span class="p">(</span><span class="n">encoded_params</span><span class="p">,</span> <span class="n">session_index</span><span class="o">=</span><span class="n">i</span><span class="p">)</span>
+        <span class="n">params</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">params</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"msToken"</span><span class="p">,</span> <span class="s2">"X-Bogus"</span><span class="p">)}</span>
+        <span class="n">request_url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">?</span><span class="si">{</span><span class="n">urlencode</span><span class="p">(</span><span class="n">params</span><span class="p">,</span><span class="w"> </span><span class="n">safe</span><span class="o">=</span><span class="s1">'='</span><span class="p">,</span><span class="w"> </span><span class="n">quote_via</span><span class="o">=</span><span class="n">quote</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_wait_for_page_signing</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
 
         <span class="n">retry_count</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="k">while</span> <span class="n">retry_count</span> <span class="o">&lt;</span> <span class="n">retries</span><span class="p">:</span>
             <span class="n">retry_count</span> <span class="o">+=</span> <span class="mi">1</span>
             <span class="k">try</span><span class="p">:</span>
                 <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">run_fetch_script</span><span class="p">(</span>
-                    <span class="n">signed_url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span> <span class="n">session_index</span><span class="o">=</span><span class="n">i</span>
+                    <span class="n">request_url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span> <span class="n">session_index</span><span class="o">=</span><span class="n">i</span>
                 <span class="p">)</span>
 
                 <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -1017,6 +1015,7 @@
                     <span class="c1"># Get a new valid session for the retry</span>
                     <span class="k">try</span><span class="p">:</span>
                         <span class="n">i</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_valid_session_index</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+                        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_wait_for_page_signing</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
                     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">session_error</span><span class="p">:</span>
                         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
                             <span class="sa">f</span><span class="s2">"Failed to get valid session: </span><span class="si">{</span><span class="n">session_error</span><span class="si">}</span><span class="s2">"</span>

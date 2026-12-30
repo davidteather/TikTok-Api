@@ -144,7 +144,6 @@
         <span class="n">url_params</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"secUid"</span><span class="p">:</span> <span class="n">sec_uid</span> <span class="k">if</span> <span class="n">sec_uid</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">""</span><span class="p">,</span>
             <span class="s2">"uniqueId"</span><span class="p">:</span> <span class="n">username</span><span class="p">,</span>
-            <span class="s2">"msToken"</span><span class="p">:</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ms_token"</span><span class="p">),</span>
         <span class="p">}</span>
 
         <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
