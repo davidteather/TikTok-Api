@@ -113,6 +113,18 @@
         <span class="n">c</span><span class="p">[</span><span class="s2">"expires"</span><span class="p">]</span> <span class="o">=</span> <span class="n">req_c</span><span class="o">.</span><span class="n">expires</span>
     <span class="k">return</span> <span class="n">c</span></div>
 
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_get_data</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">found</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+    <span class="n">data</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+    <span class="n">error_code</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"statusCode"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"status_code"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">error_code</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">data</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">found</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
+            <span class="n">response</span><span class="p">,</span>
+            <span class="s2">"TikTok returned an error. This may not exist or may not be public."</span><span class="p">,</span>
+            <span class="n">error_code</span><span class="o">=</span><span class="n">error_code</span><span class="p">,</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">data</span>
 </pre></div>
 
            </div>

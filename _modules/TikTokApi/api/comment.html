@@ -73,6 +73,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">Optional</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">InvalidResponseException</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">TikTokApi.helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">_get_data</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">..tiktok</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
@@ -120,7 +121,9 @@
 
         <span class="n">usr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="p">[</span><span class="s2">"user"</span><span class="p">]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">author</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">user</span><span class="p">(</span>
-            <span class="n">user_id</span><span class="o">=</span><span class="n">usr</span><span class="p">[</span><span class="s2">"uid"</span><span class="p">],</span> <span class="n">username</span><span class="o">=</span><span class="n">usr</span><span class="p">[</span><span class="s2">"unique_id"</span><span class="p">],</span> <span class="n">sec_uid</span><span class="o">=</span><span class="n">usr</span><span class="p">[</span><span class="s2">"sec_uid"</span><span class="p">]</span>
+            <span class="n">user_id</span><span class="o">=</span><span class="n">usr</span><span class="p">[</span><span class="s2">"uid"</span><span class="p">],</span>
+            <span class="n">username</span><span class="o">=</span><span class="n">usr</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unique_id"</span><span class="p">),</span>
+            <span class="n">sec_uid</span><span class="o">=</span><span class="n">usr</span><span class="p">[</span><span class="s2">"sec_uid"</span><span class="p">],</span>
         <span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">likes_count</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="p">[</span><span class="s2">"digg_count"</span><span class="p">]</span>
 
@@ -169,13 +172,13 @@
                     <span class="n">resp</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span>
                 <span class="p">)</span>
 
-            <span class="k">for</span> <span class="n">comment</span> <span class="ow">in</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"comments"</span><span class="p">,</span> <span class="p">[]):</span>
+            <span class="k">for</span> <span class="n">comment</span> <span class="ow">in</span> <span class="n">_get_data</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"comments"</span><span class="p">,</span> <span class="n">found</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]:</span>
                 <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">comment</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">comment</span><span class="p">,</span> <span class="n">video_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">video_id</span><span class="p">)</span>
                 <span class="n">found</span> <span class="o">+=</span> <span class="mi">1</span>
                 <span class="k">if</span> <span class="n">found</span> <span class="o">&gt;=</span> <span class="n">count</span><span class="p">:</span>
                     <span class="k">return</span>
 
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"has_more"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">found</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"has_more"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
                 <span class="k">return</span>
 
             <span class="n">cursor</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cursor"</span><span class="p">)</span></div>

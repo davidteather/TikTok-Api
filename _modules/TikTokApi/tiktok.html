@@ -994,7 +994,9 @@
                 <span class="k">except</span> <span class="n">json</span><span class="o">.</span><span class="n">decoder</span><span class="o">.</span><span class="n">JSONDecodeError</span><span class="p">:</span>
                     <span class="k">if</span> <span class="n">retry_count</span> <span class="o">==</span> <span class="n">retries</span><span class="p">:</span>
                         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to decode json response: </span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-                        <span class="k">raise</span> <span class="n">InvalidJSONException</span><span class="p">()</span>
+                        <span class="k">raise</span> <span class="n">InvalidJSONException</span><span class="p">(</span>
+                            <span class="n">result</span><span class="p">,</span> <span class="s2">"TikTok returned invalid JSON."</span>
+                        <span class="p">)</span>
 
                     <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span>
                         <span class="sa">f</span><span class="s2">"Failed a request, retrying (</span><span class="si">{</span><span class="n">retry_count</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">retries</span><span class="si">}</span><span class="s2">)"</span>
