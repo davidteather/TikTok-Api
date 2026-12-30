@@ -3,6 +3,9 @@
   const page = `${location.pathname.split("/").pop().replace(/\.html$/, "") || "index"}.html`;
   const moved = {
     "index.html": {
+      "unofficial-tiktok-api-in-python": "index.html#tiktokapi",
+      "tiktokapi-quick-start": "quickstart.html",
+      "table-of-contents": "index.html#where-to-go-next",
       "getting-started": "install.html",
       "installing": "install.html",
       "docker-installation": "install.html#docker",
@@ -11,7 +14,11 @@
       "documentation": "TikTokApi.api.html",
       "tiktokapi-full-documentation": "TikTokApi.api.html",
     },
+    "TikTokApi.html": {
+      "subpackages": "TikTokApi.api.html",
+    },
     "TikTokApi.api.html": {
+      "tiktokapi-api-package": "TikTokApi.api.html#api-reference",
       "comment": "api/comment.html",
       "user": "api/user.html",
       "trending": "api/trending.html",
@@ -32,6 +39,7 @@
       if (match) target = `api/${match[1]}.html#${hash}`;
     }
     if (target) location.replace(root + target);
+    else if (hash.endsWith(".parent")) location.replace(`#${hash.slice(0, -".parent".length)}`);
   };
 
   forward();
