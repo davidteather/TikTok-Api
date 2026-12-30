@@ -54,6 +54,21 @@ class Comment:
         self.likes_count = self.as_dict["digg_count"]
 
     async def replies(self, count=20, cursor=0, **kwargs) -> AsyncIterator[Comment]:
+        """
+        Returns the replies to a comment.
+
+        Args:
+            count (int): The amount of replies you want returned.
+            cursor (int): TikTok's own value for the next page. The format depends on the
+                endpoint and can change. Most people should leave this alone and raise count.
+
+        Returns:
+            async iterator/generator: Yields TikTokApi.comment objects.
+
+        Raises:
+            TypeError: If the comment was created without a video_id.
+            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
+        """
         if self.video_id is None:
             raise TypeError(
                 "You must provide the video_id when creating this class to use this method."

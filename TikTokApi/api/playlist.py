@@ -97,6 +97,11 @@ class Playlist:
         """
         Returns an iterator of videos in this User's playlist.
 
+        Args:
+            count (int): The amount of videos you want returned.
+            cursor (int): TikTok's own value for the next page. The format depends on the
+                endpoint and can change. Most people should leave this alone and raise count.
+
         Returns:
             Iterator[dict]: An iterator of videos in this User's playlist.
 
