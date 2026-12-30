@@ -7,7 +7,7 @@ with open("README.md", "r", encoding="utf-8") as fh:
 
 setuptools.setup(
     name="TikTokApi",
-    packages=setuptools.find_packages(),
+    packages=setuptools.find_packages(include=["TikTokApi", "TikTokApi.*"]),
     version="7.3.8",
     license="MIT",
     description="The Unofficial TikTok API Wrapper in Python 3.",
