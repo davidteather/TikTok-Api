@@ -65,13 +65,17 @@ If it worked earlier in the same run, your sessions broke and were closed. Call 
 
 ## Timeouts
 
-You may also see `Failed to load tiktok after 5 attempts`. TikTok's page loaded too slowly, which happens on and off. [#1054](https://github.com/davidteather/TikTok-Api/issues/1054) tracks it. Run your script again with one session and more time:
+A `TimeoutError` means TikTok's page loaded too slowly. It happens on and off, and it is usually not a mistake in your code. [#1054](https://github.com/davidteather/TikTok-Api/issues/1054) tracks it. Run your script again first.
+
+If the error mentions `wait_for_load_state`, give the page 90 seconds instead of 30. Add `timeout=90000` to the `create_sessions` line you already have:
 
 ```python
-await api.create_sessions(num_sessions=1, sleep_after=3, timeout=90000)
+await api.create_sessions(timeout=90000, num_sessions=1, sleep_after=3)
 ```
 
-This helps when the error mentions `wait_for_load_state`, but it can still time out. The first page load always has a 30 second limit, whatever `timeout` you set. If it keeps failing, try another network.
+It can still time out, but less often. `timeout` doesn't change the other waits, such as the first `Page.goto` or `Failed to load tiktok after 5 attempts`. For those, or if it keeps failing, try another network.
+
+To catch it in your code, use `from playwright.async_api import TimeoutError`.
 
 ## InvalidResponseException
 
@@ -94,7 +98,7 @@ Call `await video.info()` first. See [Download a video](reading-data.md#download
 
 ## The loop ends early or with no items
 
-There may be nothing to return, such as a user with no videos. Check in your browser.
+There may be nothing to return, such as a user with no videos or with [private likes](reading-data.md#users). Check in your browser.
 
 TikTok also sometimes sends no items, or only one, and says there are no more. This happens most often with hashtag videos. Run it again, because the next try may return a full list.
 

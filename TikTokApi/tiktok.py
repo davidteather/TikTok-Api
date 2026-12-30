@@ -841,7 +841,7 @@ class TikTokApi:
         Makes a request to TikTok through a session.
 
         Args:
-            url (str): The url to make the request to.
+            url (str): The url to make the request to. End it with a slash, or TikTok's page won't sign the request.
             headers (dict): The headers to use for the request.
             params (dict): The params to use for the request. Pass an empty dict if you have none.
             retries (int): The total attempts for invalid JSON, or for a session that breaks during the request. Empty responses are not retried.
