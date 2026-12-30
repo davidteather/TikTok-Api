@@ -89,9 +89,9 @@ class StealthConfig:
     vendor: str = "Intel Inc."
     renderer: str = "Intel Iris OpenGL Engine"
     nav_vendor: str = "Google Inc."
-    nav_user_agent: str = None
-    nav_platform: str = None
-    languages: Tuple[str] = ("en-US", "en")
+    nav_user_agent: Optional[str] = None
+    nav_platform: Optional[str] = None
+    languages: Tuple[str, ...] = ("en-US", "en")
     runOnInsecureOrigins: Optional[bool] = None
 
     @property
@@ -147,7 +147,7 @@ class StealthConfig:
             yield SCRIPTS["webgl_vendor"]
 
 
-async def stealth_async(page: AsyncPage, config: StealthConfig = None):
+async def stealth_async(page: AsyncPage, config: Optional[StealthConfig] = None):
     """stealth the page"""
     for script in (config or StealthConfig()).enabled_scripts:
         await page.add_init_script(script)

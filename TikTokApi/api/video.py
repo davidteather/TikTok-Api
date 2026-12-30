@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import builtins
 import json
 from datetime import datetime
 from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional, Union
@@ -189,7 +190,7 @@ class Video:
 
     async def bytes(
         self, stream: bool = False, **kwargs
-    ) -> Union[bytes, AsyncIterator[bytes]]:
+    ) -> Union[builtins.bytes, AsyncIterator[builtins.bytes]]:
         """
         Returns the bytes of a TikTok Video.
 

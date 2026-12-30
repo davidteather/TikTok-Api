@@ -26,7 +26,7 @@ class Comment:
 
     id: str
     """The id of the comment"""
-    author: ClassVar[User]
+    author: User
     """The author of the comment"""
     text: str
     """The contents of the comment"""

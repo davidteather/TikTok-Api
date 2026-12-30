@@ -46,7 +46,7 @@ class Playlist:
         will not function correctly.
         """
 
-        if id is None and data.get("id") is None:
+        if id is None and (data is None or data.get("id") is None):
             raise TypeError("You must provide id parameter.")
 
         self.id = id

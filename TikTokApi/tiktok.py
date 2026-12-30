@@ -9,7 +9,6 @@ from typing import Any, Awaitable, Callable, Optional
 from urllib.parse import quote, urlencode, urlparse
 
 from playwright.async_api import (
-    Browser,
     BrowserContext,
     Page,
     Playwright,
@@ -44,10 +43,10 @@ class TikTokPlaywrightSession:
 
     context: Any
     page: Any
-    proxy: str = None
-    params: dict = None
-    headers: dict = None
-    ms_token: str = None
+    proxy: ProxySettings | dict[str, Any] | None = None
+    params: dict | None = None
+    headers: dict | None = None
+    ms_token: str | None = None
     base_url: str = "https://www.tiktok.com"
     is_valid: bool = True
 
@@ -71,7 +70,9 @@ class TikTokApi:
     search = Search
     playlist = Playlist
 
-    def __init__(self, logging_level: int = logging.WARN, logger_name: str = None):
+    def __init__(
+        self, logging_level: int = logging.WARN, logger_name: str | None = None
+    ):
         """
         Create a TikTokApi object.
 
@@ -100,8 +101,8 @@ class TikTokApi:
         Search.parent = self
         Playlist.parent = self
 
-        self.browser: Browser = None
-        self.playwright: Playwright = None
+        self.browser: Any = None
+        self.playwright: Playwright | None = None
 
     def __create_logger(self, name: str, level: int = logging.DEBUG):
         """Create a logger for the class."""
@@ -314,7 +315,7 @@ class TikTokApi:
         context_options: dict[str, Any] | None = None,
         sleep_after: int = 1,
         cookies: dict[str, Any] | None = None,
-        suppress_resource_load_types: list[str] = None,
+        suppress_resource_load_types: list[str] | None = None,
         timeout: int = 30000,
         page_factory: Callable[[BrowserContext], Awaitable[Page]] | None = None,
         browser_context_factory: (
@@ -518,8 +519,8 @@ class TikTokApi:
             and allow you to perform custom actions on the page before the session is created.
             You can find examples in the test file: tests/test_custom_launchers.py
         """
-        if ms_tokens and isinstance(ms_tokens, str):
-            ms_tokens = [ms_tokens]
+        if isinstance(ms_tokens, str):
+            ms_tokens = [ms_tokens] if ms_tokens else None
 
         self._session_recovery_enabled = enable_session_recovery
         self._proxy_provider = proxy_provider
@@ -843,8 +844,8 @@ class TikTokApi:
     async def make_request(
         self,
         url: str,
-        headers: dict = None,
-        params: dict = None,
+        headers: dict | None = None,
+        params: dict | None = None,
         retries: int = 3,
         exponential_backoff: bool = True,
         **kwargs,
@@ -873,13 +874,12 @@ class TikTokApi:
             # Fallback to old method for backwards compatibility
             i, session = self._get_session(**kwargs)
 
-        if session.params is not None:
-            params = {**session.params, **params}
+        params = {**(session.params or {}), **(params or {})}
 
         if headers is not None:
-            headers = {**session.headers, **headers}
+            headers = {**(session.headers or {}), **headers}
         else:
-            headers = session.headers
+            headers = session.headers or {}
 
         params = {k: v for k, v in params.items() if k not in ("msToken", "X-Bogus")}
         request_url = f"{url}?{urlencode(params, safe='=', quote_via=quote)}"

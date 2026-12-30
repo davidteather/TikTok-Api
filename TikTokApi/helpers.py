@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import random
 
 import requests
@@ -18,7 +20,7 @@ def extract_video_id_from_url(url, headers=None, proxy=None):
         )
 
 
-def random_choice(choices: list):
+def random_choice(choices: list | None):
     """Return a random choice from a list, or None if the list is empty"""
     if choices is None or len(choices) == 0:
         return None

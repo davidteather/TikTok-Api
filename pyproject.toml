@@ -55,6 +55,9 @@ exclude = ["*.md"]
 select = ["E", "F", "W", "I", "B"]
 ignore = ["E501"]
 
+[tool.ty.src]
+include = ["TikTokApi"]
+
 [tool.pytest.ini_options]
 addopts = '-m "not live"'
 markers = [
