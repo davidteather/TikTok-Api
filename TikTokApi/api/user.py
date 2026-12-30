@@ -80,7 +80,7 @@ class User:
             session_index=kwargs.get("session_index"),
         )
 
-        if resp is None:
+        if resp is None or not resp.get("userInfo"):
             raise InvalidResponseException(resp, "TikTok returned an invalid response.")
 
         self.as_dict = resp
@@ -133,13 +133,14 @@ class User:
                     resp, "TikTok returned an invalid response."
                 )
 
-            for playlist in resp.get("playList", []):
+            items = resp.get("playList") or []
+            for playlist in items:
                 yield self.parent.playlist(data=playlist)
                 found += 1
                 if found >= count:
                     return
 
-            if not resp.get("hasMore", False):
+            if not items or not resp.get("hasMore", False):
                 return
 
             cursor = resp.get("cursor")
@@ -190,13 +191,14 @@ class User:
                     resp, "TikTok returned an invalid response."
                 )
 
-            for video in resp.get("itemList", []):
+            items = resp.get("itemList") or []
+            for video in items:
                 yield self.parent.video(data=video)
                 found += 1
                 if found >= count:
                     return
 
-            if not resp.get("hasMore", False):
+            if not items or not resp.get("hasMore", False):
                 return
 
             cursor = resp.get("cursor")
@@ -248,13 +250,14 @@ class User:
                     resp, "TikTok returned an invalid response."
                 )
 
-            for video in resp.get("itemList", []):
+            items = resp.get("itemList") or []
+            for video in items:
                 yield self.parent.video(data=video)
                 found += 1
                 if found >= count:
                     return
 
-            if not resp.get("hasMore", False):
+            if not items or not resp.get("hasMore", False):
                 return
 
             cursor = resp.get("cursor")

@@ -1,0 +1,47 @@
+{
+ "challengeInfo": {
+  "challenge": {
+   "coverLarger": "",
+   "coverMedium": "",
+   "coverThumb": "",
+   "desc": "text236",
+   "id": "1237",
+   "isCommerce": false,
+   "profileLarger": "https://example.com/238",
+   "profileMedium": "https://example.com/238",
+   "profileThumb": "https://example.com/238",
+   "stats": {
+    "videoCount": 0,
+    "viewCount": 7
+   },
+   "title": "text239"
+  },
+  "challengeAnnouncement": {
+   "body": "",
+   "title": ""
+  },
+  "stats": {
+   "videoCount": 0,
+   "viewCount": 7
+  },
+  "statsV2": {
+   "videoCount": "1240",
+   "viewCount": "1241"
+  }
+ },
+ "extra": {
+  "fatal_item_ids": [],
+  "logid": "text242",
+  "now": 7
+ },
+ "log_pb": {
+  "impr_id": "text242"
+ },
+ "shareMeta": {
+  "desc": "text243",
+  "title": "text244"
+ },
+ "statusCode": 0,
+ "status_code": 0,
+ "status_msg": ""
+}

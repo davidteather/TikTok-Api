@@ -1,0 +1,235 @@
+{
+ "status_code": 0,
+ "comments": [
+  {
+   "cid": "1484",
+   "text": "text485",
+   "aweme_id": "1486",
+   "create_time": 1700000000,
+   "digg_count": 7,
+   "status": 1,
+   "user": {
+    "uid": "1487",
+    "nickname": "text488",
+    "avatar_thumb": {
+     "uri": "text489",
+     "url_list": [
+      "https://example.com/490",
+      "https://example.com/491"
+     ],
+     "url_prefix": null
+    },
+    "custom_verify": "",
+    "unique_id": "text492",
+    "enterprise_verify_reason": "",
+    "followers_detail": null,
+    "platform_sync_info": null,
+    "geofencing": null,
+    "cover_url": null,
+    "item_list": null,
+    "type_label": null,
+    "ad_cover_url": null,
+    "relative_users": null,
+    "cha_list": null,
+    "sec_uid": "text493",
+    "need_points": null,
+    "homepage_bottom_toast": null,
+    "can_set_geofencing": null,
+    "white_cover_url": null,
+    "user_tags": null,
+    "bold_fields": null,
+    "search_highlight": null,
+    "mutual_relation_avatars": null,
+    "events": null,
+    "predicted_age_group": "",
+    "advance_feature_item_order": null,
+    "advanced_feature_info": null,
+    "user_profile_guide": null,
+    "shield_edit_field_info": null,
+    "can_message_follow_status_list": null,
+    "account_labels": null
+   },
+   "reply_id": "1004",
+   "user_digged": 0,
+   "reply_comment": null,
+   "text_extra": [],
+   "reply_comment_total": 7,
+   "reply_to_reply_id": "1004",
+   "is_author_digged": false,
+   "stick_position": 0,
+   "user_buried": false,
+   "label_list": null,
+   "author_pin": false,
+   "no_show": false,
+   "collect_stat": 0,
+   "trans_btn_style": 0,
+   "share_info": {
+    "url": "https://example.com/494",
+    "acl": {
+     "code": 0,
+     "extra": "text495",
+     "add_to_story_code": 0
+    },
+    "desc": "text496",
+    "title": "text497"
+   },
+   "comment_language": "text53",
+   "image_list": null,
+   "comment_post_item_ids": null,
+   "is_comment_translatable": true,
+   "sort_extra_score": {
+    "reply_score": 0.5,
+    "show_more_score": 0.5
+   },
+   "sort_tags": "text498",
+   "is_high_purchase_intent": false,
+   "allow_download_photo": true,
+   "fold_status": 7,
+   "thread_id": 0,
+   "thread_has_more": false,
+   "text_to_image_item_ids": null,
+   "seeking_help_model_type": 0,
+   "translated_text_extra": null,
+   "content_type": 1,
+   "update_reason": "text499",
+   "service_id": "1004"
+  },
+  {
+   "cid": "1500",
+   "text": "text501",
+   "aweme_id": "1486",
+   "create_time": 1700000000,
+   "digg_count": 7,
+   "status": 1,
+   "user": {
+    "uid": "1502",
+    "nickname": "text503",
+    "avatar_thumb": {
+     "uri": "text504",
+     "url_list": [
+      "https://example.com/505",
+      "https://example.com/506"
+     ],
+     "url_prefix": null
+    },
+    "custom_verify": "",
+    "unique_id": "text507",
+    "enterprise_verify_reason": "",
+    "followers_detail": null,
+    "platform_sync_info": null,
+    "geofencing": null,
+    "cover_url": null,
+    "item_list": null,
+    "type_label": null,
+    "ad_cover_url": null,
+    "relative_users": null,
+    "cha_list": null,
+    "sec_uid": "text508",
+    "need_points": null,
+    "homepage_bottom_toast": null,
+    "can_set_geofencing": null,
+    "white_cover_url": null,
+    "user_tags": null,
+    "bold_fields": null,
+    "search_highlight": null,
+    "mutual_relation_avatars": null,
+    "events": null,
+    "predicted_age_group": "",
+    "advance_feature_item_order": null,
+    "advanced_feature_info": null,
+    "user_profile_guide": null,
+    "shield_edit_field_info": null,
+    "can_message_follow_status_list": null,
+    "account_labels": null
+   },
+   "reply_id": "1004",
+   "user_digged": 0,
+   "reply_comment": null,
+   "text_extra": [],
+   "reply_comment_total": 0,
+   "reply_to_reply_id": "1004",
+   "is_author_digged": false,
+   "stick_position": 0,
+   "user_buried": false,
+   "label_list": null,
+   "author_pin": false,
+   "no_show": false,
+   "collect_stat": 0,
+   "trans_btn_style": 0,
+   "share_info": {
+    "url": "https://example.com/509",
+    "acl": {
+     "code": 0,
+     "extra": "text495",
+     "add_to_story_code": 0
+    },
+    "desc": "text510",
+    "title": "text497"
+   },
+   "comment_language": "text53",
+   "image_list": [
+    {
+     "origin_url": {
+      "uri": "text511",
+      "url_list": [
+       "https://example.com/512",
+       "https://example.com/513"
+      ],
+      "width": 7,
+      "height": 7,
+      "url_prefix": null
+     },
+     "crop_url": {
+      "uri": "text511",
+      "url_list": [
+       "https://example.com/514",
+       "https://example.com/515"
+      ],
+      "width": 7,
+      "height": 7,
+      "url_prefix": null
+     },
+     "source": 0
+    }
+   ],
+   "comment_post_item_ids": null,
+   "is_comment_translatable": true,
+   "sort_extra_score": {
+    "reply_score": 0.5,
+    "show_more_score": 0.5
+   },
+   "sort_tags": "text516",
+   "is_high_purchase_intent": false,
+   "allow_download_photo": true,
+   "fold_status": 7,
+   "thread_id": 0,
+   "thread_has_more": false,
+   "text_to_image_item_ids": null,
+   "seeking_help_model_type": 0,
+   "translated_text_extra": null,
+   "content_type": 7,
+   "update_reason": "text517",
+   "service_id": "1004",
+   "ai_image_info": {
+    "followup_type": 0
+   }
+  }
+ ],
+ "cursor": 7,
+ "has_more": 1,
+ "reply_style": 7,
+ "total": 7,
+ "extra": {
+  "now": 7,
+  "fatal_item_ids": null,
+  "api_debug_info": null
+ },
+ "log_pb": {
+  "impr_id": "text518"
+ },
+ "top_gifts": null,
+ "has_filtered_comments": 0,
+ "alias_comment_deleted": false,
+ "status_msg": "",
+ "cache_status": 7
+}

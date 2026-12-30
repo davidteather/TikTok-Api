@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+import json
 import re
 from unittest.mock import AsyncMock, MagicMock
 from urllib.parse import parse_qs, urlsplit
@@ -8,7 +10,14 @@ import pytest
 from playwright.async_api import Error as PlaywrightError
 
 from TikTokApi import TikTokApi
+from TikTokApi.exceptions import (
+    EmptyResponseException,
+    InvalidJSONException,
+    InvalidResponseException,
+)
 from TikTokApi.tiktok import TikTokPlaywrightSession
+
+from .conftest import load
 
 
 def make_session():
@@ -93,3 +102,88 @@ async def test_retry_waits_until_the_next_page_can_sign(api_and_page, monkeypatc
 
     spare.page.wait_for_function.assert_awaited_once()
     assert fetched_query(spare.page) == {"aid": ["1988"], "id": ["1"]}
+
+
+@pytest.fixture
+def api_and_fetch(api_and_page, monkeypatch):
+    api, _ = api_and_page
+    fetch = AsyncMock()
+    monkeypatch.setattr(api, "run_fetch_script", fetch)
+    monkeypatch.setattr(asyncio, "sleep", AsyncMock())
+    return api, fetch
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "fixture, code, call",
+    [
+        ("user_info_missing", 10221, lambda api: api.user(username="x").info()),
+        ("hashtag_info_missing", 10205, lambda api: api.hashtag(name="x").info()),
+        ("sound_info_missing", 10219, lambda api: api.sound(id="1").info()),
+        (
+            "user_videos_error",
+            10201,
+            lambda api: collect(api.user(sec_uid="x").videos()),
+        ),
+    ],
+)
+async def test_error_codes_are_raised(api_and_fetch, fixture, code, call):
+    api, fetch = api_and_fetch
+    fetch.return_value = json.dumps(load(fixture))
+
+    with pytest.raises(InvalidResponseException) as error:
+        await call(api)
+
+    assert error.value.error_code == code
+    assert error.value.raw_response == load(fixture)
+    assert fetch.await_count == 1
+
+
+async def collect(items):
+    return [item async for item in items]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("key", ["statusCode", "status_code"])
+async def test_either_error_key_is_raised(api_and_fetch, key):
+    api, fetch = api_and_fetch
+    fetch.return_value = json.dumps({key: 5})
+    with pytest.raises(InvalidResponseException) as error:
+        await api.make_request("https://www.tiktok.com/api/test/", params={})
+    assert error.value.error_code == 5
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "fixture, method", [("user_videos_none", "videos"), ("user_liked_none", "liked")]
+)
+async def test_user_without_videos_gives_an_empty_list(api_and_fetch, fixture, method):
+    api, fetch = api_and_fetch
+    fetch.side_effect = [json.dumps(load(fixture))]
+    assert await collect(getattr(api.user(sec_uid="x"), method)()) == []
+
+
+@pytest.mark.asyncio
+async def test_empty_body_is_raised(api_and_fetch):
+    api, fetch = api_and_fetch
+    fetch.return_value = ""
+    with pytest.raises(EmptyResponseException):
+        await api.make_request("https://www.tiktok.com/api/test/", params={})
+
+
+@pytest.mark.asyncio
+async def test_bad_json_is_retried_then_raised(api_and_fetch):
+    api, fetch = api_and_fetch
+    fetch.return_value = "<html>"
+    with pytest.raises(InvalidJSONException) as error:
+        await api.make_request("https://www.tiktok.com/api/test/", params={})
+    assert error.value.raw_response == "<html>"
+    assert fetch.await_count == 3
+
+
+@pytest.mark.asyncio
+async def test_request_succeeds_after_bad_json(api_and_fetch):
+    api, fetch = api_and_fetch
+    fetch.side_effect = ["<html>", '{"status_code": 0}']
+    result = await api.make_request("https://www.tiktok.com/api/test/", params={})
+    assert result == {"status_code": 0}

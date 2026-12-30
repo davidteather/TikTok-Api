@@ -1,0 +1,105 @@
+{
+ "extra": {
+  "fatal_item_ids": [],
+  "logid": "text354",
+  "now": 7
+ },
+ "log_pb": {
+  "impr_id": "text354"
+ },
+ "musicInfo": {
+  "artist": {
+   "avatarLarger": "https://example.com/355",
+   "avatarMedium": "https://example.com/356",
+   "avatarThumb": "https://example.com/357",
+   "ftc": false,
+   "id": "1358",
+   "nickname": "text359",
+   "openFavorite": false,
+   "privateAccount": false,
+   "relation": 0,
+   "secUid": "text360",
+   "secret": false,
+   "signature": "text361",
+   "uniqueId": "text362"
+  },
+  "artists": [
+   {
+    "avatarLarger": "https://example.com/355",
+    "avatarMedium": "https://example.com/356",
+    "avatarThumb": "https://example.com/357",
+    "ftc": false,
+    "id": "1358",
+    "nickname": "text359",
+    "openFavorite": false,
+    "privateAccount": false,
+    "relation": 0,
+    "secUid": "text360",
+    "secret": false,
+    "signature": "text361",
+    "uniqueId": "text362"
+   },
+   {
+    "avatarLarger": "https://example.com/363",
+    "avatarMedium": "https://example.com/364",
+    "avatarThumb": "https://example.com/365",
+    "ftc": false,
+    "id": "1366",
+    "nickname": "text367",
+    "openFavorite": false,
+    "privateAccount": false,
+    "relation": 0,
+    "secUid": "text368",
+    "secret": false,
+    "signature": "text369",
+    "uniqueId": "text370"
+   }
+  ],
+  "music": {
+   "album": "text371",
+   "authorName": "text372",
+   "coverLarge": "https://example.com/373",
+   "coverMedium": "https://example.com/374",
+   "coverThumb": "https://example.com/375",
+   "duration": 7,
+   "id": "1376",
+   "isCopyrighted": true,
+   "is_commerce_music": false,
+   "is_unlimited_music": false,
+   "original": false,
+   "playUrl": "https://example.com/377",
+   "private": false,
+   "shoot_duration": 7,
+   "title": "text371",
+   "tt2dsp": {
+    "tt_to_dsp_song_infos": [
+     {
+      "meta_song_id": "1378",
+      "platform": 1,
+      "song_id": "1379",
+      "token": {
+       "apple_music_token": {
+        "developer_token": "text380"
+       }
+      }
+     },
+     {
+      "meta_song_id": "1378",
+      "platform": 7,
+      "song_id": "text381"
+     }
+    ]
+   }
+  },
+  "stats": {
+   "videoCount": 7
+  }
+ },
+ "shareMeta": {
+  "desc": "text382",
+  "title": "text383"
+ },
+ "statusCode": 0,
+ "status_code": 0,
+ "status_msg": ""
+}

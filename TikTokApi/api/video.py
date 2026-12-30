@@ -191,17 +191,22 @@ class Video:
         Example Usage:
             .. code-block:: python
 
-                video_bytes = await api.video(id='7041997751718137094').bytes()
+                video = api.video(url='https://www.tiktok.com/@davidteathercodes/video/7074717081563942186')
+                await video.info()
+                video_bytes = await video.bytes()
 
                 # Saving The Video
                 with open('saved_video.mp4', 'wb') as output:
                     output.write(video_bytes)
 
                 # Streaming (if stream=True)
-                async for chunk in api.video(id='7041997751718137094').bytes(stream=True):
+                async for chunk in await video.bytes(stream=True):
                     # Process or upload chunk
         """
-        i, session = self.parent._get_session(**kwargs)        
+        if getattr(self, "as_dict", None) is None:
+            raise TypeError("You must call video.info() before video.bytes().")
+
+        i, session = self.parent._get_session(**kwargs)
         video_data = self.as_dict.get("video", {})
         downloadAddr = video_data.get("downloadAddr") or video_data.get("playAddr")
 
@@ -240,7 +245,9 @@ class Video:
             except ValueError:
                 pass
 
-        self.create_time = datetime.fromtimestamp(timestamp)
+        self.create_time = (
+            None if timestamp is None else datetime.fromtimestamp(timestamp)
+        )
         self.stats = data.get("statsV2") or data.get("stats")
 
         author = data.get("author")
@@ -248,10 +255,10 @@ class Video:
             self.author = self.parent.user(username=author)
         else:
             self.author = self.parent.user(data=author)
-        self.sound = self.parent.sound(data=data)
+        self.sound = self.parent.sound(data=data) if data.get("music") else None
 
         self.hashtags = [
-            self.parent.hashtag(data=hashtag) for hashtag in data.get("challenges", [])
+            self.parent.hashtag(data=hashtag) for hashtag in data.get("challenges") or []
         ]
 
         if getattr(self, "id", None) is None:
@@ -300,13 +307,14 @@ class Video:
                     resp, "TikTok returned an invalid response."
                 )
 
-            for video in resp.get("comments", []):
+            items = resp.get("comments") or []
+            for video in items:
                 yield self.parent.comment(data=video, video_id=self.id)
                 found += 1
                 if found >= count:
                     return
 
-            if not resp.get("has_more", False):
+            if not items or not resp.get("has_more", False):
                 return
 
             cursor = resp.get("cursor")
@@ -350,11 +358,15 @@ class Video:
                     resp, "TikTok returned an invalid response."
                 )
 
-            for video in resp.get("itemList", []):
+            items = resp.get("itemList") or []
+            for video in items:
                 yield self.parent.video(data=video)
                 found += 1
                 if found >= count:
                     return
+
+            if not items:
+                return
 
     def __repr__(self):
         return self.__str__()

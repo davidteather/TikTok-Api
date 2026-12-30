@@ -1,8 +1,15 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
 from TikTokApi import TikTokApi
+
+
+def load(name: str) -> dict:
+    return json.loads((Path(__file__).parent / "fixtures" / f"{name}.json").read_text())
 
 
 class FakeRequester:

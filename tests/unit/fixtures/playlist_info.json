@@ -1,0 +1,41 @@
+{
+ "extra": {
+  "fatal_item_ids": [],
+  "logid": "text140",
+  "now": 7
+ },
+ "log_pb": {
+  "impr_id": "text140"
+ },
+ "mixInfo": {
+  "cover": "https://example.com/141",
+  "creator": {
+   "avatarLarger": "https://example.com/142",
+   "avatarMedium": "https://example.com/143",
+   "avatarThumb": "https://example.com/144",
+   "ftc": false,
+   "id": "1130",
+   "isADVirtual": false,
+   "nickname": "text131",
+   "openFavorite": false,
+   "privateAccount": false,
+   "relation": 0,
+   "secUid": "text132",
+   "secret": false,
+   "shortDramaCreator": {},
+   "signature": "text133",
+   "uniqueId": "text134",
+   "verified": false
+  },
+  "id": "1145",
+  "name": "text146",
+  "videoCount": 7
+ },
+ "shareMeta": {
+  "desc": "text147",
+  "title": "text148"
+ },
+ "statusCode": 0,
+ "status_code": 0,
+ "status_msg": ""
+}
