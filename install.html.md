@@ -15,7 +15,7 @@ Next, follow the [quick start](quickstart.html.md).
 
 ## Upgrade
 
-TikTok changes often, so update before you report a problem. These docs describe v7.4.0. `pip show TikTokApi` prints the version you have, and the [releases page](https://github.com/davidteather/TikTok-Api/releases) lists what changed.
+TikTok changes often, so update before you report a problem. These docs describe v7.4.1. `pip show TikTokApi` prints the version you have, and the [releases page](https://github.com/davidteather/TikTok-Api/releases) lists what changed.
 
 ```sh
 pip install --upgrade TikTokApi
