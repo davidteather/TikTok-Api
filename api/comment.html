@@ -130,7 +130,29 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="TikTokApi.api.comment.Comment.replies">
 <span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">replies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cursor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">AsyncIterator</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#TikTokApi.api.comment.Comment" title="TikTokApi.api.comment.Comment"><span class="pre">Comment</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="../_modules/TikTokApi/api/comment.html#Comment.replies"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.api.comment.Comment.replies" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Returns the replies to a comment.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>count</strong> (<em>int</em>) – The amount of replies you want returned.</p></li>
+<li><p><strong>cursor</strong> (<em>int</em>) – TikTok’s own value for the next page. The format depends on the
+endpoint and can change. Most people should leave this alone and raise count.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Yields TikTokApi.comment objects.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>async iterator/generator</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – If the comment was created without a video_id.</p></li>
+<li><p><a class="reference internal" href="../TikTokApi.html#TikTokApi.exceptions.InvalidResponseException" title="TikTokApi.exceptions.InvalidResponseException"><strong>InvalidResponseException</strong></a> – If TikTok returns an invalid response, or one we don’t understand.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="TikTokApi.api.comment.Comment.text">

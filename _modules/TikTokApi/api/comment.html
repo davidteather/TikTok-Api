@@ -127,6 +127,21 @@
 <div class="viewcode-block" id="Comment.replies">
 <a class="viewcode-back" href="../../../api/comment.html#TikTokApi.api.comment.Comment.replies">[docs]</a>
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">replies</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Comment</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Returns the replies to a comment.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            count (int): The amount of replies you want returned.</span>
+<span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
+<span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            async iterator/generator: Yields TikTokApi.comment objects.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            TypeError: If the comment was created without a video_id.</span>
+<span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
+<span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">video_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
                 <span class="s2">"You must provide the video_id when creating this class to use this method."</span>

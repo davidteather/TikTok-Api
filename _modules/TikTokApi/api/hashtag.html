@@ -164,7 +164,8 @@
 
 <span class="sd">        Args:</span>
 <span class="sd">            count (int): The amount of videos you want returned.</span>
-<span class="sd">            cursor (int): The the offset of videos from 0 you want to get.</span>
+<span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
+<span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            async iterator/generator: Yields TikTokApi.video objects.</span>

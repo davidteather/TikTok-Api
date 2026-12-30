@@ -168,6 +168,11 @@
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Returns a user's playlists.</span>
 
+<span class="sd">        Args:</span>
+<span class="sd">            count (int): The amount of playlists you want returned.</span>
+<span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
+<span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
+
 <span class="sd">        Returns:</span>
 <span class="sd">            async iterator/generator: Yields TikTokApi.playlist objects.</span>
 
@@ -225,7 +230,9 @@
 
 <span class="sd">        Args:</span>
 <span class="sd">            count (int): The amount of videos you want returned.</span>
-<span class="sd">            cursor (int): The the offset of videos from 0 you want to get.</span>
+<span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
+<span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
+<span class="sd">                On 2026-12-29 it was a timestamp in milliseconds, such as 1797556411992.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            async iterator/generator: Yields TikTokApi.video objects.</span>
@@ -285,7 +292,8 @@
 
 <span class="sd">        Args:</span>
 <span class="sd">            count (int): The amount of recent likes you want returned.</span>
-<span class="sd">            cursor (int): The the offset of likes from 0 you want to get.</span>
+<span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
+<span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            async iterator/generator: Yields TikTokApi.video objects.</span>

@@ -234,6 +234,8 @@ docker<span class="w"> </span>run<span class="w"> </span>-v<span class="w"> </sp
     <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">trending_videos</span><span class="p">())</span>
 </pre></div>
 </div>
+<p>To get more results, raise <code class="docutils literal notranslate"><span class="pre">count</span></code>. For example, <code class="docutils literal notranslate"><span class="pre">api.user(username=&quot;therock&quot;).videos(count=100)</span></code> requests pages until it has 100 videos or TikTok says there are no more.</p>
+<p>Most people should leave <code class="docutils literal notranslate"><span class="pre">cursor</span></code> alone. It is TikTok’s own value for the next page, not always an offset. Its format depends on the endpoint and can change.</p>
 <p>To directly run the example scripts from the repository root, use the <code class="docutils literal notranslate"><span class="pre">-m</span></code> option on python.</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>examples.trending_example
 </pre></div>

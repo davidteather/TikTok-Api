@@ -235,7 +235,29 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="TikTokApi.api.comment.Comment.replies">
 <span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">replies</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cursor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">AsyncIterator</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="api/comment.html#TikTokApi.api.comment.Comment" title="TikTokApi.api.comment.Comment"><span class="pre">Comment</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/TikTokApi/api/comment.html#Comment.replies"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.api.comment.Comment.replies" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Returns the replies to a comment.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>count</strong> (<em>int</em>) – The amount of replies you want returned.</p></li>
+<li><p><strong>cursor</strong> (<em>int</em>) – TikTok’s own value for the next page. The format depends on the
+endpoint and can change. Most people should leave this alone and raise count.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Yields TikTokApi.comment objects.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>async iterator/generator</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>TypeError</strong> – If the comment was created without a video_id.</p></li>
+<li><p><a class="reference internal" href="TikTokApi.html#TikTokApi.exceptions.InvalidResponseException" title="TikTokApi.exceptions.InvalidResponseException"><strong>InvalidResponseException</strong></a> – If TikTok returns an invalid response, or one we don’t understand.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="TikTokApi.api.comment.Comment.text">
@@ -304,7 +326,8 @@
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>count</strong> (<em>int</em>) – The amount of recent likes you want returned.</p></li>
-<li><p><strong>cursor</strong> (<em>int</em>) – The the offset of likes from 0 you want to get.</p></li>
+<li><p><strong>cursor</strong> (<em>int</em>) – TikTok’s own value for the next page. The format depends on the
+endpoint and can change. Most people should leave this alone and raise count.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -336,14 +359,21 @@
 <span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">playlists</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cursor</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">AsyncIterator</span><span class="p"><span class="pre">[</span></span><span class="pre">Playlist</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/TikTokApi/api/user.html#User.playlists"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.api.user.User.playlists" title="Link to this definition"></a></dt>
 <dd><p>Returns a user’s playlists.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Yields TikTokApi.playlist objects.</p>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>count</strong> (<em>int</em>) – The amount of playlists you want returned.</p></li>
+<li><p><strong>cursor</strong> (<em>int</em>) – TikTok’s own value for the next page. The format depends on the
+endpoint and can change. Most people should leave this alone and raise count.</p></li>
+</ul>
 </dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p>async iterator/generator</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Yields TikTokApi.playlist objects.</p>
 </dd>
-<dt class="field-odd">Raises<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="TikTokApi.html#TikTokApi.exceptions.InvalidResponseException" title="TikTokApi.exceptions.InvalidResponseException"><strong>InvalidResponseException</strong></a> – If TikTok returns an invalid response, or one we don’t understand.</p>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>async iterator/generator</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference internal" href="TikTokApi.html#TikTokApi.exceptions.InvalidResponseException" title="TikTokApi.exceptions.InvalidResponseException"><strong>InvalidResponseException</strong></a> – If TikTok returns an invalid response, or one we don’t understand.</p>
 </dd>
 </dl>
 <dl>
@@ -381,7 +411,9 @@
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>count</strong> (<em>int</em>) – The amount of videos you want returned.</p></li>
-<li><p><strong>cursor</strong> (<em>int</em>) – The the offset of videos from 0 you want to get.</p></li>
+<li><p><strong>cursor</strong> (<em>int</em>) – TikTok’s own value for the next page. The format depends on the
+endpoint and can change. Most people should leave this alone and raise count.
+On 2026-12-29 it was a timestamp in milliseconds, such as 1797556411992.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -478,7 +510,8 @@ Note: Currently only supports searching for users, other endpoints require auth.
 <li><p><strong>search_term</strong> (<em>str</em>) – The phrase you want to search for.</p></li>
 <li><p><strong>obj_type</strong> (<em>str</em>) – The type of object you want to search for (user)</p></li>
 <li><p><strong>count</strong> (<em>int</em>) – The amount of users you want returned.</p></li>
-<li><p><strong>cursor</strong> (<em>int</em>) – The the offset of users from 0 you want to get.</p></li>
+<li><p><strong>cursor</strong> (<em>int</em>) – TikTok’s own value for the next page. The format depends on the
+endpoint and can change. Most people should leave this alone and raise count.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -510,6 +543,9 @@ Note: Currently only supports searching for users, other endpoints require auth.
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>search_term</strong> (<em>str</em>) – The phrase you want to search for.</p></li>
 <li><p><strong>count</strong> (<em>int</em>) – The amount of users you want returned.</p></li>
+<li><p><strong>cursor</strong> (<em>int</em>) – TikTok’s own value for the next page. The format depends on the
+endpoint and can change. Most people should leave this alone and raise count.
+On 2026-12-29 it was a running count (10, 20, 30).</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -596,7 +632,8 @@ Note: Currently only supports searching for users, other endpoints require auth.
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>count</strong> (<em>int</em>) – The amount of videos you want returned.</p></li>
-<li><p><strong>cursor</strong> (<em>int</em>) – The the offset of videos from 0 you want to get.</p></li>
+<li><p><strong>cursor</strong> (<em>int</em>) – TikTok’s own value for the next page. The format depends on the
+endpoint and can change. Most people should leave this alone and raise count.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -703,7 +740,8 @@ Note: Currently only supports searching for users, other endpoints require auth.
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>count</strong> (<em>int</em>) – The amount of videos you want returned.</p></li>
-<li><p><strong>cursor</strong> (<em>int</em>) – The the offset of videos from 0 you want to get.</p></li>
+<li><p><strong>cursor</strong> (<em>int</em>) – TikTok’s own value for the next page. The format depends on the
+endpoint and can change. Most people should leave this alone and raise count.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -782,7 +820,10 @@ Note: Currently only supports searching for users, other endpoints require auth.
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>count</strong> (<em>int</em>) – The amount of comments you want returned.</p></li>
-<li><p><strong>cursor</strong> (<em>int</em>) – The the offset of comments from 0 you want to get.</p></li>
+<li><p><strong>cursor</strong> (<em>int</em>) – TikTok’s own value for the next page. The format depends on the
+endpoint and can change. Most people should leave this alone and raise count.
+On 2026-12-29 it was 20 after a page with 15 comments, so it does not count
+the comments returned.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -858,8 +899,8 @@ Note: Currently only supports searching for users, other endpoints require auth.
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>count</strong> (<em>int</em>) – The amount of comments you want returned.</p></li>
-<li><p><strong>cursor</strong> (<em>int</em>) – The the offset of comments from 0 you want to get.</p></li>
+<li><p><strong>count</strong> (<em>int</em>) – The amount of videos you want returned.</p></li>
+<li><p><strong>cursor</strong> (<em>int</em>) – Accepted but never sent to TikTok, so it has no effect.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

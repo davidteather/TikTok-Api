@@ -344,7 +344,10 @@
 
 <span class="sd">        Parameters:</span>
 <span class="sd">            count (int): The amount of comments you want returned.</span>
-<span class="sd">            cursor (int): The the offset of comments from 0 you want to get.</span>
+<span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
+<span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
+<span class="sd">                On 2026-12-29 it was 20 after a page with 15 comments, so it does not count</span>
+<span class="sd">                the comments returned.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            async iterator/generator: Yields TikTokApi.comment objects.</span>
@@ -397,8 +400,8 @@
 <span class="sd">        Returns related videos of a TikTok Video.</span>
 
 <span class="sd">        Parameters:</span>
-<span class="sd">            count (int): The amount of comments you want returned.</span>
-<span class="sd">            cursor (int): The the offset of comments from 0 you want to get.</span>
+<span class="sd">            count (int): The amount of videos you want returned.</span>
+<span class="sd">            cursor (int): Accepted but never sent to TikTok, so it has no effect.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            async iterator/generator: Yields TikTokApi.video objects.</span>

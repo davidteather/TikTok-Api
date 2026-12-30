@@ -96,6 +96,9 @@
 <span class="sd">        Args:</span>
 <span class="sd">            search_term (str): The phrase you want to search for.</span>
 <span class="sd">            count (int): The amount of users you want returned.</span>
+<span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
+<span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
+<span class="sd">                On 2026-12-29 it was a running count (10, 20, 30).</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            async iterator/generator: Yields TikTokApi.user objects.</span>
@@ -131,7 +134,8 @@
 <span class="sd">            search_term (str): The phrase you want to search for.</span>
 <span class="sd">            obj_type (str): The type of object you want to search for (user)</span>
 <span class="sd">            count (int): The amount of users you want returned.</span>
-<span class="sd">            cursor (int): The the offset of users from 0 you want to get.</span>
+<span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
+<span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            async iterator/generator: Yields TikTokApi.video objects.</span>
