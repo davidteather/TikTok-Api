@@ -76,7 +76,6 @@ class Playlist:
 
         url_params = {
             "mixId": id,
-            "msToken": kwargs.get("ms_token"),
         }
 
         resp = await self.parent.make_request(

@@ -741,14 +741,7 @@ class TikTokApi:
             await self._mark_session_invalid(session)
             raise
 
-    async def generate_x_bogus(self, url: str, **kwargs):
-        """Generate the X-Bogus header for a url"""
-        try:
-            _, session = await self._get_valid_session_index(**kwargs)
-        except Exception:
-            # Fallback to old method for backwards compatibility
-            _, session = self._get_session(**kwargs)
-
+    async def _wait_for_page_signing(self, session: TikTokPlaywrightSession):
         max_attempts = 5
         attempts = 0
         while attempts < max_attempts:
@@ -775,9 +768,19 @@ class TikTokApi:
                 await session.page.goto(random.choice(try_urls))
             except PlaywrightError as e:
                 # Session died
-                self.logger.error(f"Session died during x-bogus generation: {e}")
+                self.logger.error(f"Session died waiting for page signing: {e}")
                 await self._mark_session_invalid(session)
                 raise
+
+    async def generate_x_bogus(self, url: str, **kwargs):
+        """Generate the X-Bogus header for a url"""
+        try:
+            _, session = await self._get_valid_session_index(**kwargs)
+        except Exception:
+            # Fallback to old method for backwards compatibility
+            _, session = self._get_session(**kwargs)
+
+        await self._wait_for_page_signing(session)
 
         try:
             result = await session.page.evaluate(
@@ -853,30 +856,16 @@ class TikTokApi:
         else:
             headers = session.headers
 
-        # get msToken
-        if params.get("msToken") is None:
-            # try to get msToken from session
-            if session.ms_token is not None:
-                params["msToken"] = session.ms_token
-            else:
-                # we'll try to read it from cookies
-                cookies = await self.get_session_cookies(session)
-                ms_token = cookies.get("msToken")
-                if ms_token is None:
-                    self.logger.warn(
-                        "Failed to get msToken from cookies, trying to make the request anyway (probably will fail)"
-                    )
-                params["msToken"] = ms_token
-
-        encoded_params = f"{url}?{urlencode(params, safe='=', quote_via=quote)}"
-        signed_url = await self.sign_url(encoded_params, session_index=i)
+        params = {k: v for k, v in params.items() if k not in ("msToken", "X-Bogus")}
+        request_url = f"{url}?{urlencode(params, safe='=', quote_via=quote)}"
+        await self._wait_for_page_signing(session)
 
         retry_count = 0
         while retry_count < retries:
             retry_count += 1
             try:
                 result = await self.run_fetch_script(
-                    signed_url, headers=headers, session_index=i
+                    request_url, headers=headers, session_index=i
                 )
 
                 if result is None:
@@ -917,6 +906,7 @@ class TikTokApi:
                     # Get a new valid session for the retry
                     try:
                         i, session = await self._get_valid_session_index(**kwargs)
+                        await self._wait_for_page_signing(session)
                     except Exception as session_error:
                         self.logger.error(
                             f"Failed to get valid session: {session_error}"
