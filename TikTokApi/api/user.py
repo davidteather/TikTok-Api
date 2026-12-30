@@ -92,6 +92,11 @@ class User:
         """
         Returns a user's playlists.
 
+        Args:
+            count (int): The amount of playlists you want returned.
+            cursor (int): TikTok's own value for the next page. The format depends on the
+                endpoint and can change. Most people should leave this alone and raise count.
+
         Returns:
             async iterator/generator: Yields TikTokApi.playlist objects.
 
@@ -146,7 +151,9 @@ class User:
 
         Args:
             count (int): The amount of videos you want returned.
-            cursor (int): The the offset of videos from 0 you want to get.
+            cursor (int): TikTok's own value for the next page. The format depends on the
+                endpoint and can change. Most people should leave this alone and raise count.
+                On 2026-12-29 it was a timestamp in milliseconds, such as 1797556411992.
 
         Returns:
             async iterator/generator: Yields TikTokApi.video objects.
@@ -203,7 +210,8 @@ class User:
 
         Args:
             count (int): The amount of recent likes you want returned.
-            cursor (int): The the offset of likes from 0 you want to get.
+            cursor (int): TikTok's own value for the next page. The format depends on the
+                endpoint and can change. Most people should leave this alone and raise count.
 
         Returns:
             async iterator/generator: Yields TikTokApi.video objects.

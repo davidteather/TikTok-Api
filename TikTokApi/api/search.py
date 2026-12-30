@@ -23,6 +23,9 @@ class Search:
         Args:
             search_term (str): The phrase you want to search for.
             count (int): The amount of users you want returned.
+            cursor (int): TikTok's own value for the next page. The format depends on the
+                endpoint and can change. Most people should leave this alone and raise count.
+                On 2026-12-29 it was a running count (10, 20, 30).
 
         Returns:
             async iterator/generator: Yields TikTokApi.user objects.
@@ -55,7 +58,8 @@ class Search:
             search_term (str): The phrase you want to search for.
             obj_type (str): The type of object you want to search for (user)
             count (int): The amount of users you want returned.
-            cursor (int): The the offset of users from 0 you want to get.
+            cursor (int): TikTok's own value for the next page. The format depends on the
+                endpoint and can change. Most people should leave this alone and raise count.
 
         Returns:
             async iterator/generator: Yields TikTokApi.video objects.

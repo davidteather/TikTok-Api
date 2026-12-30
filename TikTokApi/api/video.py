@@ -265,7 +265,10 @@ class Video:
 
         Parameters:
             count (int): The amount of comments you want returned.
-            cursor (int): The the offset of comments from 0 you want to get.
+            cursor (int): TikTok's own value for the next page. The format depends on the
+                endpoint and can change. Most people should leave this alone and raise count.
+                On 2026-12-29 it was 20 after a page with 15 comments, so it does not count
+                the comments returned.
 
         Returns:
             async iterator/generator: Yields TikTokApi.comment objects.
@@ -315,8 +318,8 @@ class Video:
         Returns related videos of a TikTok Video.
 
         Parameters:
-            count (int): The amount of comments you want returned.
-            cursor (int): The the offset of comments from 0 you want to get.
+            count (int): The amount of videos you want returned.
+            cursor (int): Accepted but never sent to TikTok, so it has no effect.
 
         Returns:
             async iterator/generator: Yields TikTokApi.video objects.
