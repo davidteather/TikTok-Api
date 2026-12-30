@@ -54,4 +54,4 @@ await api.create_sessions(
 
 ## Which kind to buy
 
-My [lesson on proxies](https://go.dteather.com/everything-web-scraping-proxies?src=tiktokapi&placement=docs) explains the difference between datacenter and residential proxies.
+My [lesson on proxies](https://go.dteather.com/everything-web-scraping-proxies?src=tiktokapi&placement=docs) explains the difference between datacenter and residential proxies. I've personally had success with [Webshare's residential proxies](https://go.dteather.com/webshare?src=tiktokapi&placement=docs) (affiliate link), but you might have success on their free datacenter IPs or a cheaper competitor.

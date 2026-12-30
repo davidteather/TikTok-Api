@@ -23,6 +23,8 @@ None of these is a sure fix, but they are worth trying in this order:
 5. Try another network or a [proxy](proxies.md), especially on a server.
 6. [Pass an `ms_token`](ms-token.md) from your own browser.
 
+If you call `make_request()` yourself, check that the URL [ends in a slash](reading-data.md#call-other-endpoints).
+
 To keep your script running when it happens:
 
 ```python

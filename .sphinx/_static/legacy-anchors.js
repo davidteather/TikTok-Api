@@ -30,10 +30,10 @@
   };
 
   const forward = () => {
-    const hash = decodeURIComponent(location.hash.slice(1));
+    const hash = location.hash.slice(1);
     if (!hash || document.getElementById(hash)) return;
 
-    let target = moved[page]?.[hash];
+    let target = Object.hasOwn(moved[page] || {}, hash) && moved[page][hash];
     if (!target && page === "TikTokApi.api.html") {
       const match = hash.match(/^(?:module-)?TikTokApi\.api\.(\w+)/) || hash.match(/^tiktokapi-api-(\w+)-module$/);
       if (match) target = `api/${match[1]}.html#${hash}`;

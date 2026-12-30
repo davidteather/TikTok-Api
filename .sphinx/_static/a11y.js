@@ -36,19 +36,19 @@ window.addEventListener("load", () => {
     };
     button.addEventListener(
       "click",
-      (event) => {
+      async (event) => {
         event.stopImmediatePropagation();
         const markdown = fetch(button.dataset.url).then((response) => {
           if (!response.ok) throw new Error(response.status);
           return response.text();
         });
-        navigator.clipboard.write([new ClipboardItem({ "text/plain": markdown })]).then(
-          () => {
-            icon.dataset.icon = "check";
-            announce("Copied");
-          },
-          () => announce("Copy failed"),
-        );
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ "text/plain": markdown })]);
+          icon.dataset.icon = "check";
+          announce("Copied");
+        } catch {
+          announce("Copy failed");
+        }
       },
       true,
     );

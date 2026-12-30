@@ -5,6 +5,9 @@ on:
     branches:
       - main
 
+concurrency:
+  group: docs
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
