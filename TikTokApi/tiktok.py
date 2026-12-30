@@ -58,7 +58,7 @@ class TikTokPlaywrightSession:
 class TikTokApi:
     """The main TikTokApi class that contains all the endpoints.
 
-    Import With:
+    Example:
         .. code-block:: python
 
             from TikTokApi import TikTokApi
@@ -476,19 +476,19 @@ class TikTokApi:
             sleep_after (int): The amount of time to sleep after creating a session, this is to allow the msToken to be generated.
             starting_url (str): The url to start the sessions on, this is usually https://www.tiktok.com.
             context_options (dict): Options to pass to the playwright context.
-            override_browser_args (list[dict]): A list of dictionaries containing arguments to pass to the browser.
-            cookies (list[dict]): A list of cookies to use for the sessions, you can get these from your cookies after visiting TikTok.
+            override_browser_args (list[str]): Command line arguments to pass to the browser.
+            cookies (list[dict]): Sets of cookies such as {'name': 'value'}. Each session picks one set at random.
             suppress_resource_load_types (list[str]): Types of resources to suppress playwright from loading, excluding more types will make playwright faster.. Types: document, stylesheet, image, media, font, script, textrack, xhr, fetch, eventsource, websocket, manifest, other.
             browser (str): firefox, chromium, or webkit; default is chromium
             executable_path (str): Path to the browser executable
             page_factory (Callable[[BrowserContext], Awaitable[Page]]) | None: Optional async function for instantiating pages.
             browser_context_factory (Callable[[Playwright], Awaitable[BrowserContext]]) | None: Optional async function for creating browser contexts. When provided, you can choose any browser (chromium/firefox/webkit) inside the factory, and the 'browser' parameter is ignored.
             timeout (int): The timeout in milliseconds for page navigation
-            enable_session_recovery (bool): Enable automatic session recovery on failures (default: True)
+            enable_session_recovery (bool): Drop dead sessions and use the ones that still work (default: True). It does not create new ones.
             allow_partial_sessions (bool): If True, succeed even if some sessions fail to create. If False (default), fail if any session fails
             min_sessions (int | None): Minimum number of sessions required. Only used if allow_partial_sessions=True. If None, defaults to 1.
 
-        Example Usage:
+        Example:
             .. code-block:: python
 
                 from TikTokApi import TikTokApi
@@ -501,7 +501,7 @@ class TikTokApi:
             see examples/proxy_provider_example.py
 
         Custom Launchers:
-            To implement custom functionality, such as login or captcha solving, when the session is being created,
+            To set up the browser or page yourself when the session is being created,
             you may use the keyword arguments `browser_context_factory` and `page_factory`.
             These arguments are callable functions that TikTok-Api will use to launch your browser and pages,
             and allow you to perform custom actions on the page before the session is created.
@@ -705,7 +705,7 @@ class TikTokApi:
 
         Args:
             session (TikTokPlaywrightSession): The session to set the cookies for.
-            cookies (dict): The cookies to set for the session.
+            cookies (list[dict]): The cookies to set for the session, in Playwright's format.
         """
         await session.context.add_cookies(cookies)
 
@@ -840,15 +840,16 @@ class TikTokApi:
         Args:
             url (str): The url to make the request to.
             headers (dict): The headers to use for the request.
-            params (dict): The params to use for the request.
-            retries (int): The amount of times to retry the request if it fails.
+            params (dict): The params to use for the request. Pass an empty dict if you have none.
+            retries (int): The total attempts for invalid JSON, or for a session that breaks during the request. Empty responses are not retried.
             exponential_backoff (bool): Whether or not to use exponential backoff when retrying the request.
             session_index (int): The index of the session you want to use, if not provided a random session will be used.
 
         Returns:
-            dict: The json response from TikTok.
+            dict: The json response from TikTok. It can be an error from TikTok, so check status_code.
 
         Raises:
+            EmptyResponseException: If TikTok refuses the request.
             Exception: If the request fails.
         """
         try:
@@ -947,7 +948,7 @@ class TikTokApi:
             self.logger.debug(f"Error stopping playwright: {e}")
 
     async def get_session_content(self, url: str, **kwargs):
-        """Get the content of a url"""
+        """Get the HTML of the page the session has open. The url is not used."""
         try:
             _, session = await self._get_valid_session_index(**kwargs)
         except Exception:

@@ -15,10 +15,10 @@ class Comment:
     """
     A TikTok Comment.
 
-    Example Usage
+    Example:
         .. code-block:: python
 
-            for comment in video.comments:
+            async for comment in video.comments():
                 print(comment.text)
                 print(comment.as_dict)
     """
@@ -34,6 +34,7 @@ class Comment:
     likes_count: int
     """The amount of likes of the comment"""
     video_id: Optional[str]
+    """The ID of the video this comment is on. Needed by replies()"""
     as_dict: dict
     """The raw data associated with this comment"""
 
@@ -70,7 +71,15 @@ class Comment:
 
         Raises:
             TypeError: If the comment was created without a video_id.
+            EmptyResponseException: If TikTok refuses the request.
             InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
+
+        Example:
+            .. code-block:: python
+
+                async for comment in api.video(id='7041997751718137094').comments():
+                    async for reply in comment.replies(count=5):
+                        print(reply.text)
         """
         if self.video_id is None:
             raise TypeError(

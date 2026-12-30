@@ -110,9 +110,8 @@ python -m playwright install
 将本仓库克隆到本地（或只拷贝 Dockerfile，因为它会从 pip 安装 TikTokApi），然后运行以下命令：
 
 ```sh
-docker pull mcr.microsoft.com/playwright:focal
 docker build . -t tiktokapi:latest
-docker run -v TikTokApi --rm tiktokapi:latest python3 your_script.py
+docker run --rm -e ms_token tiktokapi:latest python3 your_script.py
 ```
 
 注意：以上示例假设你的脚本名为 your_script.py，且位于仓库根目录。

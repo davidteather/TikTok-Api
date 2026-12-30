@@ -13,7 +13,7 @@ class User:
     """
     A TikTok User.
 
-    Example Usage:
+    Example:
         .. code-block:: python
 
             user = api.user(username='therock')
@@ -54,9 +54,10 @@ class User:
             dict: A dictionary of information associated with this User.
 
         Raises:
+            EmptyResponseException: If TikTok refuses the request.
             InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
 
-        Example Usage:
+        Example:
             .. code-block:: python
 
                 user_data = await api.user(username='therock').info()
@@ -101,13 +102,14 @@ class User:
             async iterator/generator: Yields TikTokApi.playlist objects.
 
         Raises:
+            EmptyResponseException: If TikTok refuses the request.
             InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
 
-        Example Usage:
+        Example:
             .. code-block:: python
 
-                async for playlist in await api.user(username='therock').playlists():
-                    # do something
+                async for playlist in api.user(username='therock').playlists():
+                    print(playlist.name)
         """
 
         sec_uid = getattr(self, "sec_uid", None)
@@ -159,13 +161,14 @@ class User:
             async iterator/generator: Yields TikTokApi.video objects.
 
         Raises:
+            EmptyResponseException: If TikTok refuses the request.
             InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
 
-        Example Usage:
+        Example:
             .. code-block:: python
 
                 async for video in api.user(username="davidteathercodes").videos():
-                    # do something
+                    print(video.id)
         """
         sec_uid = getattr(self, "sec_uid", None)
         if sec_uid is None or sec_uid == "":
@@ -217,13 +220,14 @@ class User:
             async iterator/generator: Yields TikTokApi.video objects.
 
         Raises:
+            EmptyResponseException: If TikTok refuses the request.
             InvalidResponseException: If TikTok returns an invalid response, the user's likes are private, or one we don't understand.
 
-        Example Usage:
+        Example:
             .. code-block:: python
 
-                async for like in api.user(username="davidteathercodes").liked():
-                    # do something
+                async for video in api.user(username="davidteathercodes").liked():
+                    print(video.id)
         """
         sec_uid = getattr(self, "sec_uid", None)
         if sec_uid is None or sec_uid == "":

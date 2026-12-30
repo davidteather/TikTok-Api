@@ -15,10 +15,10 @@ async def get_comments():
             browser=os.getenv("TIKTOK_BROWSER", "chromium"),
         )
         video = api.video(id=video_id)
-        count = 0
         async for comment in video.comments(count=30):
-            print(comment)
-            print(comment.as_dict)
+            print(comment.author.username, comment.text)
+            async for reply in comment.replies(count=5):
+                print("   ", reply.author.username, reply.text)
 
 
 if __name__ == "__main__":

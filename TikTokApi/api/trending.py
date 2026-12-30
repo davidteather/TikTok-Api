@@ -26,13 +26,14 @@ class Trending:
             async iterator/generator: Yields TikTokApi.video objects.
 
         Raises:
+            EmptyResponseException: If TikTok refuses the request.
             InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
 
-        Example Usage:
+        Example:
             .. code-block:: python
 
                 async for video in api.trending.videos():
-                    # do something
+                    print(video.id)
         """
         found = 0
         while found < count:

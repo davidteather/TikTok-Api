@@ -1,0 +1,11 @@
+{%- if page_source_suffix and pageurl -%}
+{%- set has_source = True -%}
+{%- set sourcename = pagename -%}
+{%- set page_source_suffix = ".md" -%}
+{%- macro view_source_link(name) -%}
+{{ pageurl }}{% if pageurl.endswith("/") %}index.html{% endif %}.md
+{%- endmacro -%}
+{%- filter inline_icons -%}
+{%- include "!components/copy-page-button.html" -%}
+{%- endfilter -%}
+{%- endif -%}

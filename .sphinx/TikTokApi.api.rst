@@ -1,40 +1,47 @@
+.. meta::
+   :description: Every TikTokApi class, how to create it and what it can read.
+
 .. _tiktok-api-docs:
-TikTokApi.api package
-=====================
 
-This package wraps each entity from TikTok into a class with high-level methods to interact with the TikTok object.
+API reference
+=============
 
-Comment
-===============================
+Start with :class:`~TikTokApi.tiktok.TikTokApi`, which opens the browser and makes requests. It gives you one class for each kind of TikTok object.
 
-.. include:: api/comment.rst
+.. list-table::
+   :header-rows: 1
+   :widths: 18 42 40
 
-User
-================
+   * - Class
+     - Create it with
+     - Methods
+   * - :doc:`User <api/user>`
+     - ``api.user(username="therock")``
+     - ``info()``, ``videos()``, ``liked()``, ``playlists()``
+   * - :doc:`Video <api/video>`
+     - ``api.video(url="...")``
+     - ``info()``, ``comments()``, ``related_videos()``, ``bytes()``
+   * - :doc:`Comment <api/comment>`
+     - ``video.comments()``
+     - ``replies()``
+   * - :doc:`Hashtag <api/hashtag>`
+     - ``api.hashtag(name="funny")``
+     - ``info()``, ``videos()``
+   * - :doc:`Sound <api/sound>`
+     - ``api.sound(id="...")``
+     - ``info()``, ``videos()``
+   * - :doc:`Playlist <api/playlist>`
+     - ``api.playlist(id="...")``
+     - ``info()``, ``videos()``
+   * - :doc:`Search <api/search>`
+     - ``api.search``
+     - ``users()``
+   * - :doc:`Trending <api/trending>`
+     - ``api.trending``
+     - ``videos()``
 
-.. include:: api/user.rst
+``info()`` and ``bytes()`` need ``await``. Every other method in the table is an async generator, so loop over it with ``async for``.
 
-Trending
-=================
+.. only:: human
 
-.. include:: api/trending.rst
-
-Search
-======
-
-.. include:: api/search.rst
-
-Hashtags
-===================
-
-.. include:: api/hashtag.rst
-
-Sound
-================
-
-.. include:: api/sound.rst
-
-Video
-================
-
-.. include:: api/video.rst
+   You can also browse the :ref:`full index <genindex>` or the :ref:`module index <modindex>`.

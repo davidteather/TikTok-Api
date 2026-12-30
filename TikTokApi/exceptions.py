@@ -12,19 +12,19 @@ class TikTokException(Exception):
 
 
 class CaptchaException(TikTokException):
-    """TikTok is showing captcha"""
+    """TikTok is showing captcha. The library does not raise this today."""
 
 
 class NotFoundException(TikTokException):
-    """TikTok indicated that this object does not exist."""
+    """TikTok indicated that this object does not exist. The library does not raise this today. It raises InvalidResponseException instead."""
 
 
 class EmptyResponseException(TikTokException):
-    """TikTok sent back an empty response."""
+    """TikTok sent back an empty response, which means it refused the request. The Troubleshooting page lists what to try."""
 
 
 class SoundRemovedException(TikTokException):
-    """This TikTok sound has no id from being removed by TikTok."""
+    """This TikTok sound has no id from being removed by TikTok. The library does not raise this today."""
 
 
 class InvalidJSONException(TikTokException):
@@ -32,4 +32,4 @@ class InvalidJSONException(TikTokException):
 
 
 class InvalidResponseException(TikTokException):
-    """The response from TikTok was invalid."""
+    """The response from TikTok was invalid, or the user, video, hashtag, sound or playlist does not exist."""

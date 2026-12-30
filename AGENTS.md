@@ -24,7 +24,7 @@ TikTok-Api is an unofficial Python wrapper for TikTok.com, published on PyPI as 
 | `TikTokApi/helpers.py` | URL and cookie helpers |
 | `tests/unit/` | Offline tests that use canned responses |
 | `tests/test_*.py` | Mostly live tests, marked `live` |
-| `.sphinx/` | The documentation site, built from docstrings |
+| `.sphinx/` | The documentation site. Guides are Markdown, the API reference is built from docstrings and Examples includes `examples/` |
 | `.agents/skills/` | Skills. `.claude/skills` links here |
 
 The version is in `setup.py`, `.sphinx/conf.py` and `CITATION.cff`. Change them together, and only for a release.

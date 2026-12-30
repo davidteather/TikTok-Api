@@ -1,6 +1,6 @@
-FROM mcr.microsoft.com/playwright:focal
+FROM python:3.12-slim-bookworm
 
-RUN apt-get update && apt-get install -y python3-pip
+WORKDIR /app
+RUN apt-get update && apt-get install -y libatomic1
+RUN pip install --no-cache-dir TikTokApi && python -m playwright install --with-deps chromium
 COPY . .
-RUN pip3 install TikTokApi
-RUN python3 -m playwright install
