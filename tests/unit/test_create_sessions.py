@@ -104,6 +104,13 @@ async def test_a_page_that_cannot_sign_still_times_out(page, context, evaluate):
 
 
 @pytest.mark.asyncio
+async def test_a_page_that_ignores_the_mouse_still_times_out(page, context):
+    page.mouse.move.side_effect = [None, asyncio.TimeoutError]
+    with pytest.raises(tiktok.TimeoutError, match="30000ms exceeded"):
+        await create_one_session(page, context)
+
+
+@pytest.mark.asyncio
 async def test_a_page_that_sends_no_requests_still_times_out(page, context):
     with pytest.raises(tiktok.TimeoutError, match="30000ms exceeded"):
         await create_one_session(page, context, sends_requests=False)

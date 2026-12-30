@@ -396,12 +396,14 @@ class TikTokApi:
                 signing = page.evaluate("window.byted_acrawler !== undefined")
                 try:
                     ready = await asyncio.wait_for(signing, 5)
+                    await asyncio.wait_for(page.mouse.move(a, b), 5)
                 except (asyncio.TimeoutError, PlaywrightError):
                     ready = False
                 if not ready or request_headers is None:
                     raise
                 self.logger.info("TikTok is still loading, continuing anyway")
-            await page.mouse.move(a, b)
+            else:
+                await page.mouse.move(a, b)
 
             session = TikTokPlaywrightSession(
                 context,
