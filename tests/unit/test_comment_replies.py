@@ -65,3 +65,19 @@ async def test_reply_comments_carry_video_id_forward(api_with_fake_request):
     [reply] = [r async for r in comment.replies(count=1)]
 
     assert reply.video_id == "the-video-id"
+
+
+@pytest.mark.parametrize(
+    "text,expected",
+    [
+        ("[Sticker]", True),
+        ("[Sticker] 😀", True),
+        ("nice video", False),
+        ("that [Sticker] in the middle is just text", False),
+    ],
+)
+def test_comment_is_sticker(api_with_fake_request, text, expected):
+    api, _set_pages = api_with_fake_request
+    data = {**make_comment("c1"), "text": text}
+
+    assert api.comment(data=data).is_sticker is expected
