@@ -1,5 +1,9 @@
 from __future__ import annotations
-from ..helpers import extract_video_id_from_url, requests_cookie_to_playwright_cookie
+from ..helpers import (
+    _get_data,
+    extract_video_id_from_url,
+    requests_cookie_to_playwright_cookie,
+)
 from typing import TYPE_CHECKING, ClassVar, AsyncIterator, Optional
 from datetime import datetime
 import requests
@@ -255,7 +259,7 @@ class Video:
             self.author = self.parent.user(username=author)
         else:
             self.author = self.parent.user(data=author)
-        self.sound = self.parent.sound(data=data) if data.get("music") else None
+        self.sound = self.parent.sound(data=data)
 
         self.hashtags = [
             self.parent.hashtag(data=hashtag) for hashtag in data.get("challenges") or []
@@ -307,14 +311,13 @@ class Video:
                     resp, "TikTok returned an invalid response."
                 )
 
-            items = resp.get("comments") or []
-            for video in items:
+            for video in _get_data(resp, "comments", found) or []:
                 yield self.parent.comment(data=video, video_id=self.id)
                 found += 1
                 if found >= count:
                     return
 
-            if not items or not resp.get("has_more", False):
+            if not found or not resp.get("has_more", False):
                 return
 
             cursor = resp.get("cursor")
@@ -339,8 +342,8 @@ class Video:
                 # do something
         ```
         """
-        found = 0
-        while found < count:
+        seen = set()
+        while len(seen) < count:
             params = {
                 "itemID": self.id,
                 "count": 16,
@@ -358,15 +361,16 @@ class Video:
                     resp, "TikTok returned an invalid response."
                 )
 
-            items = resp.get("itemList") or []
-            for video in items:
-                yield self.parent.video(data=video)
-                found += 1
-                if found >= count:
-                    return
-
-            if not items:
+            items = _get_data(resp, "itemList", seen) or []
+            new = {v.get("id"): v for v in items if v.get("id") not in seen}
+            if not new:
                 return
+
+            for video_id, video in new.items():
+                yield self.parent.video(data=video)
+                seen.add(video_id)
+                if len(seen) >= count:
+                    return
 
     def __repr__(self):
         return self.__str__()

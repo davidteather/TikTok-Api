@@ -1,6 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING, ClassVar, AsyncIterator, Optional
 from ..exceptions import InvalidResponseException
+from ..helpers import _get_data
 
 if TYPE_CHECKING:
     from ..tiktok import TikTokApi
@@ -80,7 +81,7 @@ class User:
             session_index=kwargs.get("session_index"),
         )
 
-        if resp is None or not resp.get("userInfo"):
+        if resp is None or not _get_data(resp, "userInfo"):
             raise InvalidResponseException(resp, "TikTok returned an invalid response.")
 
         self.as_dict = resp
@@ -133,14 +134,13 @@ class User:
                     resp, "TikTok returned an invalid response."
                 )
 
-            items = resp.get("playList") or []
-            for playlist in items:
+            for playlist in _get_data(resp, "playList", found) or []:
                 yield self.parent.playlist(data=playlist)
                 found += 1
                 if found >= count:
                     return
 
-            if not items or not resp.get("hasMore", False):
+            if not found or not resp.get("hasMore", False):
                 return
 
             cursor = resp.get("cursor")
@@ -191,14 +191,13 @@ class User:
                     resp, "TikTok returned an invalid response."
                 )
 
-            items = resp.get("itemList") or []
-            for video in items:
+            for video in _get_data(resp, "itemList", found) or []:
                 yield self.parent.video(data=video)
                 found += 1
                 if found >= count:
                     return
 
-            if not items or not resp.get("hasMore", False):
+            if not found or not resp.get("hasMore", False):
                 return
 
             cursor = resp.get("cursor")
@@ -250,14 +249,13 @@ class User:
                     resp, "TikTok returned an invalid response."
                 )
 
-            items = resp.get("itemList") or []
-            for video in items:
+            for video in _get_data(resp, "itemList", found) or []:
                 yield self.parent.video(data=video)
                 found += 1
                 if found >= count:
                     return
 
-            if not items or not resp.get("hasMore", False):
+            if not found or not resp.get("hasMore", False):
                 return
 
             cursor = resp.get("cursor")

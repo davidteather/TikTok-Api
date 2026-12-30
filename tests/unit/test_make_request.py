@@ -145,12 +145,39 @@ async def collect(items):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("key", ["statusCode", "status_code"])
-async def test_either_error_key_is_raised(api_and_fetch, key):
+async def test_only_endpoints_raise_error_codes(api_and_fetch, key):
     api, fetch = api_and_fetch
     fetch.return_value = json.dumps({key: 5})
+    url = "https://www.tiktok.com/api/test/"
+    assert await api.make_request(url, params={}) == {key: 5}
     with pytest.raises(InvalidResponseException) as error:
-        await api.make_request("https://www.tiktok.com/api/test/", params={})
+        await collect(api.trending.videos())
     assert error.value.error_code == 5
+
+
+@pytest.mark.asyncio
+async def test_error_after_the_first_page_keeps_the_videos(api_and_fetch):
+    api, fetch = api_and_fetch
+    first = {**load("user_videos"), "hasMore": True}
+    fetch.side_effect = [json.dumps(first), json.dumps({"statusCode": 5})]
+    assert len(await collect(api.user(sec_uid="x").videos(count=9))) == 2
+
+
+@pytest.mark.asyncio
+async def test_videos_sent_with_an_error_code_are_kept(api_and_fetch):
+    api, fetch = api_and_fetch
+    fetch.side_effect = [json.dumps({**load("user_videos"), "statusCode": 5})]
+    assert len(await collect(api.user(sec_uid="x").videos(count=2))) == 2
+
+
+@pytest.mark.asyncio
+async def test_private_user_info_is_returned(api_and_fetch):
+    api, fetch = api_and_fetch
+    private = {**load("user_info"), "statusCode": 10222}
+    fetch.return_value = json.dumps(private)
+    user = api.user(username="x")
+    assert await user.info() == private
+    assert user.user_id == private["userInfo"]["user"]["id"]
 
 
 @pytest.mark.asyncio

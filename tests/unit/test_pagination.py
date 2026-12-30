@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import pytest
 
+from TikTokApi.exceptions import InvalidResponseException
+
 from .conftest import load
 
 
@@ -129,7 +131,9 @@ async def test_stops_before_count_when_has_more_is_false(api_with_fake_request):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("endpoint", ENDPOINTS)
 @pytest.mark.parametrize("items", [None, [], "absent"])
-async def test_page_without_items_ends_the_list(api_with_fake_request, endpoint, items):
+async def test_first_page_without_items_ends_the_list(
+    api_with_fake_request, endpoint, items
+):
     api, set_pages = api_with_fake_request
     call, items_key, _ = ENDPOINTS[endpoint]
     page = {"hasMore": True, "has_more": True, "cursor": 5}
@@ -139,3 +143,36 @@ async def test_page_without_items_ends_the_list(api_with_fake_request, endpoint,
 
     assert [item async for item in call(api, 7)] == []
     assert fake.call_count == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("endpoint", [e for e in ENDPOINTS if "related" not in e])
+@pytest.mark.parametrize("items", [None, []])
+async def test_later_page_without_items_is_skipped(
+    api_with_fake_request, endpoint, items
+):
+    api, set_pages = api_with_fake_request
+    call, items_key, make_item = ENDPOINTS[endpoint]
+    pages = [[make_item(0)], items, [make_item(1)]]
+    set_pages([{items_key: p, "hasMore": True, "has_more": True} for p in pages])
+
+    assert len([item async for item in call(api, 2)]) == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("endpoint", ENDPOINTS)
+async def test_error_code_is_raised(api_with_fake_request, endpoint):
+    api, set_pages = api_with_fake_request
+    set_pages([{"status_code": 5}])
+    with pytest.raises(InvalidResponseException) as error:
+        [item async for item in ENDPOINTS[endpoint][0](api, 7)]
+    assert error.value.error_code == 5
+
+
+@pytest.mark.asyncio
+async def test_related_videos_skips_repeats(api_with_fake_request):
+    api, set_pages = api_with_fake_request
+    pages = [[0, 0, 1], [1, 2], [2, 0]]
+    set_pages([{"itemList": [make_video(n) for n in page]} for page in pages])
+    videos = [v.id async for v in api.video(id="1").related_videos(count=10)]
+    assert videos == [make_video(n)["id"] for n in range(3)]

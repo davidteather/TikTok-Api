@@ -5,6 +5,7 @@ from datetime import datetime
 
 import pytest
 
+from TikTokApi.api.sound import Sound
 from TikTokApi.exceptions import InvalidResponseException
 
 from .conftest import load
@@ -163,13 +164,18 @@ async def test_live_stream_in_trending_logs_no_error(api_with_fake_request, capl
     [live] = [v async for v in api.trending.videos(count=2)]
 
     assert "liveRoomInfo" in live.as_dict
-    assert live.sound is None
+    assert isinstance(live.sound, Sound)
     assert not [r for r in caplog.records if r.levelno >= logging.ERROR]
 
 
 def test_video_without_optional_data(api_with_fake_request):
     api, _ = api_with_fake_request
-    raw = {**load("user_videos")["itemList"][0], "createTime": None, "challenges": None}
+    raw = {
+        **load("user_videos")["itemList"][0],
+        "createTime": None,
+        "challenges": None,
+        "music": None,
+    }
     video = api.video(data=raw)
     assert (video.create_time, video.hashtags) == (None, [])
 

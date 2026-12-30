@@ -37,7 +37,6 @@ from .api.playlist import Playlist
 
 from .exceptions import (
     InvalidJSONException,
-    InvalidResponseException,
     EmptyResponseException,
 )
 
@@ -889,13 +888,8 @@ class TikTokApi:
 
                 try:
                     data = json.loads(result)
-                    error_code = data.get("statusCode") or data.get("status_code")
-                    if error_code:
-                        raise InvalidResponseException(
-                            data,
-                            "TikTok returned an error. This may not exist or may not be public.",
-                            error_code=error_code,
-                        )
+                    if data.get("status_code") != 0:
+                        self.logger.error(f"Got an unexpected status code: {data}")
                     return data
                 except json.decoder.JSONDecodeError:
                     if retry_count == retries:

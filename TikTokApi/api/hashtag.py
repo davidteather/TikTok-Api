@@ -1,5 +1,6 @@
 from __future__ import annotations
 from ..exceptions import *
+from ..helpers import _get_data
 
 from typing import TYPE_CHECKING, ClassVar, AsyncIterator, Optional
 
@@ -77,6 +78,7 @@ class Hashtag:
         if resp is None:
             raise InvalidResponseException(resp, "TikTok returned an invalid response.")
 
+        _get_data(resp, "challengeInfo")
         self.as_dict = resp
         self.__extract_from_data()
         return resp
@@ -127,14 +129,13 @@ class Hashtag:
                     resp, "TikTok returned an invalid response."
                 )
 
-            items = resp.get("itemList") or []
-            for video in items:
+            for video in _get_data(resp, "itemList", found) or []:
                 yield self.parent.video(data=video)
                 found += 1
                 if found >= count:
                     return
 
-            if not items or not resp.get("hasMore", False):
+            if not found or not resp.get("hasMore", False):
                 return
 
             cursor = resp.get("cursor")

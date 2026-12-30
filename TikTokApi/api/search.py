@@ -3,6 +3,7 @@ from urllib.parse import urlencode
 from typing import TYPE_CHECKING, AsyncIterator
 from .user import User
 from ..exceptions import InvalidResponseException
+from ..helpers import _get_data
 
 if TYPE_CHECKING:
     from ..tiktok import TikTokApi
@@ -98,7 +99,7 @@ class Search:
                     resp, "TikTok returned an invalid response."
                 )
 
-            items = resp.get(f"{obj_type}_list") or []
+            items = _get_data(resp, f"{obj_type}_list", found) or []
             if obj_type == "user":
                 for user in items:
                     sec_uid = user.get("user_info").get("sec_uid")
@@ -117,7 +118,7 @@ class Search:
                     if found >= count:
                         return
 
-            if not items or not resp.get("has_more", False):
+            if not found or not resp.get("has_more", False):
                 return
 
             cursor = resp.get("cursor")
