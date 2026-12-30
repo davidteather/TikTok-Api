@@ -18,6 +18,7 @@ class FakeRequester:
         self.calls: list[dict] = []
 
     async def __call__(self, url, headers=None, params=None, **kwargs):
+        assert url.endswith("/"), "TikTok's page only signs URLs that end in a slash"
         self.calls.append({"url": url, "params": params, "kwargs": kwargs})
         if not self.pages:
             raise AssertionError("requested more pages than the test expected")

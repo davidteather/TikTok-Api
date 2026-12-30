@@ -123,7 +123,7 @@ class User:
             }
 
             resp = await self.parent.make_request(
-                url="https://www.tiktok.com/api/user/playlist",
+                url="https://www.tiktok.com/api/user/playlist/",
                 params=params,
                 headers=kwargs.get("headers"),
                 session_index=kwargs.get("session_index"),
@@ -206,7 +206,8 @@ class User:
         self, count: int = 30, cursor: int = 0, **kwargs
     ) -> AsyncIterator[Video]:
         """
-        Returns a user's liked posts if public.
+        Returns a user's liked posts if public. Most users keep them private, which gives no videos.
+        They are public when openFavorite is true in the user part of user.info().
 
         Args:
             count (int): The amount of recent likes you want returned.
@@ -217,12 +218,12 @@ class User:
             async iterator/generator: Yields TikTokApi.video objects.
 
         Raises:
-            InvalidResponseException: If TikTok returns an invalid response, the user's likes are private, or one we don't understand.
+            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
 
         Example Usage:
             .. code-block:: python
 
-                async for like in api.user(username="davidteathercodes").liked():
+                async for like in api.user(username="spotify").liked():
                     # do something
         """
         sec_uid = getattr(self, "sec_uid", None)
@@ -238,7 +239,7 @@ class User:
             }
 
             resp = await self.parent.make_request(
-                url="https://www.tiktok.com/api/favorite/item_list",
+                url="https://www.tiktok.com/api/favorite/item_list/",
                 params=params,
                 headers=kwargs.get("headers"),
                 session_index=kwargs.get("session_index"),

@@ -21,6 +21,9 @@ VIDEO_URL = "https://www.tiktok.com/@davidteathercodes/video/7074717081563942186
 BUSY_VIDEO_ID = "7248300636498890011"
 USERNAME = "charlidamelio"
 SEC_UID = "MS4wLjABAAAA-VASjiXTh7wDDyXvjk10VFhMWUAoxr8bgfO1kAL1-9s"
+PUBLIC_LIKES_SEC_UID = (
+    "MS4wLjABAAAAHjhwCIwmvzVZfRrDAZ2aZy74LciLnoyaPfM2rrX9N7bwbWMFuwTFG4YrByYvsH5c"
+)
 HASHTAG = "funny"
 HASHTAG_ID = "5424"
 SOUND_ID = "7016547803243022337"
@@ -117,7 +120,8 @@ class Checks:
         return await self._take(self.api.user(sec_uid=SEC_UID).videos(count=3), 3)
 
     async def user_liked(self):
-        return await self._take(self.api.user(sec_uid=SEC_UID).liked(count=3), 3)
+        user = self.api.user(sec_uid=PUBLIC_LIKES_SEC_UID)
+        return await self._take(user.liked(count=3), 3)
 
     async def user_playlists(self):
         playlist = self.api.playlist(id=PLAYLIST_ID)
@@ -284,6 +288,7 @@ def write_report(out, labels, transports, only):
         }[transport]
         lines += [f"### {title}", "", "| Check | " + " | ".join(labels) + " |"]
         lines += ["| --- " * (len(labels) + 1) + "|"]
+        worse, unproven = [], []
         for name in only:
             cells = [
                 runs.get(label, {})
@@ -292,7 +297,19 @@ def write_report(out, labels, transports, only):
                 for label in labels
             ]
             lines.append(f"| `{name}` | " + " | ".join(cells) + " |")
+            passed = [cell.startswith("ok") for cell in cells]
+            if not any(passed):
+                unproven.append(f"`{name}`")
+            elif not passed[-1]:
+                worse.append(f"`{name}`")
         lines.append("")
+        if worse:
+            lines += [f"**Worse on {labels[-1]}:** {', '.join(worse)}", ""]
+        if unproven:
+            lines += [
+                f"**Not ok on any version, proves nothing:** {', '.join(unproven)}",
+                "",
+            ]
     attributes = {}
     for run in runs.values():
         for kind, keys in run["attributes"].items():
