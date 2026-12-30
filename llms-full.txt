@@ -98,7 +98,7 @@ Next, follow the [quick start](quickstart.html.md).
 
 ## Upgrade
 
-TikTok changes often, so update before you report a problem. These docs describe v7.3.8. `pip show TikTokApi` prints the version you have, and the [releases page](https://github.com/davidteather/TikTok-Api/releases) lists what changed.
+TikTok changes often, so update before you report a problem. These docs describe v7.4.0. `pip show TikTokApi` prints the version you have, and the [releases page](https://github.com/davidteather/TikTok-Api/releases) lists what changed.
 
 ```sh
 pip install --upgrade TikTokApi
@@ -159,7 +159,7 @@ async def main():
 asyncio.run(main())
 ```
 
-You should see five lines, each with a video ID, a username and the video's stats. If you get `EmptyResponseException` instead, TikTok refused the request. See [Troubleshooting](troubleshooting.html.md#emptyresponseexception). If you get a `TimeoutError`, TikTok loaded too slowly. Run it again, or [give it more time](troubleshooting.html.md#timeouts).
+You should see five lines, each with a video ID, a username and the video's stats. If you get `EmptyResponseException` instead, TikTok refused the request. See [Troubleshooting](troubleshooting.html.md#emptyresponseexception). If you get a `TimeoutError`, TikTok loaded too slowly. Run it again, or see [Timeouts](troubleshooting.html.md#timeouts).
 
 ## What each part does
 
@@ -392,15 +392,15 @@ async with TikTokApi() as api:
 
 ## Common options
 
-| Option           | Default      | What it does                                                                                                                                  |
-|------------------|--------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
-| `num_sessions`   | `5`          | How many tabs to open. Start with 1 while testing.                                                                                            |
-| `ms_tokens`      | none         | Optional [token](ms-token.html.md) to start with, or a list of them.                                               |
-| `headless`       | `True`       | Set to `False` to see the browser. A server without a screen needs `xvfb-run python your_script.py`.                                          |
-| `browser`        | `"chromium"` | Or `"firefox"` or `"webkit"`, which TikTok refused more often in live tests. Install them with `python -m playwright install firefox webkit`. |
-| `sleep_after`    | `1`          | Seconds to wait for TikTok to set a token when you didn't pass one.                                                                           |
-| `timeout`        | `30000`      | Navigation timeout in milliseconds. The first page load always uses 30 seconds.                                                               |
-| `proxy_provider` | none         | See [Proxies](proxies.html.md).                                                                                   |
+| Option           | Default      | What it does                                                                                                                                                                                                           |
+|------------------|--------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `num_sessions`   | `5`          | How many tabs to open. Start with 1 while testing.                                                                                                                                                                     |
+| `ms_tokens`      | none         | Optional [token](ms-token.html.md) to start with, or a list of them.                                                                                                                        |
+| `headless`       | `True`       | Set to `False` to see the browser. A server without a screen needs `xvfb-run python your_script.py`.                                                                                                                   |
+| `browser`        | `"chromium"` | Or `"firefox"` or `"webkit"`, which TikTok refused more often in live tests. Install them with `python -m playwright install firefox webkit`.                                                                          |
+| `sleep_after`    | `1`          | Seconds to wait for TikTok to set a token when you didn't pass one.                                                                                                                                                    |
+| `timeout`        | `30000`      | The longest wait, in milliseconds, for TikTok's page to go quiet after it opens. After that the session starts anyway if the page responds, or raises a `TimeoutError`. Opening the page always has a 30 second limit. |
+| `proxy_provider` | none         | See [Proxies](proxies.html.md).                                                                                                                                                            |
 
 The [`create_sessions` reference](TikTokApi.html.md#TikTokApi.tiktok.TikTokApi.create_sessions) lists every option.
 
@@ -831,7 +831,7 @@ None of these is a sure fix, but they are worth trying in this order:
 
 1. Check your version with `pip show TikTokApi`. In 7.3.8 and earlier, most requests come back empty, so upgrade if you have one of those.
 2. Run the [trending script](quickstart.html.md). If it works and yours doesn't, TikTok is probably refusing that kind of request, and your setup is fine.
-3. Use the default browser. The error message suggests `browser="webkit"`, but WebKit failed more often than Chromium in live tests in December 2026.
+3. Use the default browser. WebKit failed more often than Chromium in live tests in December 2026.
 4. Wait a few minutes and try again.
 5. Try another network or a [proxy](proxies.html.md), especially on a server.
 6. [Pass an `ms_token`](ms-token.html.md) from your own browser.
@@ -882,13 +882,9 @@ If it worked earlier in the same run, your sessions broke and were closed. Call 
 
 A `TimeoutError` means TikTok's page loaded too slowly. It happens on and off, and it is usually not a mistake in your code. [#1054](https://github.com/davidteather/TikTok-Api/issues/1054) tracks it. Run your script again first.
 
-If the error mentions `wait_for_load_state`, give the page 90 seconds instead of 30. Add `timeout=90000` to the `create_sessions` line you already have:
+If the error mentions `wait_for_load_state`, upgrade. Since 7.4.0, this only happens when the page is stuck, not when it is just slow.
 
-```python
-await api.create_sessions(timeout=90000, num_sessions=1, sleep_after=3)
-```
-
-It can still time out, but less often. `timeout` doesn't change the other waits, such as the first `Page.goto` or `Failed to load tiktok after 5 attempts`. For those, or if it keeps failing, try another network.
+The `timeout` setting doesn't change the other waits, such as the first `Page.goto` or `Failed to load tiktok after 5 attempts`. If those keep failing, try another network.
 
 To catch it in your code, use `from playwright.async_api import TimeoutError`.
 

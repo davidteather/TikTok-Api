@@ -219,7 +219,7 @@ data-aria-dark="Switch to auto color mode">
 <ol class="arabic simple">
 <li><p>Check your version with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">show</span> <span class="pre">TikTokApi</span></code>. In 7.3.8 and earlier, most requests come back empty, so upgrade if you have one of those.</p></li>
 <li><p>Run the <a class="reference internal" href="quickstart.html"><span class="std std-doc">trending script</span></a>. If it works and yours doesn't, TikTok is probably refusing that kind of request, and your setup is fine.</p></li>
-<li><p>Use the default browser. The error message suggests <code class="docutils literal notranslate"><span class="pre">browser=&quot;webkit&quot;</span></code>, but WebKit failed more often than Chromium in live tests in December 2026.</p></li>
+<li><p>Use the default browser. WebKit failed more often than Chromium in live tests in December 2026.</p></li>
 <li><p>Wait a few minutes and try again.</p></li>
 <li><p>Try another network or a <a class="reference internal" href="proxies.html"><span class="std std-doc">proxy</span></a>, especially on a server.</p></li>
 <li><p><a class="reference internal" href="ms-token.html"><span class="std std-doc">Pass an <code class="docutils literal notranslate"><span class="pre">ms_token</span></code></span></a> from your own browser.</p></li>
@@ -281,11 +281,8 @@ data-aria-dark="Switch to auto color mode">
 <section id="timeouts">
 <h2>Timeouts<a class="headerlink" href="#timeouts" title="Link to this heading">#</a></h2>
 <p>A <code class="docutils literal notranslate"><span class="pre">TimeoutError</span></code> means TikTok's page loaded too slowly. It happens on and off, and it is usually not a mistake in your code. <a class="reference external" href="https://github.com/davidteather/TikTok-Api/issues/1054">#1054</a> tracks it. Run your script again first.</p>
-<p>If the error mentions <code class="docutils literal notranslate"><span class="pre">wait_for_load_state</span></code>, give the page 90 seconds instead of 30. Add <code class="docutils literal notranslate"><span class="pre">timeout=90000</span></code> to the <code class="docutils literal notranslate"><span class="pre">create_sessions</span></code> line you already have:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">90000</span><span class="p">,</span> <span class="n">num_sessions</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-</span></pre></div>
-</div>
-<p>It can still time out, but less often. <code class="docutils literal notranslate"><span class="pre">timeout</span></code> doesn't change the other waits, such as the first <code class="docutils literal notranslate"><span class="pre">Page.goto</span></code> or <code class="docutils literal notranslate"><span class="pre">Failed</span> <span class="pre">to</span> <span class="pre">load</span> <span class="pre">tiktok</span> <span class="pre">after</span> <span class="pre">5</span> <span class="pre">attempts</span></code>. For those, or if it keeps failing, try another network.</p>
+<p>If the error mentions <code class="docutils literal notranslate"><span class="pre">wait_for_load_state</span></code>, upgrade. Since 7.4.0, this only happens when the page is stuck, not when it is just slow.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">timeout</span></code> setting doesn't change the other waits, such as the first <code class="docutils literal notranslate"><span class="pre">Page.goto</span></code> or <code class="docutils literal notranslate"><span class="pre">Failed</span> <span class="pre">to</span> <span class="pre">load</span> <span class="pre">tiktok</span> <span class="pre">after</span> <span class="pre">5</span> <span class="pre">attempts</span></code>. If those keep failing, try another network.</p>
 <p>To catch it in your code, use <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">playwright.async_api</span> <span class="pre">import</span> <span class="pre">TimeoutError</span></code>.</p>
 </section>
 <section id="invalidresponseexception">
@@ -364,7 +361,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=a5bdbca4"></script>
+      <script src="_static/documentation_options.js?v=08757e65"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>

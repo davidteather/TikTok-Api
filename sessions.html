@@ -241,7 +241,7 @@ data-aria-dark="Switch to auto color mode">
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">30000</span></code></p></td>
-<td><p>Navigation timeout in milliseconds. The first page load always uses 30 seconds.</p></td>
+<td><p>The longest wait, in milliseconds, for TikTok's page to go quiet after it opens. After that the session starts anyway if the page responds, or raises a <code class="docutils literal notranslate"><span class="pre">TimeoutError</span></code>. Opening the page always has a 30 second limit.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">proxy_provider</span></code></p></td>
 <td><p>none</p></td>
@@ -341,7 +341,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=a5bdbca4"></script>
+      <script src="_static/documentation_options.js?v=08757e65"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>

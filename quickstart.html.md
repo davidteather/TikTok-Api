@@ -23,7 +23,7 @@ async def main():
 asyncio.run(main())
 ```
 
-You should see five lines, each with a video ID, a username and the video's stats. If you get `EmptyResponseException` instead, TikTok refused the request. See [Troubleshooting](troubleshooting.html.md#emptyresponseexception). If you get a `TimeoutError`, TikTok loaded too slowly. Run it again, or [give it more time](troubleshooting.html.md#timeouts).
+You should see five lines, each with a video ID, a username and the video's stats. If you get `EmptyResponseException` instead, TikTok refused the request. See [Troubleshooting](troubleshooting.html.md#emptyresponseexception). If you get a `TimeoutError`, TikTok loaded too slowly. Run it again, or see [Timeouts](troubleshooting.html.md#timeouts).
 
 ## What each part does
 

@@ -18,7 +18,7 @@ None of these is a sure fix, but they are worth trying in this order:
 
 1. Check your version with `pip show TikTokApi`. In 7.3.8 and earlier, most requests come back empty, so upgrade if you have one of those.
 2. Run the [trending script](quickstart.md). If it works and yours doesn't, TikTok is probably refusing that kind of request, and your setup is fine.
-3. Use the default browser. The error message suggests `browser="webkit"`, but WebKit failed more often than Chromium in live tests in December 2026.
+3. Use the default browser. WebKit failed more often than Chromium in live tests in December 2026.
 4. Wait a few minutes and try again.
 5. Try another network or a [proxy](proxies.md), especially on a server.
 6. [Pass an `ms_token`](ms-token.md) from your own browser.
@@ -69,13 +69,9 @@ If it worked earlier in the same run, your sessions broke and were closed. Call 
 
 A `TimeoutError` means TikTok's page loaded too slowly. It happens on and off, and it is usually not a mistake in your code. [#1054](https://github.com/davidteather/TikTok-Api/issues/1054) tracks it. Run your script again first.
 
-If the error mentions `wait_for_load_state`, give the page 90 seconds instead of 30. Add `timeout=90000` to the `create_sessions` line you already have:
+If the error mentions `wait_for_load_state`, upgrade. Since 7.4.0, this only happens when the page is stuck, not when it is just slow.
 
-```python
-await api.create_sessions(timeout=90000, num_sessions=1, sleep_after=3)
-```
-
-It can still time out, but less often. `timeout` doesn't change the other waits, such as the first `Page.goto` or `Failed to load tiktok after 5 attempts`. For those, or if it keeps failing, try another network.
+The `timeout` setting doesn't change the other waits, such as the first `Page.goto` or `Failed to load tiktok after 5 attempts`. If those keep failing, try another network.
 
 To catch it in your code, use `from playwright.async_api import TimeoutError`.
 
