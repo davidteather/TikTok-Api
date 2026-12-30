@@ -114,3 +114,12 @@ button.js-menu {
 #copy-page-trigger button {
   scroll-margin-top: 5rem;
 }
+dt.sig a.headerlink {
+  text-indent: 0;
+}
+.indextable {
+  table-layout: fixed;
+}
+.indextable td {
+  overflow-wrap: anywhere;
+}
