@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TikTokApi.api.video &mdash; TikTokAPI v7.3.7 documentation</title>
+  <title>TikTokApi.api.video &mdash; TikTokAPI v7.3.8 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
 
@@ -13,7 +13,7 @@
     <link rel="canonical" href="https://davidteather.github.io/TikTok-Api/_modules/TikTokApi/api/video.html" />
       <script src="../../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../../_static/documentation_options.js?v=4da71f66"></script>
+      <script src="../../../_static/documentation_options.js?v=a5bdbca4"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/js/theme.js"></script>
@@ -183,6 +183,7 @@
         <span class="c1"># extract tag &lt;script id="SIGI_STATE" type="application/json"&gt;{..}&lt;/script&gt;</span>
         <span class="c1"># extract json in the middle</span>
 
+        <span class="n">video_info</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="n">start</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">'&lt;script id="SIGI_STATE" type="application/json"&gt;'</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">start</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
             <span class="n">start</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="s1">'&lt;script id="SIGI_STATE" type="application/json"&gt;'</span><span class="p">)</span>
@@ -196,8 +197,9 @@
                 <span class="p">)</span>
 
             <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">])</span>
-            <span class="n">video_info</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"ItemModule"</span><span class="p">][</span><span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">]</span>
-        <span class="k">else</span><span class="p">:</span>
+            <span class="n">video_info</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ItemModule"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>
+
+        <span class="k">if</span> <span class="n">video_info</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1"># Try __UNIVERSAL_DATA_FOR_REHYDRATION__ next</span>
 
             <span class="c1"># extract tag &lt;script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json"&gt;{..}&lt;/script&gt;</span>
@@ -281,10 +283,12 @@
 
         <span class="n">cookies</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">get_session_cookies</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
 
-        <span class="n">h</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">headers</span>
-        <span class="n">h</span><span class="p">[</span><span class="s2">"range"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"bytes=0-"</span>
-        <span class="n">h</span><span class="p">[</span><span class="s2">"accept-encoding"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"identity;q=1, *;q=0"</span>
-        <span class="n">h</span><span class="p">[</span><span class="s2">"referer"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"https://www.tiktok.com/"</span>
+        <span class="n">h</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="o">**</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">headers</span> <span class="ow">or</span> <span class="p">{}),</span>
+            <span class="s2">"range"</span><span class="p">:</span> <span class="s2">"bytes=0-"</span><span class="p">,</span>
+            <span class="s2">"accept-encoding"</span><span class="p">:</span> <span class="s2">"identity;q=1, *;q=0"</span><span class="p">,</span>
+            <span class="s2">"referer"</span><span class="p">:</span> <span class="s2">"https://www.tiktok.com/"</span><span class="p">,</span>
+        <span class="p">}</span>
 
         <span class="k">if</span> <span class="n">stream</span><span class="p">:</span>
 
@@ -373,8 +377,10 @@
                 <span class="p">)</span>
 
             <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"comments"</span><span class="p">,</span> <span class="p">[]):</span>
-                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">comment</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span>
+                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">comment</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">,</span> <span class="n">video_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
                 <span class="n">found</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="k">if</span> <span class="n">found</span> <span class="o">&gt;=</span> <span class="n">count</span><span class="p">:</span>
+                    <span class="k">return</span>
 
             <span class="k">if</span> <span class="ow">not</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"has_more"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
                 <span class="k">return</span>
@@ -425,7 +431,9 @@
 
             <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"itemList"</span><span class="p">,</span> <span class="p">[]):</span>
                 <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span>
-                <span class="n">found</span> <span class="o">+=</span> <span class="mi">1</span></div>
+                <span class="n">found</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="k">if</span> <span class="n">found</span> <span class="o">&gt;=</span> <span class="n">count</span><span class="p">:</span>
+                    <span class="k">return</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
