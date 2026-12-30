@@ -1,5 +1,6 @@
 from __future__ import annotations
 from ..exceptions import *
+from ..helpers import _get_data
 from typing import TYPE_CHECKING, ClassVar, Iterator, Optional
 
 if TYPE_CHECKING:
@@ -79,6 +80,7 @@ class Sound:
         if resp is None:
             raise InvalidResponseException(resp, "TikTok returned an invalid response.")
 
+        _get_data(resp, "musicInfo")
         self.as_dict = resp
         self.__extract_from_data()
         return resp
@@ -130,13 +132,13 @@ class Sound:
                     resp, "TikTok returned an invalid response."
                 )
 
-            for video in resp.get("itemList", []):
+            for video in _get_data(resp, "itemList", found) or []:
                 yield self.parent.video(data=video)
                 found += 1
                 if found >= count:
                     return
 
-            if not resp.get("hasMore", False):
+            if not found or not resp.get("hasMore", False):
                 return
 
             cursor = resp.get("cursor")
@@ -160,7 +162,7 @@ class Sound:
                 self.cover_large = data.get("musicInfo").get("music").get("coverLarge")
                 self.duration = data.get("musicInfo").get("music").get("duration")
 
-        if "music" in keys:
+        if data.get("music"):
             self.title = data.get("music").get("title")
             self.id = data.get("music").get("id")
             self.original = data.get("music").get("original")
@@ -171,7 +173,7 @@ class Sound:
         if "stats" in keys:
             self.stats = data.get("stats")
 
-        if getattr(self, "id", None) is None:
+        if getattr(self, "id", None) is None and "liveRoomInfo" not in keys:
             Sound.parent.logger.error(f"Failed to create Sound with data: {data}\n")
 
     def __repr__(self):

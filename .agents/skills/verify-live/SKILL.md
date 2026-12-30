@@ -40,7 +40,7 @@ git worktree remove ../tiktok-api-main
 | `runaway` | The method kept asking for pages. The script stops a check after 10 requests |
 | `leak` | `video.bytes()` changed the shared session headers |
 | `timeout` | One request had no answer within a minute. `video.info()` and `video.bytes()` have only the 30 minute run limit |
-| `error` | The method failed, sent the wrong id or got no usable data. An exception has its traceback in the terminal |
+| `error` | The method failed, sent the wrong id, got no usable data or returned items without a key field such as `user_id`. An exception has its traceback in the terminal |
 | `did not run` | Setup failed, an earlier check closed the page, the captcha was not solved or the run reached its 30 minute limit. The terminal says which |
 
 Versions run at the same time, each in its own window. Compare them within one run only. TikTok sends different page sizes from one request to the next, so a single `ok` on the old version does not mean the bug is gone.

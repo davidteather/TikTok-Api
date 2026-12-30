@@ -2,45 +2,25 @@ from __future__ import annotations
 
 import pytest
 
+from TikTokApi.exceptions import InvalidResponseException
+
+from .conftest import load
+
 
 def make_video(i: int) -> dict:
-    return {
-        "id": f"video{i}",
-        "createTime": 1700000000,
-        "stats": {},
-        "author": "someuser",
-        "challenges": [],
-        "music": {"id": f"sound{i}"},
-    }
+    return {**load("user_videos")["itemList"][0], "id": f"video{i}"}
 
 
 def make_comment(i: int) -> dict:
-    return {
-        "cid": f"comment{i}",
-        "text": f"comment body {i}",
-        "user": {"uid": "1", "unique_id": "commenter", "sec_uid": "s1"},
-        "digg_count": 0,
-    }
+    return {**load("video_comments")["comments"][0], "cid": f"comment{i}"}
 
 
 def make_playlist_item(i: int) -> dict:
-    return {
-        "id": f"playlist{i}",
-        "name": f"Playlist {i}",
-        "videoCount": 5,
-        "creator": {"id": "1", "secUid": "s1", "uniqueId": "creator"},
-        "cover": "https://example.com/cover.jpg",
-    }
+    return {**load("user_playlists")["playList"][0], "id": f"playlist{i}"}
 
 
 def make_search_user(i: int) -> dict:
-    return {
-        "user_info": {
-            "sec_uid": f"sec{i}",
-            "user_id": f"id{i}",
-            "unique_id": f"user{i}",
-        }
-    }
+    return load("search_users")["user_list"][0]
 
 
 ENDPOINTS = {
@@ -146,3 +126,53 @@ async def test_stops_before_count_when_has_more_is_false(api_with_fake_request):
 
     assert len(results) == 1
     assert fake.call_count == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("endpoint", ENDPOINTS)
+@pytest.mark.parametrize("items", [None, [], "absent"])
+async def test_first_page_without_items_ends_the_list(
+    api_with_fake_request, endpoint, items
+):
+    api, set_pages = api_with_fake_request
+    call, items_key, _ = ENDPOINTS[endpoint]
+    page = {"hasMore": True, "has_more": True, "cursor": 5}
+    if items != "absent":
+        page[items_key] = items
+    fake = set_pages([page])
+
+    assert [item async for item in call(api, 7)] == []
+    assert fake.call_count == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("endpoint", [e for e in ENDPOINTS if "related" not in e])
+@pytest.mark.parametrize("items", [None, []])
+async def test_later_page_without_items_is_skipped(
+    api_with_fake_request, endpoint, items
+):
+    api, set_pages = api_with_fake_request
+    call, items_key, make_item = ENDPOINTS[endpoint]
+    pages = [[make_item(0)], items, [make_item(1)]]
+    set_pages([{items_key: p, "hasMore": True, "has_more": True} for p in pages])
+
+    assert len([item async for item in call(api, 2)]) == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("endpoint", ENDPOINTS)
+async def test_error_code_is_raised(api_with_fake_request, endpoint):
+    api, set_pages = api_with_fake_request
+    set_pages([{"status_code": 5}])
+    with pytest.raises(InvalidResponseException) as error:
+        [item async for item in ENDPOINTS[endpoint][0](api, 7)]
+    assert error.value.error_code == 5
+
+
+@pytest.mark.asyncio
+async def test_related_videos_skips_repeats(api_with_fake_request):
+    api, set_pages = api_with_fake_request
+    pages = [[0, 0, 1], [1, 2], [2, 0]]
+    set_pages([{"itemList": [make_video(n) for n in page]} for page in pages])
+    videos = [v.id async for v in api.video(id="1").related_videos(count=10)]
+    assert videos == [make_video(n)["id"] for n in range(3)]

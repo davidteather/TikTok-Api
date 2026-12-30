@@ -29,6 +29,12 @@ PLAYLIST_ID = "7281443725770476321"
 CAPTCHA = "[class*='captcha' i], [id*='captcha' i]"
 DIALOG = "[role='dialog'], [class*='modal' i], tiktok-cookie-banner"
 DISMISS = ["Skip", "Not now", "Maybe later", "Decline optional cookies", "Close"]
+KEY_FIELDS = {
+    "User": ["user_id", "sec_uid", "username"],
+    "Video": ["id", "author", "create_time"],
+    "Comment": ["id", "text", "author"],
+    "Playlist": ["id", "name", "creator"],
+}
 REQUEST_TIMEOUT = 60
 MAX_REQUESTS = 10
 PERSON_TIMEOUT = 900
@@ -80,12 +86,17 @@ class Checks:
 
     async def _take(self, items, count):
         found = 0
+        missing = set()
         try:
             async for item in items:
                 self._record(item)
+                fields = KEY_FIELDS.get(type(item).__name__, [])
+                missing.update(f for f in fields if getattr(item, f, None) is None)
                 found += 1
         except TooManyRequests:
             return f"runaway: {found} of {count}, stopped at {MAX_REQUESTS} requests"
+        if missing:
+            return f"error: missing {', '.join(sorted(missing))}"
         verdict = "ok" if found == count else "over" if found > count else "short"
         return f"{verdict}: {found} of {count} in {len(self.calls)} request(s)"
 

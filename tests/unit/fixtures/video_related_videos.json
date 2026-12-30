@@ -1,0 +1,678 @@
+{
+ "cursor": "1120",
+ "extra": {
+  "fatal_item_ids": [],
+  "logid": "text559",
+  "now": 7
+ },
+ "itemList": [
+  {
+   "AIGCDescription": "",
+   "CategoryType": 7,
+   "IsHDBitrate": false,
+   "ShowAIGC": true,
+   "author": {
+    "avatarLarger": "https://example.com/560",
+    "avatarMedium": "https://example.com/561",
+    "avatarThumb": "https://example.com/562",
+    "commentSetting": 0,
+    "downloadSetting": 0,
+    "duetSetting": 0,
+    "ftc": false,
+    "id": "1563",
+    "isADVirtual": false,
+    "isEmbedBanned": false,
+    "nickname": "text564",
+    "openFavorite": false,
+    "privateAccount": false,
+    "relation": 0,
+    "secUid": "text565",
+    "secret": false,
+    "shortDramaCreator": {},
+    "signature": "text566",
+    "stitchSetting": 0,
+    "uniqueId": "text567",
+    "verified": true
+   },
+   "authorStats": {
+    "diggCount": 7,
+    "followerCount": 7,
+    "followingCount": 7,
+    "friendCount": 0,
+    "heart": 7,
+    "heartCount": 7,
+    "videoCount": 7
+   },
+   "authorStatsV2": {
+    "diggCount": "1568",
+    "followerCount": "1569",
+    "followingCount": "1570",
+    "friendCount": "1004",
+    "heart": "1571",
+    "heartCount": "1571",
+    "videoCount": "1572"
+   },
+   "backendSourceEventTracking": "text573",
+   "challenges": [
+    {
+     "coverLarger": "",
+     "coverMedium": "",
+     "coverThumb": "",
+     "desc": "",
+     "id": "1574",
+     "profileLarger": "",
+     "profileMedium": "",
+     "profileThumb": "",
+     "title": "text575"
+    }
+   ],
+   "collected": false,
+   "contents": [
+    {
+     "desc": "text576",
+     "textExtra": [
+      {
+       "awemeId": "",
+       "end": 7,
+       "hashtagName": "",
+       "isCommerce": false,
+       "secUid": "text577",
+       "start": 7,
+       "subType": 0,
+       "type": 0,
+       "userId": "1578",
+       "userUniqueId": "text579"
+      },
+      {
+       "awemeId": "",
+       "end": 7,
+       "hashtagName": "text575",
+       "isCommerce": false,
+       "start": 7,
+       "subType": 0,
+       "type": 1
+      }
+     ]
+    }
+   ],
+   "createTime": 1700000000,
+   "desc": "text576",
+   "digged": false,
+   "diversificationId": 7,
+   "duetDisplay": 0,
+   "duetEnabled": true,
+   "forFriend": false,
+   "id": "1580",
+   "isAd": false,
+   "isProhibited": false,
+   "isReviewing": false,
+   "itemCommentStatus": 0,
+   "item_control": {
+    "can_repost": true
+   },
+   "music": {
+    "authorName": "text564",
+    "coverLarge": "https://example.com/560",
+    "coverMedium": "https://example.com/561",
+    "coverThumb": "https://example.com/562",
+    "duration": 7,
+    "id": "1581",
+    "isCopyrighted": false,
+    "is_commerce_music": true,
+    "is_unlimited_music": false,
+    "original": true,
+    "playUrl": "https://example.com/582",
+    "private": false,
+    "shoot_duration": 7,
+    "title": "text88",
+    "tt2dsp": {}
+   },
+   "officalItem": false,
+   "originalItem": false,
+   "penaltyContext": {
+    "arb_content_safety_status": 7,
+    "aweme_type": 0,
+    "conclu_calculated_time": 7,
+    "conclu_lifecycle_reason": 7,
+    "conclu_lifecycle_status": 7,
+    "conclu_refine_reason": 7,
+    "display_penalty_type": 0,
+    "display_policy": 0,
+    "display_ui_type": 0,
+    "ec_global_verdict": 1,
+    "is_visitor_owner": false,
+    "reviewed": 0,
+    "status": 7,
+    "tns_status": 7,
+    "video_status": 7
+   },
+   "privateItem": false,
+   "secret": false,
+   "shareEnabled": true,
+   "stats": {
+    "collectCount": 7,
+    "commentCount": 7,
+    "diggCount": 7,
+    "playCount": 7,
+    "shareCount": 7
+   },
+   "statsV2": {
+    "collectCount": "1583",
+    "commentCount": "1584",
+    "diggCount": "1585",
+    "playCount": "1586",
+    "repostCount": "1004",
+    "shareCount": "1587"
+   },
+   "stickersOnItem": [
+    {
+     "stickerText": [
+      "text588"
+     ],
+     "stickerType": 7
+    }
+   ],
+   "stitchDisplay": 0,
+   "stitchEnabled": true,
+   "textExtra": [
+    {
+     "awemeId": "",
+     "end": 7,
+     "hashtagName": "",
+     "isCommerce": false,
+     "secUid": "text577",
+     "start": 7,
+     "subType": 0,
+     "type": 0,
+     "userId": "1578",
+     "userUniqueId": "text579"
+    },
+    {
+     "awemeId": "",
+     "end": 7,
+     "hashtagName": "text575",
+     "isCommerce": false,
+     "start": 7,
+     "subType": 0,
+     "type": 1
+    }
+   ],
+   "textLanguage": "text53",
+   "textTranslatable": true,
+   "video": {
+    "PlayAddrStruct": {
+     "DataSize": 7,
+     "FileCs": "text589",
+     "FileHash": "text590",
+     "Height": 7,
+     "Uri": "text591",
+     "UrlKey": "text592",
+     "UrlList": [
+      "https://example.com/593",
+      "https://example.com/594"
+     ],
+     "Width": 7
+    },
+    "VQScore": "1595",
+    "bitrate": 7,
+    "bitrateInfo": [
+     {
+      "Bitrate": 7,
+      "BitrateFPS": 7,
+      "CodecType": "text71",
+      "Format": "text62",
+      "GearName": "text178",
+      "MVMAF": "text596",
+      "PlayAddr": {
+       "DataSize": 7,
+       "FileCs": "text589",
+       "FileHash": "text590",
+       "Height": 7,
+       "Uri": "text591",
+       "UrlKey": "text592",
+       "UrlList": [
+        "https://example.com/593",
+        "https://example.com/594"
+       ],
+       "Width": 7
+      },
+      "QualityType": 7,
+      "VideoExtra": "text597"
+     },
+     {
+      "Bitrate": 7,
+      "BitrateFPS": 7,
+      "CodecType": "text61",
+      "Format": "text62",
+      "GearName": "text63",
+      "MVMAF": "text598",
+      "PlayAddr": {
+       "DataSize": 7,
+       "FileCs": "text599",
+       "FileHash": "text600",
+       "Height": 7,
+       "Uri": "text591",
+       "UrlKey": "text601",
+       "UrlList": [
+        "https://example.com/602",
+        "https://example.com/603"
+       ],
+       "Width": 7
+      },
+      "QualityType": 7,
+      "VideoExtra": "text604"
+     }
+    ],
+    "claInfo": {
+     "captionInfos": [
+      {
+       "captionFormat": "text219",
+       "claSubtitleID": "1605",
+       "expire": "1606",
+       "isAutoGen": true,
+       "isOriginalCaption": true,
+       "language": "text222",
+       "languageCode": "text53",
+       "languageID": "1006",
+       "subID": "1607",
+       "subtitleType": "1224",
+       "translationType": "1004",
+       "url": "https://example.com/608",
+       "urlList": [
+        "https://example.com/608",
+        "https://example.com/608"
+       ],
+       "variant": "text298"
+      }
+     ],
+     "captionsType": 1,
+     "enableAutoCaption": true,
+     "hasOriginalAudio": true,
+     "originalLanguageInfo": {
+      "canTranslateRealTimeNoCheck": true,
+      "language": "text222",
+      "languageCode": "text53",
+      "languageID": "1006"
+     }
+    },
+    "codecType": "text71",
+    "cover": "https://example.com/609",
+    "definition": "text189",
+    "downloadAddr": "https://example.com/610",
+    "duration": 7,
+    "dynamicCover": "https://example.com/611",
+    "encodeUserTag": "",
+    "encodedType": "text78",
+    "format": "text62",
+    "height": 7,
+    "id": "1580",
+    "originCover": "https://example.com/612",
+    "playAddr": "https://example.com/593",
+    "ratio": "text189",
+    "size": 7,
+    "subtitleInfos": [
+     {
+      "Format": "text219",
+      "LanguageCodeName": "text222",
+      "LanguageID": "1006",
+      "Size": 7,
+      "Source": "text230",
+      "Url": "https://example.com/608",
+      "UrlExpire": 7,
+      "Version": "text302"
+     }
+    ],
+    "videoID": "text591",
+    "videoQuality": "text78",
+    "volumeInfo": {
+     "Loudness": 0.5,
+     "Peak": 1
+    },
+    "width": 7,
+    "zoomCover": {
+     "240": "https://example.com/613",
+     "480": "https://example.com/614",
+     "720": "https://example.com/615",
+     "960": "https://example.com/616"
+    }
+   }
+  },
+  {
+   "AIGCDescription": "",
+   "CategoryType": 7,
+   "IsHDBitrate": false,
+   "ShowAIGC": true,
+   "author": {
+    "avatarLarger": "https://example.com/560",
+    "avatarMedium": "https://example.com/561",
+    "avatarThumb": "https://example.com/562",
+    "commentSetting": 0,
+    "downloadSetting": 0,
+    "duetSetting": 0,
+    "ftc": false,
+    "id": "1563",
+    "isADVirtual": false,
+    "isEmbedBanned": false,
+    "nickname": "text564",
+    "openFavorite": false,
+    "privateAccount": false,
+    "relation": 0,
+    "secUid": "text565",
+    "secret": false,
+    "shortDramaCreator": {},
+    "signature": "text566",
+    "stitchSetting": 0,
+    "uniqueId": "text567",
+    "verified": true
+   },
+   "authorStats": {
+    "diggCount": 7,
+    "followerCount": 7,
+    "followingCount": 7,
+    "friendCount": 0,
+    "heart": 7,
+    "heartCount": 7,
+    "videoCount": 7
+   },
+   "authorStatsV2": {
+    "diggCount": "1568",
+    "followerCount": "1569",
+    "followingCount": "1570",
+    "friendCount": "1004",
+    "heart": "1571",
+    "heartCount": "1571",
+    "videoCount": "1572"
+   },
+   "backendSourceEventTracking": "text573",
+   "challenges": [
+    {
+     "coverLarger": "",
+     "coverMedium": "",
+     "coverThumb": "",
+     "desc": "",
+     "id": "1574",
+     "profileLarger": "",
+     "profileMedium": "",
+     "profileThumb": "",
+     "title": "text575"
+    }
+   ],
+   "collected": false,
+   "contents": [
+    {
+     "desc": "text617",
+     "textExtra": [
+      {
+       "awemeId": "",
+       "end": 7,
+       "hashtagName": "",
+       "isCommerce": false,
+       "secUid": "text577",
+       "start": 7,
+       "subType": 0,
+       "type": 0,
+       "userId": "1578",
+       "userUniqueId": "text579"
+      },
+      {
+       "awemeId": "",
+       "end": 7,
+       "hashtagName": "text575",
+       "isCommerce": false,
+       "start": 7,
+       "subType": 0,
+       "type": 1
+      }
+     ]
+    }
+   ],
+   "createTime": 1700000000,
+   "desc": "text617",
+   "digged": false,
+   "diversificationId": 7,
+   "duetDisplay": 0,
+   "duetEnabled": true,
+   "forFriend": false,
+   "id": "1618",
+   "isAd": false,
+   "isProhibited": false,
+   "isReviewing": false,
+   "itemCommentStatus": 0,
+   "item_control": {
+    "can_repost": true
+   },
+   "music": {
+    "authorName": "text564",
+    "coverLarge": "https://example.com/560",
+    "coverMedium": "https://example.com/561",
+    "coverThumb": "https://example.com/562",
+    "duration": 7,
+    "id": "1619",
+    "isCopyrighted": false,
+    "is_commerce_music": true,
+    "is_unlimited_music": false,
+    "original": true,
+    "playUrl": "https://example.com/620",
+    "private": false,
+    "shoot_duration": 7,
+    "title": "text88",
+    "tt2dsp": {}
+   },
+   "officalItem": false,
+   "originalItem": false,
+   "penaltyContext": {
+    "arb_content_safety_status": 7,
+    "aweme_type": 0,
+    "conclu_calculated_time": 7,
+    "conclu_lifecycle_reason": 7,
+    "conclu_lifecycle_status": 7,
+    "conclu_refine_reason": 7,
+    "display_penalty_type": 0,
+    "display_policy": 0,
+    "display_ui_type": 0,
+    "ec_global_verdict": 1,
+    "is_visitor_owner": false,
+    "reviewed": 0,
+    "status": 7,
+    "tns_status": 7,
+    "video_status": 7
+   },
+   "privateItem": false,
+   "secret": false,
+   "shareEnabled": true,
+   "stats": {
+    "collectCount": 7,
+    "commentCount": 7,
+    "diggCount": 7,
+    "playCount": 7,
+    "shareCount": 7
+   },
+   "statsV2": {
+    "collectCount": "1621",
+    "commentCount": "1622",
+    "diggCount": "1623",
+    "playCount": "1624",
+    "repostCount": "1004",
+    "shareCount": "1625"
+   },
+   "stickersOnItem": [
+    {
+     "stickerText": [
+      "text626"
+     ],
+     "stickerType": 7
+    }
+   ],
+   "stitchDisplay": 0,
+   "stitchEnabled": true,
+   "textExtra": [
+    {
+     "awemeId": "",
+     "end": 7,
+     "hashtagName": "",
+     "isCommerce": false,
+     "secUid": "text577",
+     "start": 7,
+     "subType": 0,
+     "type": 0,
+     "userId": "1578",
+     "userUniqueId": "text579"
+    },
+    {
+     "awemeId": "",
+     "end": 7,
+     "hashtagName": "text575",
+     "isCommerce": false,
+     "start": 7,
+     "subType": 0,
+     "type": 1
+    }
+   ],
+   "textLanguage": "text53",
+   "textTranslatable": true,
+   "video": {
+    "PlayAddrStruct": {
+     "DataSize": 7,
+     "FileCs": "text627",
+     "FileHash": "text628",
+     "Height": 7,
+     "Uri": "text629",
+     "UrlKey": "text630",
+     "UrlList": [
+      "https://example.com/631",
+      "https://example.com/632"
+     ],
+     "Width": 7
+    },
+    "VQScore": "1633",
+    "bitrate": 7,
+    "bitrateInfo": [
+     {
+      "Bitrate": 7,
+      "BitrateFPS": 7,
+      "CodecType": "text71",
+      "Format": "text62",
+      "GearName": "text178",
+      "MVMAF": "text634",
+      "PlayAddr": {
+       "DataSize": 7,
+       "FileCs": "text627",
+       "FileHash": "text628",
+       "Height": 7,
+       "Uri": "text629",
+       "UrlKey": "text630",
+       "UrlList": [
+        "https://example.com/631",
+        "https://example.com/632"
+       ],
+       "Width": 7
+      },
+      "QualityType": 7,
+      "VideoExtra": "text635"
+     },
+     {
+      "Bitrate": 7,
+      "BitrateFPS": 7,
+      "CodecType": "text71",
+      "Format": "text62",
+      "GearName": "text636",
+      "MVMAF": "text637",
+      "PlayAddr": {
+       "DataSize": 7,
+       "FileCs": "text638",
+       "FileHash": "text639",
+       "Height": 7,
+       "Uri": "text629",
+       "UrlKey": "text640",
+       "UrlList": [
+        "https://example.com/641",
+        "https://example.com/642"
+       ],
+       "Width": 7
+      },
+      "QualityType": 7,
+      "VideoExtra": "text643"
+     }
+    ],
+    "claInfo": {
+     "captionInfos": [
+      {
+       "captionFormat": "text219",
+       "claSubtitleID": "1644",
+       "expire": "1606",
+       "isAutoGen": true,
+       "isOriginalCaption": true,
+       "language": "text222",
+       "languageCode": "text53",
+       "languageID": "1006",
+       "subID": "1645",
+       "subtitleType": "1224",
+       "translationType": "1004",
+       "url": "https://example.com/646",
+       "urlList": [
+        "https://example.com/646",
+        "https://example.com/646"
+       ],
+       "variant": "text298"
+      }
+     ],
+     "captionsType": 1,
+     "enableAutoCaption": true,
+     "hasOriginalAudio": true,
+     "originalLanguageInfo": {
+      "canTranslateRealTimeNoCheck": true,
+      "language": "text222",
+      "languageCode": "text53",
+      "languageID": "1006"
+     }
+    },
+    "codecType": "text71",
+    "cover": "https://example.com/647",
+    "definition": "text189",
+    "downloadAddr": "https://example.com/648",
+    "duration": 7,
+    "dynamicCover": "https://example.com/649",
+    "encodeUserTag": "",
+    "encodedType": "text78",
+    "format": "text62",
+    "height": 7,
+    "id": "1618",
+    "originCover": "https://example.com/650",
+    "playAddr": "https://example.com/631",
+    "ratio": "text189",
+    "size": 7,
+    "subtitleInfos": [
+     {
+      "Format": "text219",
+      "LanguageCodeName": "text222",
+      "LanguageID": "1006",
+      "Size": 7,
+      "Source": "text230",
+      "Url": "https://example.com/646",
+      "UrlExpire": 7,
+      "Version": "text302"
+     }
+    ],
+    "videoID": "text629",
+    "videoQuality": "text78",
+    "volumeInfo": {
+     "Loudness": 0.5,
+     "Peak": 1
+    },
+    "width": 7,
+    "zoomCover": {
+     "240": "https://example.com/651",
+     "480": "https://example.com/652",
+     "720": "https://example.com/653",
+     "960": "https://example.com/654"
+    }
+   }
+  }
+ ],
+ "log_pb": {
+  "impr_id": "text559"
+ },
+ "statusCode": 0,
+ "status_code": 0,
+ "status_msg": ""
+}

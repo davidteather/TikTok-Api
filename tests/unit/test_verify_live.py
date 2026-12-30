@@ -46,6 +46,12 @@ async def test_take_compares_items_with_count(checks, found, verdict):
 
 
 @pytest.mark.asyncio
+async def test_take_fails_when_a_key_field_is_missing(checks):
+    User = type("User", (Item,), {"sec_uid": "s", "username": "u", "user_id": None})
+    assert await checks._take(stream([User()]), 1) == "error: missing user_id"
+
+
+@pytest.mark.asyncio
 async def test_take_reports_endless_paging(checks):
     result = await checks._take(stream([Item()], verify_live.TooManyRequests()), 3)
     assert result == "runaway: 1 of 3, stopped at 10 requests"

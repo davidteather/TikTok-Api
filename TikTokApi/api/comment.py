@@ -4,6 +4,7 @@ from typing import ClassVar, AsyncIterator, Optional
 from typing import TYPE_CHECKING, ClassVar, Optional
 
 from TikTokApi.exceptions import InvalidResponseException
+from TikTokApi.helpers import _get_data
 
 if TYPE_CHECKING:
     from ..tiktok import TikTokApi
@@ -49,7 +50,9 @@ class Comment:
 
         usr = self.as_dict["user"]
         self.author = self.parent.user(
-            user_id=usr["uid"], username=usr["unique_id"], sec_uid=usr["sec_uid"]
+            user_id=usr["uid"],
+            username=usr.get("unique_id"),
+            sec_uid=usr["sec_uid"],
         )
         self.likes_count = self.as_dict["digg_count"]
 
@@ -96,13 +99,13 @@ class Comment:
                     resp, "TikTok returned an invalid response."
                 )
 
-            for comment in resp.get("comments", []):
+            for comment in _get_data(resp, "comments", found) or []:
                 yield self.parent.comment(data=comment, video_id=self.video_id)
                 found += 1
                 if found >= count:
                     return
 
-            if not resp.get("has_more", False):
+            if not found or not resp.get("has_more", False):
                 return
 
             cursor = resp.get("cursor")

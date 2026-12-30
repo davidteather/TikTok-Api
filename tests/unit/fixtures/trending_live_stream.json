@@ -1,0 +1,86 @@
+{
+ "itemList": [
+  {
+   "CategoryType": 7,
+   "containerType": 7,
+   "createTime": 1700000000,
+   "desc": "",
+   "digged": false,
+   "forFriend": false,
+   "id": "",
+   "itemCommentStatus": 0,
+   "liveRoomInfo": {
+    "coverUrl": "https://example.com/767",
+    "followStatus": 0,
+    "fypRoomTag": {
+     "sub_tag": [
+      {
+       "content": "",
+       "da_info": "",
+       "id": 0,
+       "recommond_info": "",
+       "style": 0
+      }
+     ],
+     "tag": [
+      {
+       "content": "text768",
+       "da_info": "",
+       "id": 7,
+       "recommond_info": "",
+       "style": 1
+      }
+     ]
+    },
+    "landscape": 7,
+    "likeCount": 7,
+    "liveRoomStats": {
+     "userCount": 7
+    },
+    "liveSubOnly": 0,
+    "liveUrl": "",
+    "mode": 0,
+    "ownerInfo": {
+     "UserStoryStatus": 0,
+     "avatarLarger": "https://example.com/769",
+     "avatarMedium": "https://example.com/770",
+     "avatarThumb": "https://example.com/771",
+     "ftc": false,
+     "id": "1772",
+     "nickname": "text773",
+     "openFavorite": false,
+     "privateAccount": false,
+     "relation": 0,
+     "secret": false,
+     "signature": "",
+     "uniqueId": "text774",
+     "verified": false
+    },
+    "previewCommentInfo": {
+     "comment_list": [
+      {
+       "content": "text775",
+       "id": 7,
+       "item_type": 7
+      }
+     ],
+     "expire_time": 0,
+     "polling_interval": 0,
+     "title": "text776"
+    },
+    "roomID": "1777",
+    "shareCount": 7,
+    "status": 7,
+    "streamData": "https://example.com/778",
+    "title": "text779"
+   },
+   "officalItem": false,
+   "originalItem": false,
+   "privateItem": false,
+   "secret": false
+  }
+ ],
+ "hasMore": false,
+ "statusCode": 0,
+ "status_code": 0
+}
