@@ -1,0 +1,131 @@
+---
+myst:
+  html_meta:
+    description: Read users, videos, comments, hashtags, sounds and playlists with TikTokApi, use the raw data and download videos.
+---
+
+# Read data
+
+The snippets on this page need an open session. Put them where the comment is, or copy a complete script from [Examples](examples.md). In a notebook, replace the last line with `await main()`.
+
+```python
+import asyncio
+
+from TikTokApi import TikTokApi
+
+
+async def main():
+    async with TikTokApi() as api:
+        await api.create_sessions(num_sessions=1, sleep_after=3)
+        # snippets go here
+
+
+asyncio.run(main())
+```
+
+## Users
+
+```python
+user = api.user(username="therock")
+data = await user.info()
+
+async for video in user.videos(count=30):
+    print(video.id)
+
+async for playlist in user.playlists(count=10):
+    print(playlist.name)
+```
+
+`user.liked()` needs an account with public likes. Most accounts keep them private, which gives no videos. They are public when `data["userInfo"]["user"]["openFavorite"]` is true.
+
+## Videos and comments
+
+```python
+video = api.video(url="https://www.tiktok.com/@davidteathercodes/video/7074717081563942186")
+data = await video.info()
+
+async for comment in video.comments(count=30):
+    print(comment.author.username, comment.text)
+
+    async for reply in comment.replies(count=5):
+        print("  ", reply.text)
+```
+
+Create sessions before you call `api.video(url=...)`, because it uses one to look up the ID.
+
+## Download a video
+
+```python
+video = api.video(url="https://www.tiktok.com/@davidteathercodes/video/7074717081563942186")
+await video.info()
+
+with open("video.mp4", "wb") as f:
+    f.write(await video.bytes())
+```
+
+`bytes()` needs the video's data, so call `info()` first. You can skip that for videos you got from another method, such as `user.videos()`.
+
+## Hashtags, sounds and playlists
+
+```python
+async for video in api.hashtag(name="funny").videos(count=30):
+    print(video.id)
+
+async for video in api.sound(id="7016547803243022337").videos(count=30):
+    print(video.id)
+
+async for video in api.playlist(id="7426714779919797038").videos(count=30):
+    print(video.id)
+```
+
+## Get every field
+
+Attributes like `video.stats` cover the common fields. Users you get from a search, a video or a comment have only basic fields until you call `await user.info()`. Everything TikTok sent for an item is in its `as_dict`:
+
+```python
+print(video.as_dict["desc"])
+```
+
+Here is [an example of a full video](https://gist.github.com/davidteather/7c30780bbc30772ba11ec9e0b909e99d). TikTok changes these fields without notice, so use `.get()` for fields that might be missing.
+
+`video.stats` has `playCount`, `diggCount` (likes), `commentCount` and `shareCount`. The values can be text, so convert them with `int()`.
+
+## Save to a table
+
+This needs `pip install pandas`.
+
+```python
+import pandas as pd
+
+rows = []
+async for video in api.hashtag(name="funny").videos(count=100):
+    rows.append({
+        "id": video.id,
+        "created": video.create_time,
+        "author": video.author.username,
+        "description": video.as_dict.get("desc"),
+        "plays": int(video.stats["playCount"]),
+        "likes": int(video.stats["diggCount"]),
+    })
+
+pd.DataFrame(rows).to_csv("videos.csv", index=False)
+```
+
+`create_time` is in your computer's time zone. For a comment's date, use `comment.as_dict["create_time"]`, which is in seconds since 1970 (UTC).
+
+## Know the limits of the data
+
+- **It is not a complete list or a random sample.** TikTok decides what to return and in what order.
+- **Two runs can differ**, even with the same code.
+- **Counts such as plays and likes are from the moment you asked.** Save the date you collected them.
+
+## Count and cursor
+
+- `count` is the most items you get. You may get fewer.
+- `cursor` is TikTok's own value for the next page. Its format depends on the endpoint and can change, so leave it alone and raise `count` to get more. `video.related_videos()` accepts it but ignores it.
+
+You can't resume a loop where it stopped, because these methods don't tell you the cursor they reached. Start again and skip the IDs you already saved. If you need the cursor, use `make_request()`.
+
+## Call other endpoints
+
+`make_request()` sends a request to any TikTok web address that returns JSON. TikTok's page signs the request, so leave `msToken` and `X-Bogus` out of `params`. End the URL with a slash, such as `/api/recommend/item_list/`, and put everything after it in `params`. Without the slash the request isn't signed, and TikTok sends nothing back. Use it when there is no method for what you need. If TikTok answers with an error, you get that answer back instead of an exception, so check its `status_code` or `statusCode`. Anything other than 0 is an error. [Search videos by keyword](examples.md#search-videos-by-keyword) is a full example.

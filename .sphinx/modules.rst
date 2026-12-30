@@ -1,5 +1,8 @@
+:orphan:
+
 TikTokApi
 =========
+
 .. toctree::
    :maxdepth: 4
 

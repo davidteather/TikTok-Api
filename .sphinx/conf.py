@@ -6,14 +6,18 @@
 # -- Project information -----------------------------------------------------
 # https://www.sphinx-doc.org/en/main/usage/configuration.html#project-information
 
+import json
+import re
 import sys
 import os
+
+from docutils import nodes
 
 sys.path.insert(0, os.path.abspath("../."))
 sys.path.insert(0, os.path.abspath(".."))
 sys.path.insert(0, os.path.abspath("../.."))
 
-project = "TikTokAPI"
+project = "TikTokApi"
 copyright = "2025, David Teather"
 author = "David Teather"
 release = "v7.4.0"
@@ -28,18 +32,111 @@ extensions = [
     "sphinx.ext.githubpages",
     "sphinx.ext.napoleon",
     "myst_parser",
+    "sphinx_copybutton",
+    "sphinx_llm.txt",
 ]
 
 templates_path = ["_templates"]
-exclude_patterns = ["docs", "Thumbs.db", ".DS_Store"]
+exclude_patterns = ["docs", "README.md", "Thumbs.db", ".DS_Store"]
 
 napoleon_google_docstring = True
+
+add_module_names = False
+autodoc_member_order = "bysource"
+autodoc_default_options = {"exclude-members": "parent"}
+
+myst_heading_anchors = 3
+myst_enable_extensions = ["colon_fence", "deflist"]
+smartquotes = False
+markdown_anchor_signatures = True
+
+llms_txt_full_build = True
+llms_txt_description = (
+    "Unofficial Python library that reads public TikTok data: users, videos, "
+    "comments, hashtags, sounds, playlists, user search and trending."
+)
+llms_txt_details = f"""
+- These docs describe TikTokApi {release}. In 7.3.8 and earlier, most requests come back empty.
+- Install with `pip install TikTokApi`, then `python -m playwright install chromium`. Python 3.9 or later.
+- Read-only. It cannot post, log in or read private data.
+- Everything is async. Call `await api.create_sessions(...)` inside `async with TikTokApi() as api:` before any request.
+- Methods that return many items are async generators. Use `async for`, never `await` or a plain `for`.
+- `info()`, `bytes()` and `make_request()` are coroutines. Use `await`.
+- A user, video, hashtag, sound or playlist that does not exist raises `InvalidResponseException`.
+- Call `await video.info()` before `await video.bytes()`, unless another method returned the video.
+- `api.video(url=...)`, `video.info()` and `video.bytes()` do not go through the session proxy.
+- There is no `api.search.videos()`. See the Examples page for video search with `make_request()`.
+- An `ms_token` is optional. TikTok's page signs requests, so never add `msToken` or `X-Bogus` to `params`.
+- `EmptyResponseException`, or a loop with no items, usually means TikTok refused the request, not a mistake in the calling code. Results vary between runs. Keep the default browser. See the Troubleshooting page.
+"""
+llms_txt_nested_enabled = False
+llms_txt_preserve_unknown_nodes = False
+llms_txt_suppress_unknown_node_warnings = ["meta"]
+llms_txt_exclude = ["TikTokApi.stealth", "modules"]
 
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/main/usage/configuration.html#options-for-html-output
 
-html_theme = "sphinx_rtd_theme"
+html_theme = "shibuya"
+html_title = "TikTokApi"
 html_baseurl = "https://davidteather.github.io/TikTok-Api/"
+html_static_path = ["_static"]
+html_extra_path = ["_redirects"]
+html_css_files = ["custom.css"]
+html_js_files = ["legacy-anchors.js", "a11y.js"]
+html_context = {
+    "source_type": "github",
+    "source_user": "davidteather",
+    "source_repo": "TikTok-Api",
+    "source_docs_path": "/.sphinx/",
+}
+html_theme_options = {
+    "accent_color": "blue",
+    "github_url": "https://github.com/davidteather/TikTok-Api",
+    "discord_url": "https://discord.gg/yyPhbfma6f",
+    "globaltoc_expand_depth": 1,
+    "open_in_perplexity": False,
+    "nav_links": [
+        {"title": "Quick start", "url": "quickstart"},
+        {"title": "Examples", "url": "examples"},
+        {"title": "API reference", "url": "TikTokApi.api"},
+        {"title": "Troubleshooting", "url": "troubleshooting"},
+    ],
+}
 
 source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
+
+
+def sponsors_as_markdown(app, doctree):
+    if not app.tags.has("agent"):
+        return
+    for raw in doctree.findall(nodes.raw):
+        links = re.findall(r'<a href="([^"]+)".*?alt="([^"]+)">(.*?)</a>', raw.astext(), re.S)
+        if links:
+            raw["format"] = "markdown"
+            raw.children = [
+                nodes.Text(
+                    "\n".join(
+                        f"* [{name}]({url}): {' '.join(re.sub('<[^>]+>', ' ', text).split())}"
+                        for url, name, text in links
+                    )
+                )
+            ]
+
+
+def add_inline_icons(app):
+    if app.builder.format != "html":
+        return
+    with open(os.path.join(app.confdir, "_templates", "icons.json")) as f:
+        icons = json.load(f)
+    app.builder.templates.environment.filters["inline_icons"] = lambda html: re.sub(
+        r'<iconify-icon icon="([^"]+)"></iconify-icon>',
+        lambda match: icons.get(match[1], match[0]),
+        html,
+    )
+
+
+def setup(app):
+    app.connect("doctree-read", sponsors_as_markdown)
+    app.connect("builder-inited", add_inline_icons)

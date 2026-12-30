@@ -16,11 +16,12 @@ async def search_videos():
 
         keyword = "funny cats"
         cursor = 0
+        found = 0
         max_videos = 30
 
         search_url = "https://www.tiktok.com/api/search/item/full/"
 
-        while True:
+        while found < max_videos:
             params = {
                 "keyword": keyword,
                 "count": 10,
@@ -30,18 +31,17 @@ async def search_videos():
 
             response = await api.make_request(url=search_url, params=params)
 
-            if "item_list" in response:
-                for video in response["item_list"]:
-                    print(f"Description: {video.get('desc', 'N/A')}")
-                    print(f"Author: @{video.get('author', {}).get('uniqueId', 'N/A')}")
-                    print(f"Video ID: {video.get('id', 'N/A')}")
-                    print()
+            videos = response.get("item_list", [])
+            for video in videos[: max_videos - found]:
+                print(f"Description: {video.get('desc', 'N/A')}")
+                print(f"Author: @{video.get('author', {}).get('uniqueId', 'N/A')}")
+                print(f"Video ID: {video.get('id', 'N/A')}")
+                print()
+            found += len(videos)
 
-            cursor = response.get("cursor", 0)
-            has_more = response.get("has_more", False)
-
-            if not has_more or len(response.get("item_list", [])) >= max_videos:
+            if not videos or not response.get("has_more", False):
                 break
+            cursor = response.get("cursor", 0)
 
 
 if __name__ == "__main__":

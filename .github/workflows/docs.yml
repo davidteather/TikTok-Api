@@ -5,6 +5,9 @@ on:
     branches:
       - main
 
+concurrency:
+  group: docs
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -21,7 +24,7 @@ jobs:
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
-        pip install sphinx sphinx_rtd_theme myst-parser
+        pip install sphinx myst-parser shibuya sphinx-copybutton sphinx-llm
 
     - name: Build Documentation
       run: |

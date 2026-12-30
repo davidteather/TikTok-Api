@@ -2,9 +2,7 @@ from TikTokApi import TikTokApi
 import asyncio
 import os
 
-ms_token = os.environ.get(
-    "ms_token", None
-)  # set your own ms_token, think it might need to have visited a profile
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
 
 
 async def get_video_example():

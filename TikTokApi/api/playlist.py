@@ -13,7 +13,7 @@ class Playlist:
     """
     A TikTok video playlist.
 
-    Example Usage:
+    Example:
         .. code-block:: python
 
             playlist = api.playlist(id='7426714779919797038')
@@ -61,12 +61,13 @@ class Playlist:
             dict: A dictionary of information associated with this Playlist.
 
         Raises:
+            EmptyResponseException: If TikTok refuses the request.
             InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
 
-        Example Usage:
+        Example:
             .. code-block:: python
 
-                user_data = await api.playlist(id='7426714779919797038').info()
+                playlist_data = await api.playlist(id='7426714779919797038').info()
         """
 
         id = getattr(self, "id", None)
@@ -95,7 +96,7 @@ class Playlist:
 
     async def videos(self, count=30, cursor=0, **kwargs) -> AsyncIterator[Video]:
         """
-        Returns an iterator of videos in this User's playlist.
+        Returns the videos in this playlist.
 
         Args:
             count (int): The amount of videos you want returned.
@@ -103,15 +104,17 @@ class Playlist:
                 endpoint and can change. Most people should leave this alone and raise count.
 
         Returns:
-            Iterator[dict]: An iterator of videos in this User's playlist.
+            async iterator/generator: Yields TikTokApi.video objects.
 
         Raises:
+            EmptyResponseException: If TikTok refuses the request.
             InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
 
-        Example Usage:
+        Example:
             .. code-block:: python
 
-                playlist_videos = await api.playlist(id='7426714779919797038').videos()
+                async for video in api.playlist(id='7426714779919797038').videos():
+                    print(video.id)
         """
         id = getattr(self, "id", None)
         if id is None or id == "":

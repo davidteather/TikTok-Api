@@ -13,10 +13,10 @@ class Sound:
     """
     A TikTok Sound/Music/Song.
 
-    Example Usage
+    Example:
         .. code-block:: python
 
-            song = api.song(id='7016547803243022337')
+            sound = api.sound(id='7016547803243022337')
     """
 
     parent: ClassVar[TikTokApi]
@@ -52,9 +52,10 @@ class Sound:
             dict: The raw data returned by TikTok.
 
         Raises:
+            EmptyResponseException: If TikTok refuses the request.
             InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
 
-        Example Usage:
+        Example:
             .. code-block:: python
 
                 sound_info = await api.sound(id='7016547803243022337').info()
@@ -98,13 +99,14 @@ class Sound:
             async iterator/generator: Yields TikTokApi.video objects.
 
         Raises:
+            EmptyResponseException: If TikTok refuses the request.
             InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
 
-        Example Usage:
+        Example:
             .. code-block:: python
 
                 async for video in api.sound(id='7016547803243022337').videos():
-                    # do something
+                    print(video.id)
         """
         id = getattr(self, "id", None)
         if id is None:

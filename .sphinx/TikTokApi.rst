@@ -1,36 +1,41 @@
+.. meta::
+   :description: The TikTokApi class, which manages browser sessions and makes requests, plus exceptions and helpers.
+
 .. _tiktok-api-main:
-TikTokApi package
-=================
+.. _tiktokapi-package:
+.. _tiktokapi-main-class:
 
-Subpackages
-===========
+TikTokApi
+=========
 
-.. toctree::
-   :maxdepth: 1
-
-   TikTokApi.api
-
-TikTokApi Main Class
-===========================
-
-This is the main TikTokApi module.
-It contains the TikTokApi class which is the main class of the package.
+The main class. It opens the browser, manages sessions and sends requests. See :doc:`sessions` for how to set it up.
 
 .. automodule:: TikTokApi.tiktok
+
+.. autoclass:: TikTokApi.tiktok.TikTokApi
    :members:
    :undoc-members:
-   :show-inheritance:
 
-TikTokApi.exceptions module
-===========================
+.. autoclass:: TikTokApi.tiktok.TikTokPlaywrightSession
+   :members:
+   :undoc-members:
+
+.. _tiktokapi-exceptions-module:
+
+Exceptions
+----------
+
+Import these from ``TikTokApi.exceptions``. :doc:`troubleshooting` covers ``EmptyResponseException``, the one you are most likely to see.
 
 .. automodule:: TikTokApi.exceptions
    :members:
    :undoc-members:
    :show-inheritance:
 
-TikTokApi.helpers module
-===========================
+.. _tiktokapi-helpers-module:
+
+Helpers
+-------
 
 .. automodule:: TikTokApi.helpers
    :members:
