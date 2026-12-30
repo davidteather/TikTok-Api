@@ -512,7 +512,7 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">num_sessions</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">5</span><span class="p">,</span>
         <span class="n">headless</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-        <span class="n">ms_tokens</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">ms_tokens</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">proxies</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="n">ProxySettings</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">proxy_provider</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ProxyProvider</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">proxy_algorithm</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Algorithm</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -541,7 +541,7 @@
 <span class="sd">        Args:</span>
 <span class="sd">            num_sessions (int): The amount of sessions you want to create.</span>
 <span class="sd">            headless (bool): Whether or not you want the browser to be headless.</span>
-<span class="sd">            ms_tokens (list[str]): A list of msTokens to use for the sessions, you can get these from your cookies after visiting TikTok.</span>
+<span class="sd">            ms_tokens (str | list[str]): One msToken or a list of msTokens to use for the sessions, you can get these from your cookies after visiting TikTok.</span>
 <span class="sd">                                   If you don't provide any, the sessions will try to get them themselves, but this is not guaranteed to work.</span>
 <span class="sd">            proxies (list): **DEPRECATED - Use proxy_provider instead.** A list of proxies to use for the sessions.</span>
 <span class="sd">                           This parameter is maintained for backwards compatibility but will be removed in a future version.</span>
@@ -583,6 +583,9 @@
 <span class="sd">            and allow you to perform custom actions on the page before the session is created.</span>
 <span class="sd">            You can find examples in the test file: tests/test_custom_launchers.py</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">ms_tokens</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">ms_tokens</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+            <span class="n">ms_tokens</span> <span class="o">=</span> <span class="p">[</span><span class="n">ms_tokens</span><span class="p">]</span>
+
         <span class="bp">self</span><span class="o">.</span><span class="n">_session_recovery_enabled</span> <span class="o">=</span> <span class="n">enable_session_recovery</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_proxy_provider</span> <span class="o">=</span> <span class="n">proxy_provider</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_proxy_algorithm</span> <span class="o">=</span> <span class="n">proxy_algorithm</span>
