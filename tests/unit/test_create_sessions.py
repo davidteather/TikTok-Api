@@ -156,3 +156,32 @@ def test_a_failed_session_comparison_hides_secrets(monkeypatch):
 
     assert "page" in str(error.value)
     assert "secret" not in str(error.value)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("use_page_factory", [False, True])
+async def test_navigation_timeout_is_set_before_first_goto(
+    page, context, monkeypatch, use_page_factory
+):
+    order = []
+    page.set_default_navigation_timeout = lambda ms: order.append(("timeout", ms))
+
+    async def goto(url):
+        order.append(("goto", url))
+        page.url = url
+
+    page.goto = goto
+    page.url = "about:blank" if use_page_factory else "https://www.tiktok.com"
+    context.new_page = AsyncMock(return_value=page)
+    monkeypatch.setattr(tiktok, "stealth_async", AsyncMock())
+
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            num_sessions=1,
+            sleep_after=0,
+            timeout=90000,
+            browser_context_factory=AsyncMock(return_value=context),
+            page_factory=AsyncMock(return_value=page) if use_page_factory else None,
+        )
+
+    assert order == [("timeout", 90000), ("goto", "https://www.tiktok.com")]
