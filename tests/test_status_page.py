@@ -198,9 +198,17 @@ def test_all_five_statuses_have_text_and_only_broken_links_to_issues(open_page):
     )
     bars = page.locator(".status-bars")
     expect(bars.first).to_have_attribute(
-        "aria-label", "Days by status: No check 29, Working 1"
+        "aria-label", "Days, newest first: Working 1, No check 29"
     )
     assert bars.first.locator("span").count() == 30
+    assert page.locator(".status-key > span").all_inner_texts() == [
+        "Working",
+        "Flaky",
+        "Broken",
+        "Blocked",
+        "Unknown",
+        "No check",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -258,7 +266,7 @@ def test_page_does_not_scroll_sideways(open_page, width):
     statuses = ["working", "flaky", "broken", "blocked", "unknown"]
     checks = ["comment_replies", "hashtag_videos", "video_related_videos"]
     checks += ["playlist_videos", "video_comments"]
-    page = open_page(published(**dict(zip(checks, statuses))), width=width)
+    page = open_page(published(**dict(zip(checks, statuses, strict=True))), width=width)
     assert page.evaluate("document.documentElement.scrollWidth") <= width
     for row in page.locator("#tiktokapi-status tbody tr").all():
         box = row.bounding_box()
@@ -305,7 +313,7 @@ def test_page_is_first_in_the_menu_and_labels_the_affiliate_link(open_page):
     page = open_page("abort")
     title = "Is TikTokApi working today?"
     assert page.locator("h1").inner_text().startswith(title)
-    assert page.locator(".toctree-l1 > a").first.inner_text().endswith(title)
+    assert page.locator(".toctree-l1 > a").first.inner_text() == "Status"
     link = page.get_by_role("link", name="affiliate link")
     assert link.get_attribute("href") == (
         "https://go.dteather.com/webshare?src=tiktokapi&placement=status-page"

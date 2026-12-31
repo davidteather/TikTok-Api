@@ -74,7 +74,7 @@ def main():
     runs = [load_run(path) for path in sorted((folder / "runs").glob("*.json"))]
     if not runs:
         raise SystemExit("no run files")
-    for name, data in zip(("latest", "history"), build(runs)):
+    for name, data in zip(("latest", "history"), build(runs), strict=True):
         path = folder / f"{name}.json"
         path.write_text(json.dumps(data, indent=2) + "\n")
         print(path)

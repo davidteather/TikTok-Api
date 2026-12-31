@@ -56,15 +56,35 @@
       const day = new Date(Date.now() - age * DAY).toISOString().slice(0, 10);
       const status = day in days ? known(days[day]) : "none";
       const label = status === "none" ? "No check" : STATUSES.get(status)[0];
-      const bar = element("span", `is-${status}`);
+      const bar = element("span", `status-bar is-${status}`);
       bar.title = `${day}: ${label}`;
       labels.push(label);
       bars.append(bar);
     }
-    const summary = [...tally(labels)].map(([label, days]) => `${label} ${days}`);
+    const runs = [];
+    for (const label of labels.reverse()) {
+      if (runs.length && runs.at(-1)[0] === label) runs.at(-1)[1]++;
+      else runs.push([label, 1]);
+    }
+    const summary = runs.map(([label, days]) => `${label} ${days}`);
     bars.setAttribute("role", "img");
-    bars.setAttribute("aria-label", `Days by status: ${summary.join(", ")}`);
+    bars.setAttribute("aria-label", `Days, newest first: ${summary.join(", ")}`);
     return element("td", "", bars);
+  };
+
+  const historyKey = () => {
+    const labels = [...STATUSES].map(([status, [label]]) => [status, label]);
+    const items = [...labels, ["none", "No check"]].map(([status, label]) =>
+      element("span", "", element("span", `status-bar is-${status}`), label)
+    );
+    const key = element(
+      "div",
+      "status-key",
+      element("div", "", "Last 30 days, today on the right:"),
+      ...items
+    );
+    key.setAttribute("aria-hidden", "true");
+    return key;
   };
 
   const render = ({ latest, history }) => {
@@ -113,6 +133,7 @@
       );
     });
     content.push(
+      historyKey(),
       element(
         "table",
         "",
