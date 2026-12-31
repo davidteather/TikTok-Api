@@ -43,10 +43,12 @@ class TikTokPlaywrightSession:
 
     context: Any
     page: Any
-    proxy: ProxySettings | dict[str, Any] | None = None
-    params: dict | None = None
-    headers: dict | None = None
-    ms_token: str | None = None
+    proxy: ProxySettings | dict[str, Any] | None = dataclasses.field(
+        default=None, repr=False, compare=False
+    )
+    params: dict | None = dataclasses.field(default=None, repr=False, compare=False)
+    headers: dict | None = dataclasses.field(default=None, repr=False, compare=False)
+    ms_token: str | None = dataclasses.field(default=None, repr=False, compare=False)
     base_url: str = "https://www.tiktok.com"
     is_valid: bool = True
 

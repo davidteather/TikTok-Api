@@ -128,3 +128,31 @@ async def test_a_stuck_page_does_not_hang(page, context, monkeypatch):
     page.evaluate = never
     with pytest.raises(tiktok.TimeoutError, match="30000ms exceeded"):
         await create_one_session(page, context)
+
+
+def make_session(name):
+    return tiktok.TikTokPlaywrightSession(
+        context=None,
+        page=name,
+        proxy={"server": "http://proxy", "password": f"secret-proxy-{name}"},
+        params={"msToken": f"secret-param-{name}"},
+        headers={"cookie": f"secret-cookie-{name}"},
+        ms_token=f"secret-token-{name}",
+    )
+
+
+def test_printing_a_session_hides_its_secrets():
+    session = make_session("a")
+
+    assert "secret" not in repr(session)
+    assert session.ms_token == "secret-token-a"
+
+
+def test_a_failed_session_comparison_hides_secrets(monkeypatch):
+    monkeypatch.setenv("CI", "true")
+
+    with pytest.raises(AssertionError) as error:
+        assert make_session("a") == make_session("b")
+
+    assert "page" in str(error.value)
+    assert "secret" not in str(error.value)
