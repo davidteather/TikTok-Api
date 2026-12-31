@@ -41,9 +41,7 @@ async def test_bytes_does_not_mutate_session_headers(session_headers):
         }
     )
 
-    with patch(
-        "TikTokApi.api.video.requests.get", return_value=FakeResponse()
-    ) as fake_get:
+    with patch("httpx.AsyncClient.get", return_value=FakeResponse()) as fake_get:
         result = await video.bytes()
 
     assert result == b"binary-data"

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from unittest.mock import patch
 
+import httpx
 import pytest
 
 from TikTokApi import TikTokApi
@@ -49,13 +50,6 @@ class FakeSession:
         self.proxy = None
 
 
-class FakeResponse:
-    def __init__(self, text: str):
-        self.text = text
-        self.status_code = 200
-        self.cookies = []
-
-
 @pytest.fixture
 def fetch_info():
     api = TikTokApi()
@@ -69,7 +63,10 @@ def fetch_info():
     async def fetch(html: str, video_id=VIDEO_ID) -> dict:
         video = api.video(id=video_id)
         video.url = f"https://www.tiktok.com/@user/video/{VIDEO_ID}"
-        with patch("TikTokApi.api.video.requests.get", return_value=FakeResponse(html)):
+        response = httpx.Response(
+            200, text=html, request=httpx.Request("GET", video.url)
+        )
+        with patch("httpx.AsyncClient.get", return_value=response):
             return await video.info()
 
     return fetch
