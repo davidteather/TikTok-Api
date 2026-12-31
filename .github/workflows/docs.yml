@@ -26,8 +26,8 @@ jobs:
 
     - name: Fetch Live Check Results
       run: |
-        if git ls-remote --exit-code --heads origin status; then
-          git fetch --depth=1 origin status
+        if git ls-remote --exit-code origin refs/heads/status; then
+          git fetch --depth=1 origin refs/heads/status
           mkdir "$STATUS_DIR"
           git archive FETCH_HEAD | tar -x -C "$STATUS_DIR"
         fi

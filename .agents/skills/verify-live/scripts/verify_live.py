@@ -258,10 +258,12 @@ def public_status(name, results):
         return "working"
     if is_working(retry):
         return "flaky"
-    if "captcha" in (library, page, retry):
+    tries = [failure_status(name, result, page) for result in (library, retry)]
+    if "broken" in tries:
+        return "broken"
+    if "captcha" in (library, page, retry) or "blocked" in tries:
         return "blocked"
-    status = failure_status(name, retry, page)
-    return failure_status(name, library, page) if status == "unknown" else status
+    return "unknown"
 
 
 def is_needed(transport, name, results):

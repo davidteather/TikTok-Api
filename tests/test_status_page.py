@@ -303,6 +303,30 @@ def test_page_does_not_scroll_sideways(open_page, width):
         assert box["x"] >= 0 and box["x"] + box["width"] <= width
 
 
+def test_history_puts_the_newest_day_on_the_right(open_page):
+    data = published(user_info="broken")
+    data["history"]["results"]["user_info"][iso(49)[:10]] = "flaky"
+    bars = open_page(data).locator(".status-bars")
+    expect(bars.locator("span").last).to_have_class("status-bar is-broken")
+    expect(bars.locator(".is-flaky")).to_have_attribute(
+        "title", f"{iso(49)[:10]}: Flaky"
+    )
+    expect(bars).to_have_attribute(
+        "aria-label", "Checks, newest first: Broken 1, Flaky 1"
+    )
+
+
+def test_html_in_the_saved_results_is_escaped(monkeypatch):
+    monkeypatch.syspath_prepend(REPO / ".sphinx")
+    from status_page import saved_table
+
+    attack = "<img src=x>"
+    entry = {"status": "broken", "checked_at": attack, "since": attack}
+    latest = {"checked_at": attack, "version": attack, "results": {attack: entry}}
+    html, _ = saved_table(latest)
+    assert "<img" not in html
+
+
 def test_docs_without_results_show_live_ones(open_page):
     page = open_page(published(user_info="working"), site="empty")
     assert words(rows(page)) == {"user.info": "Working"}

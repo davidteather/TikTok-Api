@@ -95,7 +95,7 @@ git worktree remove ../tiktok-api-release
 ```
 
 - The first time, leave `status` out of the first line and replace the third and fourth with `git worktree add --orphan -b status ../tiktok-api-status`.
-- `build_status.py` rejects any field, check or status it does not know. A status changes only after two runs in a row agree, so one bad run does not change the page.
+- `build_status.py` rejects any field, check or status it does not know. A status changes only after two runs in a row agree, so one bad run does not change the page. The very first run shows at once.
 - When a run differs from what the page shows, run it once more about an hour later and publish both runs, whatever the second one says. This confirms or rejects the change sooner, it does not replace the first run.
 - Never edit or drop a run file, or keep rerunning for a better status.
 - The page loads new results by itself, about 5 minutes after the push. Results older than 4 days show as out of date, which leaves one spare day when the check runs every 3 days. If it runs more often, lower `STALE_AFTER` in `.sphinx/_static/status.js` and the numbers of days in `.sphinx/status.md`.
