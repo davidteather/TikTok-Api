@@ -40,7 +40,7 @@ class Trending:
         while found < count:
             params = {
                 "from_page": "fyp",
-                "count": count,
+                "count": min(count, 30),
             }
 
             resp = await Trending.parent.make_request(
