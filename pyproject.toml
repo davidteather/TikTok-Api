@@ -35,7 +35,7 @@ Issues = "https://github.com/davidteather/TikTok-Api/issues"
 
 [dependency-groups]
 dev = ["pytest", "pytest-asyncio", "ruff>=0.17.8", "ty>=1.5.0"]
-docs = ["myst-parser", "shibuya", "sphinx", "sphinx-copybutton", "sphinx-llm"]
+docs = ["myst-parser", "shibuya", "sphinx", "sphinx-copybutton", "sphinx-llm", "sphinx-sitemap"]
 
 [tool.uv]
 required-version = ">=0.14.0"

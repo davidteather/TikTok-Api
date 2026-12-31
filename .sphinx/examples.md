@@ -1,7 +1,7 @@
 ---
 myst:
   html_meta:
-    description: Complete TikTokApi scripts for trending, users, videos, comments, hashtags, sounds, playlists and search.
+    description: Complete TikTokApi scripts for trending, a user's latest videos, comments, hashtags, sounds, playlists and search.
 ---
 
 # Examples
@@ -11,6 +11,14 @@ Each script runs on its own. Save it and run it with `python`. The scripts use y
 ## Trending videos
 
 ```{literalinclude} ../examples/trending_example.py
+:language: python
+```
+
+## A user's latest videos and comments
+
+TikTok lists up to 3 pinned videos first, even old ones. This asks for 13 videos, sorts them by date and keeps 10.
+
+```{literalinclude} ../examples/latest_videos_example.py
 :language: python
 ```
 
