@@ -511,9 +511,7 @@ class TikTokApi:
         try:
             """Create a TikTokPlaywrightSession"""
             if ms_token is not None:
-                if cookies is None:
-                    cookies = {}
-                cookies["msToken"] = ms_token
+                cookies = {**(cookies or {}), "msToken": ms_token}
 
             if self._proxy_provider is not None:
                 proxy_obj = self._proxy_provider.get_proxy(self._proxy_algorithm)
