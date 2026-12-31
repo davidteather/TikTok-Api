@@ -181,4 +181,4 @@ class Playlist:
 
     def __str__(self):
         id = getattr(self, "id", None)
-        return f"TikTokApi.playlist(id='{id}'')"
+        return f"TikTokApi.playlist(id='{id}')"

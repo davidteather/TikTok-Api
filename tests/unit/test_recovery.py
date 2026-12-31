@@ -114,6 +114,7 @@ class FakeBrowser(Emitter):
         self.closed = False
 
     async def new_context(self, **options):
+        await REAL_SLEEP(0)
         if self.closed:
             raise tiktok.PlaywrightError(CLOSED)
         self.world.context_options.append(options)
@@ -536,6 +537,44 @@ async def test_a_dead_shared_context_is_made_again(world):
         assert await request(api) == {"status_code": 0}
         assert factory.await_count == 2
         assert [session.context for session in api.sessions] == [contexts[1]] * 2
+
+
+def cookies_sent(session):
+    sent = session.context.add_cookies.await_args.args[0]
+    return {cookie["name"]: cookie["value"] for cookie in sent}
+
+
+@pytest.mark.asyncio
+async def test_sessions_sharing_a_cookie_set_keep_their_own_token(world, monkeypatch):
+    monkeypatch.setattr(tiktok, "random_choice", lambda items: items and items.pop(0))
+    shared = {"sid": "mine"}
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            num_sessions=3, ms_tokens=["a", "b", "c"], cookies=[shared] * 3
+        )
+
+        assert sorted(session.ms_token for session in api.sessions) == ["a", "b", "c"]
+        for session in api.sessions:
+            assert cookies_sent(session) == {"sid": "mine", "msToken": session.ms_token}
+        assert shared == {"sid": "mine"}
+
+
+@pytest.mark.asyncio
+async def test_a_replacement_does_not_get_the_token_of_another_session(
+    world, monkeypatch
+):
+    monkeypatch.setattr(tiktok, "random_choice", lambda items: items and items.pop(0))
+    shared = {"sid": "mine"}
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            num_sessions=1, ms_tokens=["a", None], cookies=[shared] * 2
+        )
+        assert cookies_sent(api.sessions[0]) == {"sid": "mine", "msToken": "a"}
+
+        await api.sessions[0].page.close()
+        await request(api)
+
+        assert cookies_sent(api.sessions[0]) == {"sid": "mine"}
 
 
 @pytest.mark.asyncio

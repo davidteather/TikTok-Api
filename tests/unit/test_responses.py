@@ -130,6 +130,7 @@ async def test_playlist_fields(api_with_fake_request):
         assert found.id == (expected.get("id") or expected["mixId"])
         assert found.name == (expected.get("name") or expected["mixName"])
         assert found.creator.user_id == creator["id"]
+        assert str(found) == f"TikTokApi.playlist(id='{found.id}')"
 
 
 @pytest.mark.asyncio
