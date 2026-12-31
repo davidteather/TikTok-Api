@@ -820,7 +820,14 @@ class TikTokApi:
                         error = _secrets.hide_secrets(result, *self._known_secrets())
                         self.logger.debug(f"Session {i} creation failed: {error}")
         else:
-            await asyncio.gather(*(create_session() for _ in range(num_sessions)))
+            creations = [
+                asyncio.ensure_future(create_session()) for _ in range(num_sessions)
+            ]
+            try:
+                await asyncio.gather(*creations)
+            except (Exception, asyncio.CancelledError):
+                await asyncio.gather(*creations, return_exceptions=True)
+                raise
 
         if enable_session_recovery and self.playwright is playwright:
             self._start_browser = start_browser
@@ -1089,7 +1096,7 @@ class TikTokApi:
         while retry_count < retries:
             retry_count += 1
             try:
-                if self._replace_session and getattr(session, "_died", False):
+                if not getattr(session, "is_valid", True):
                     i, session = await self._pick_session(**kwargs)
                     await self._wait_for_page_signing(session)
                 i = next((n for n, s in enumerate(self.sessions) if s is session), i)
