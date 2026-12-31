@@ -13,6 +13,7 @@ import sys
 
 from docutils import nodes
 
+sys.path.insert(0, os.path.abspath("."))
 sys.path.insert(0, os.path.abspath("../."))
 sys.path.insert(0, os.path.abspath(".."))
 sys.path.insert(0, os.path.abspath("../.."))
@@ -34,6 +35,7 @@ extensions = [
     "myst_parser",
     "sphinx_copybutton",
     "sphinx_llm.txt",
+    "status_page",
 ]
 
 templates_path = ["_templates"]

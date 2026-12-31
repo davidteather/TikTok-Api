@@ -5,6 +5,7 @@ import asyncio
 import inspect
 import itertools
 import json
+import re
 import shutil
 import signal
 import subprocess
@@ -12,6 +13,7 @@ import sys
 import tempfile
 import time
 import traceback
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -43,6 +45,13 @@ MAX_REQUESTS = 10
 PERSON_TIMEOUT = 900
 RUN_TIMEOUT = 1800
 
+STATUSES = ["working", "flaky", "broken", "blocked", "unknown"]
+CONNECTION = "home"
+TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+NO_PAGE_PATH = ["video_info", "video_bytes"]
+REFUSALS = ["error: InvalidResponseException", "error: InvalidJSONException"]
+BROWSER_ERRORS = ["Error", "Exception", "TargetClosedError", "TimeoutError"]
+
 
 class EmptyBody(Exception):
     pass
@@ -52,13 +61,17 @@ class TooManyRequests(Exception):
     pass
 
 
-async def clear_page(page):
+class CaptchaShown(SystemExit):
+    pass
+
+
+async def clear_page(page, patience=PERSON_TIMEOUT):
     waited = 0
     while await page.locator(CAPTCHA).locator("visible=true").count():
+        if waited >= patience:
+            raise CaptchaShown("nobody solved the captcha, stopping")
         if waited == 0:
             print("\aCAPTCHA: solve it in the browser window", flush=True)
-        if waited >= PERSON_TIMEOUT:
-            raise SystemExit("nobody solved the captcha, stopping")
         waited += 1
         await asyncio.sleep(1)
 
@@ -206,7 +219,62 @@ async def run_check(checks, name):
         return f"error: {type(error).__name__}"
 
 
-async def run_version(code, profile, out, label, transports, only):
+def got_data(result):
+    kind, _, detail = result.partition(": ")
+    if kind in ("short", "runaway"):
+        return re.match("[1-9]", detail) is not None
+    return kind in ("ok", "over")
+
+
+def is_working(result):
+    return got_data(result) and result.split(":")[0] in ("ok", "short")
+
+
+def is_empty(result):
+    return result.startswith("empty") or result == "error: EmptyResponseException"
+
+
+def failure_status(name, library, page):
+    kind, _, detail = library.partition(": ")
+    if name in NO_PAGE_PATH and kind == "error" and detail.isidentifier():
+        return "unknown"
+    if is_empty(library) or kind == "short" or library in REFUSALS:
+        if got_data(page):
+            return "broken"
+        return "blocked" if is_empty(library) and is_empty(page) else "unknown"
+    if kind in ("over", "runaway", "leak"):
+        return "broken"
+    if kind == "error" and detail not in BROWSER_ERRORS:
+        return "broken"
+    return "unknown"
+
+
+def public_status(name, results):
+    library, page, retry = (
+        results.get(f"{path}/{name}", "did not run")
+        for path in ("library", "page", "retry")
+    )
+    if is_working(library):
+        return "working"
+    if is_working(retry):
+        return "flaky"
+    tries = [failure_status(name, result, page) for result in (library, retry)]
+    if "broken" in tries:
+        return "broken"
+    if "captcha" in (library, page, retry) or "blocked" in tries:
+        return "blocked"
+    return "unknown"
+
+
+def is_needed(transport, name, results):
+    if transport == "library":
+        return True
+    if transport == "page" and name in NO_PAGE_PATH:
+        return False
+    return not is_working(results[f"library/{name}"])
+
+
+async def run_version(code, profile, out, label, transports, only, unattended=False):
     sys.path.insert(0, code)
     import TikTokApi as package
 
@@ -241,7 +309,7 @@ async def run_version(code, profile, out, label, transports, only):
 
         def recorded(request):
             async def send(url, headers=None, params=None, **kwargs):
-                await clear_page(page)
+                await clear_page(page, 0 if unattended else PERSON_TIMEOUT)
                 if len(calls) == MAX_REQUESTS:
                     raise TooManyRequests
                 calls.append((url, dict(params)))
@@ -255,12 +323,21 @@ async def run_version(code, profile, out, label, transports, only):
         checks = Checks(api, calls)
         try:
             for transport, name in itertools.product(transports, only):
+                if unattended and not is_needed(transport, name, results):
+                    continue
                 api.make_request = recorded(
-                    library_request if transport == "library" else page_request
+                    page_request if transport == "page" else library_request
                 )
-                result = await run_check(checks, name)
+                try:
+                    result = await run_check(checks, name)
+                except CaptchaShown:
+                    if not unattended:
+                        raise
+                    result = "captcha"
                 results[f"{transport}/{name}"] = result
                 print(f"{label} {transport} {name}: {result}", flush=True)
+                if result == "captcha":
+                    break
                 if page.is_closed():
                     print(f"{label}: the page closed, stopping", flush=True)
                     break
@@ -285,6 +362,7 @@ def write_report(out, labels, transports, only):
         title = {
             "library": "Library requests (what users get)",
             "page": "TikTok page requests (endpoint code only)",
+            "retry": "Library requests, second try",
         }[transport]
         lines += [f"### {title}", "", "| Check | " + " | ".join(labels) + " |"]
         lines += ["| --- " * (len(labels) + 1) + "|"]
@@ -324,6 +402,36 @@ def write_report(out, labels, transports, only):
     print(report)
 
 
+def describe_checkout(code):
+    def git(*command):
+        return subprocess.check_output(["git", "-C", code, *command], text=True).strip()
+
+    if git("status", "--porcelain", "--", "TikTokApi", "pyproject.toml"):
+        raise SystemExit(
+            "commit the library changes first, the run file names a commit"
+        )
+    project = (Path(code) / "pyproject.toml").read_text()
+    version = re.search('^version = "([^"]+)"', project, re.M)
+    return {"sha": git("rev-parse", "HEAD"), "version": version[1]}
+
+
+def write_run_file(folder, checkout, started, raw, only):
+    checked_at = started.strftime(TIME_FORMAT)
+    run_id = f"{checked_at.replace(':', '-')}-{CONNECTION}"
+    results = json.loads(raw.read_text())["results"] if raw.exists() else {}
+    run = {
+        "run_id": run_id,
+        **checkout,
+        "checked_at": checked_at,
+        "connection": CONNECTION,
+        "results": {name: public_status(name, results) for name in only},
+    }
+    folder.mkdir(parents=True, exist_ok=True)
+    with open(folder / f"{run_id}.json", "x") as file:
+        file.write(json.dumps(run, indent=2) + "\n")
+    print(file.name)
+
+
 def labelled_path(text):
     label, path = text.split("=", 1)
     if "/" in label:
@@ -353,8 +461,17 @@ def parse_args():
     parser.add_argument(
         "--transport", choices=["library", "page", "both"], default="both"
     )
+    parser.add_argument(
+        "--unattended",
+        type=Path,
+        metavar="RUNS",
+        help="never wait for a person, and add a run file to this folder",
+    )
     parser.add_argument("--profile", help=argparse.SUPPRESS)
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.unattended and (len(args.code) > 1 or args.transport != "both"):
+        parser.error("--unattended takes one --code and no --transport")
+    return args
 
 
 def main():
@@ -364,14 +481,28 @@ def main():
     if len(versions) < len(args.code):
         raise SystemExit("each --code needs its own label")
     transports = ["library", "page"] if args.transport == "both" else [args.transport]
+    if args.unattended:
+        transports.append("retry")
 
     if args.profile:
         [(label, code)] = versions.items()
         asyncio.run(
-            run_version(code, args.profile, args.out, label, transports, args.only)
+            run_version(
+                code,
+                args.profile,
+                args.out,
+                label,
+                transports,
+                args.only,
+                unattended=args.unattended is not None,
+            )
         )
         return
 
+    if args.unattended:
+        [(label, code)] = versions.items()
+        checkout = describe_checkout(code)
+        started = datetime.now(timezone.utc)
     if args.out:
         args.out.mkdir(parents=True)
     out = (args.out or Path(tempfile.mkdtemp(prefix="verify-live-"))).resolve()
@@ -382,6 +513,8 @@ def main():
             command = [sys.executable, __file__, "--profile", str(profiles / label)]
             command += ["--code", f"{label}={Path(code).resolve()}"]
             command += ["--out", str(out), "--transport", args.transport]
+            if args.unattended:
+                command += ["--unattended", str(args.unattended)]
             runs.append(subprocess.Popen([*command, "--only", *args.only]))
         deadline = time.monotonic() + RUN_TIMEOUT
         for run in runs:
@@ -402,6 +535,9 @@ def main():
             shutil.rmtree(profiles, ignore_errors=True)
             time.sleep(0.5)
     write_report(out, versions, transports, args.only)
+    if args.unattended:
+        raw = out / f"{label}.json"
+        write_run_file(args.unattended, checkout, started, raw, args.only)
 
 
 if __name__ == "__main__":

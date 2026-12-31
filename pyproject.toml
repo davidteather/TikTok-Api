@@ -58,8 +58,9 @@ ignore = ["E501"]
 include = ["TikTokApi"]
 
 [tool.pytest.ini_options]
-addopts = '-m "not live"'
+addopts = '-m "not live and not browser"'
 markers = [
+    "browser: tests that build the docs and open them in Playwright, without TikTok",
     "live: tests that require real TikTok, Playwright browsers, network access, and ms_token",
 ]
 testpaths = ["tests"]
