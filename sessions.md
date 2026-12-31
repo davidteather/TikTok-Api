@@ -67,7 +67,14 @@ If you close `session.page` yourself, give the session a new page before the nex
 
 To never open replacements, pass `enable_session_recovery=False`. You can then use `await api.health_check()` to see which sessions are still alive. Nothing is opened after `close_sessions`.
 
-Use one `TikTokApi()` at a time. A second one in the same process takes over the objects made by the first.
+Most programs need only one `TikTokApi()` with several sessions, and you can [give those sessions proxies](proxies.md). Several `TikTokApi()` objects in one program also work and stay separate: each has its own sessions, and everything it returns keeps using them. If you replace a closed `TikTokApi()` with a new one, create its objects again.
+
+`User(...)` always uses the newest `TikTokApi()`, so call `api.user(...)` instead. To use your own class, set it on a subclass of `TikTokApi`. A method that calls `super().user(...)` also uses the newest one.
+
+```python
+class MyApi(TikTokApi):
+    user = MyUser
+```
 
 ## Clean up
 

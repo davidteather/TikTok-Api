@@ -12,11 +12,11 @@ Call it directly as `api.trending.videos(count=30)`.
 
 Bases: `object`
 
-Contains static methods related to trending objects on TikTok.
+Contains methods related to trending objects on TikTok.
 
 <a id="TikTokApi.api.trending.Trending.videos"></a>
 
-#### *static* videos(count=30, \*\*kwargs) → AsyncIterator[[Video](video.md#TikTokApi.api.video.Video)]
+#### *classmethod* videos(count=30, \*\*kwargs) → AsyncIterator[[Video](video.md#TikTokApi.api.video.Video)]
 
 Returns Videos that are trending on TikTok.
 

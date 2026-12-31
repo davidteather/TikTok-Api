@@ -458,7 +458,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="285">            <span class="p">)</span>
 </span><span data-line="286">
 </span><span data-line="287">        <span class="k">if</span> <span class="kc">None</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">username</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">user_id</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sec_uid</span><span class="p">):</span>
-</span><span data-line="288">            <span class="n">User</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
+</span><span data-line="288">            <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
 </span><span data-line="289">                <span class="sa">f</span><span class="s2">"Failed to create User with data: </span><span class="si">{</span><span class="n">data</span><span class="si">}</span><span class="se">\n</span><span class="s2">which has keys </span><span class="si">{</span><span class="n">data</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
 </span><span data-line="290">            <span class="p">)</span>
 </span><span data-line="291">

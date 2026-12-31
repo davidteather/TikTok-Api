@@ -172,14 +172,14 @@ data-aria-dark="Switch to auto color mode">
 <div class="viewcode-block" id="Trending">
 <a class="viewcode-back" href="../../../api/trending.html#TikTokApi.api.trending.Trending">[docs]</a>
 </span><span data-line="13"><span class="k">class</span><span class="w"> </span><span class="nc">Trending</span><span class="p">:</span>
-</span><span data-line="14"><span class="w">    </span><span class="sd">"""Contains static methods related to trending objects on TikTok."""</span>
+</span><span data-line="14"><span class="w">    </span><span class="sd">"""Contains methods related to trending objects on TikTok."""</span>
 </span><span data-line="15">
 </span><span data-line="16">    <span class="n">parent</span><span class="p">:</span> <span class="n">TikTokApi</span>
 </span><span data-line="17">
 <div class="viewcode-block" id="Trending.videos">
 <a class="viewcode-back" href="../../../api/trending.html#TikTokApi.api.trending.Trending.videos">[docs]</a>
-</span><span data-line="18">    <span class="nd">@staticmethod</span>
-</span><span data-line="19">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Video</span><span class="p">]:</span>
+</span><span data-line="18">    <span class="nd">@classmethod</span>
+</span><span data-line="19">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">videos</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Video</span><span class="p">]:</span>
 </span><span data-line="20"><span class="w">        </span><span class="sd">"""</span>
 </span><span data-line="21"><span class="sd">        Returns Videos that are trending on TikTok.</span>
 </span><span data-line="22">
@@ -206,7 +206,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="43">                <span class="s2">"count"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
 </span><span data-line="44">            <span class="p">}</span>
 </span><span data-line="45">
-</span><span data-line="46">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="n">Trending</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
+</span><span data-line="46">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">cls</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
 </span><span data-line="47">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/recommend/item_list/"</span><span class="p">,</span>
 </span><span data-line="48">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
 </span><span data-line="49">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
@@ -219,7 +219,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="56">                <span class="p">)</span>
 </span><span data-line="57">
 </span><span data-line="58">            <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">_get_data</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"itemList"</span><span class="p">,</span> <span class="n">found</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]:</span>
-</span><span data-line="59">                <span class="k">yield</span> <span class="n">Trending</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span>
+</span><span data-line="59">                <span class="k">yield</span> <span class="bp">cls</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span>
 </span><span data-line="60">                <span class="n">found</span> <span class="o">+=</span> <span class="mi">1</span>
 </span><span data-line="61">                <span class="k">if</span> <span class="n">found</span> <span class="o">&gt;=</span> <span class="n">count</span><span class="p">:</span>
 </span><span data-line="62">                    <span class="k">return</span>

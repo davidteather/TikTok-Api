@@ -290,7 +290,12 @@ data-aria-dark="Switch to auto color mode">
 </div>
 <p>If you close <code class="docutils literal notranslate"><span class="pre">session.page</span></code> yourself, give the session a new page before the next request and it stays in use. Otherwise it is replaced like any other dead session.</p>
 <p>To never open replacements, pass <code class="docutils literal notranslate"><span class="pre">enable_session_recovery=False</span></code>. You can then use <code class="docutils literal notranslate"><span class="pre">await</span> <span class="pre">api.health_check()</span></code> to see which sessions are still alive. Nothing is opened after <code class="docutils literal notranslate"><span class="pre">close_sessions</span></code>.</p>
-<p>Use one <code class="docutils literal notranslate"><span class="pre">TikTokApi()</span></code> at a time. A second one in the same process takes over the objects made by the first.</p>
+<p>Most programs need only one <code class="docutils literal notranslate"><span class="pre">TikTokApi()</span></code> with several sessions, and you can <a class="reference internal" href="proxies.html"><span class="std std-doc">give those sessions proxies</span></a>. Several <code class="docutils literal notranslate"><span class="pre">TikTokApi()</span></code> objects in one program also work and stay separate: each has its own sessions, and everything it returns keeps using them. If you replace a closed <code class="docutils literal notranslate"><span class="pre">TikTokApi()</span></code> with a new one, create its objects again.</p>
+<p><code class="docutils literal notranslate"><span class="pre">User(...)</span></code> always uses the newest <code class="docutils literal notranslate"><span class="pre">TikTokApi()</span></code>, so call <code class="docutils literal notranslate"><span class="pre">api.user(...)</span></code> instead. To use your own class, set it on a subclass of <code class="docutils literal notranslate"><span class="pre">TikTokApi</span></code>. A method that calls <code class="docutils literal notranslate"><span class="pre">super().user(...)</span></code> also uses the newest one.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">class</span><span class="w"> </span><span class="nc">MyApi</span><span class="p">(</span><span class="n">TikTokApi</span><span class="p">):</span>
+</span><span data-line="2">    <span class="n">user</span> <span class="o">=</span> <span class="n">MyUser</span>
+</span></pre></div>
+</div>
 </section>
 <section id="clean-up">
 <h2>Clean up<a class="headerlink" href="#clean-up" title="Link to this heading">#</a></h2>

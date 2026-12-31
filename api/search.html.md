@@ -12,11 +12,11 @@ Call it directly as `api.search.users("david teather")`. Only user search is bui
 
 Bases: `object`
 
-Contains static methods about searching TikTok for a phrase.
+Contains methods about searching TikTok for a phrase.
 
 <a id="TikTokApi.api.search.Search.users"></a>
 
-#### *static* users(search_term, count=10, cursor=0, \*\*kwargs) → AsyncIterator[[User](user.html.md#TikTokApi.api.user.User)]
+#### *classmethod* users(search_term, count=10, cursor=0, \*\*kwargs) → AsyncIterator[[User](user.html.md#TikTokApi.api.user.User)]
 
 Searches for users.
 
@@ -45,7 +45,7 @@ async for user in api.search.users('david teather'):
 
 <a id="TikTokApi.api.search.Search.search_type"></a>
 
-#### *static* search_type(search_term, obj_type, count=10, cursor=0, \*\*kwargs) → AsyncIterator
+#### *classmethod* search_type(search_term, obj_type, count=10, cursor=0, \*\*kwargs) → AsyncIterator
 
 Searches for a specific type of object. But you shouldn't use this directly, use the other methods.
 
