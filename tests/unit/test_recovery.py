@@ -907,27 +907,31 @@ async def test_a_creation_that_outlives_close_still_hides_its_secrets(world, cap
 
 
 @pytest.mark.asyncio
-async def test_a_failed_creation_waits_for_the_others(world):
+@pytest.mark.parametrize("error", [ValueError("first"), asyncio.CancelledError()])
+async def test_a_failed_creation_waits_for_the_others(world, error):
     calls = []
 
     async def open_page(context):
         calls.append(context)
         call = len(calls)
-        if call == 2:
-            raise tiktok.PlaywrightError("first")
-        if call > 2:
-            await settle()
         if call == 3:
-            raise ValueError("second")
+            raise error
+        if call > 1:
+            await settle()
+        if call == 2:
+            raise tiktok.PlaywrightError("second")
         return await FakeContext(world).new_page()
 
     async with TikTokApi() as api:
         await api.create_sessions(num_sessions=1, page_factory=open_page)
         earlier = api.sessions[0]
-        with pytest.raises(tiktok.PlaywrightError, match="first"):
+        with pytest.raises(type(error)):
             await api.create_sessions(num_sessions=3, page_factory=open_page)
+        assert len(api.sessions) == 2
         assert api.sessions[0] is earlier
-        assert await request(api, session_index=0) == {"status_code": 0}
+        for index, session in enumerate(list(api.sessions)):
+            assert await request(api, session_index=index) == {"status_code": 0}
+            assert session.page.fetches == 1
 
     await settle()
     await settle()
@@ -1237,21 +1241,24 @@ async def test_a_session_lost_between_retries_does_not_end_the_request(
 @pytest.mark.asyncio
 @pytest.mark.parametrize("still_closing", [False, True])
 @pytest.mark.parametrize(
-    ("num_sessions", "kwargs", "expected"),
+    ("num_sessions", "recovery", "kwargs", "expected"),
     [
-        (2, {}, "{'status_code': 0}"),
-        (2, {"session_index": 1}, "IndexError("),
-        (1, {}, "Exception('No sessions created"),
+        (2, True, {}, "{'status_code': 0}"),
+        (2, False, {}, "{'status_code': 0}"),
+        (2, True, {"session_index": 1}, "IndexError("),
+        (1, True, {}, "Exception('No sessions created"),
     ],
 )
 async def test_a_session_another_request_removed_is_not_used_again(
-    world, monkeypatch, still_closing, num_sessions, kwargs, expected
+    world, monkeypatch, still_closing, num_sessions, recovery, kwargs, expected
 ):
     def blocked(page):
         raise tiktok.PlaywrightError("Page.evaluate: Failed to fetch")
 
     async with TikTokApi() as api:
-        await api.create_sessions(num_sessions=num_sessions)
+        await api.create_sessions(
+            num_sessions=num_sessions, enable_session_recovery=recovery
+        )
         healthy, lost = api.sessions[:-1], api.sessions[-1]
         monkeypatch.setattr(tiktok.random, "choice", lambda options: options[-1])
         world.answers = ["not json", blocked]
@@ -1275,12 +1282,17 @@ async def test_a_session_another_request_removed_is_not_used_again(
             assert not lost._died
 
         monkeypatch.setattr(asyncio, "sleep", sleep_and_lose)
-        [result] = await asyncio.gather(request(api, **kwargs), return_exceptions=True)
+        [result] = await asyncio.gather(
+            asyncio.wait_for(request(api, **kwargs), 1), return_exceptions=True
+        )
         release.set()
         assert repr(result).startswith(expected)
         with pytest.raises(tiktok.PlaywrightError, match="Failed to fetch"):
             await others[0]
         assert [*map(id, api.sessions)] == [*map(id, healthy)]
+        for session in healthy:
+            page = session.page
+            assert page.wait_for_function.await_count == page.fetches
 
 
 @pytest.mark.asyncio

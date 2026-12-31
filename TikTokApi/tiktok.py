@@ -825,7 +825,7 @@ class TikTokApi:
             ]
             try:
                 await asyncio.gather(*creations)
-            except Exception:
+            except BaseException:
                 await asyncio.gather(*creations, return_exceptions=True)
                 raise
 
