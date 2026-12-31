@@ -2,6 +2,7 @@
   --working: #1a7f4e;
   --flaky: #a86400;
   --broken: #d63a3a;
+  --blocked: #7c5cc4;
   --neutral: #6b7480;
   margin-bottom: 2rem;
 }
@@ -81,7 +82,10 @@
   background: var(--broken);
 }
 
-#tiktokapi-status .is-blocked,
+#tiktokapi-status .is-blocked {
+  background: var(--blocked);
+}
+
 #tiktokapi-status .is-unknown,
 #tiktokapi-status .is-stale {
   background: var(--neutral);
@@ -109,7 +113,7 @@
 
 #tiktokapi-status .status-bar.is-unknown {
   align-self: center;
-  height: 5px;
+  height: 9px;
 }
 
 #tiktokapi-status .status-key {

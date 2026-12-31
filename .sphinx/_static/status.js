@@ -1,5 +1,6 @@
 (() => {
   const DAY = 24 * 60 * 60 * 1000;
+  const STALE_AFTER = 4 * DAY;
   const STATUSES = new Map([
     ["working", ["Working", "✓"]],
     ["flaky", ["Flaky", "!"]],
@@ -19,7 +20,7 @@
     return node;
   };
   const known = (status) => (STATUSES.has(status) ? status : "unknown");
-  const isStale = (time) => !(Date.now() - Date.parse(time) <= 2 * DAY);
+  const isStale = (time) => !(Date.now() - Date.parse(time) <= STALE_AFTER);
   const readable = (time) =>
     `${new Date(time).toISOString().slice(0, 16).replace("T", " ")} UTC`;
   const ago = (time) => {
@@ -46,7 +47,13 @@
       text = element("a", "", label);
       text.href = `https://github.com/davidteather/TikTok-Api/issues?q=${encodeURIComponent(search)}`;
     }
-    return element("td", "", mark, ...(stale ? ["Out of date, was "] : []), text);
+    const parts = stale ? ["Out of date, was ", text] : [text];
+    const since = Date.parse(entry.since);
+    if (since && !stale && status !== "working") {
+      const options = { month: "short", day: "numeric", timeZone: "UTC" };
+      parts.push(` since ${new Date(since).toLocaleDateString("en-US", options)}`);
+    }
+    return element("td", "", mark, ...parts);
   };
 
   const historyCell = (days = {}) => {
@@ -58,7 +65,7 @@
       const label = status === "none" ? "No check" : STATUSES.get(status)[0];
       const bar = element("span", `status-bar is-${status}`);
       bar.title = `${day}: ${label}`;
-      labels.push(label);
+      if (status !== "none") labels.push(label);
       bars.append(bar);
     }
     const runs = [];
@@ -68,7 +75,7 @@
     }
     const summary = runs.map(([label, days]) => `${label} ${days}`);
     bars.setAttribute("role", "img");
-    bars.setAttribute("aria-label", `Days, newest first: ${summary.join(", ")}`);
+    bars.setAttribute("aria-label", `Checks, newest first: ${summary.join(", ") || "none"}`);
     return element("td", "", bars);
   };
 
@@ -96,8 +103,9 @@
       )
     );
     const working = counts.get("working") || 0;
-    counts.delete("working");
-    const others = [...counts].map(([status, count]) => `, ${count} ${status}`);
+    const others = ["broken", "blocked", "flaky", "unknown", "out of date"]
+      .filter((status) => counts.has(status))
+      .map((status) => `, ${counts.get(status)} ${status}`);
     const content = [
       element(
         "p",

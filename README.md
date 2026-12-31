@@ -65,6 +65,8 @@ These sponsors have paid to be placed here or are my own affiliate links which I
 
 You can find the full documentation [here](https://davidteather.github.io/TikTok-Api)
 
+**Is it working today?** The [status page](https://davidteather.github.io/TikTok-Api/status.html) shows what recent live checks found for each feature.
+
 ## Getting Started
 
 To get started using this API follow the instructions below.
@@ -107,6 +109,7 @@ docker run --rm -e ms_token tiktokapi:latest python3 your_script.py
 ### Common Issues
 
 - **EmptyResponseException** - this means TikTok is blocking the request and detects you're a bot. This can be a problem with your setup or the library itself. Partway through a list, it can also mean TikTok sent 5 empty pages in a row
+  - check the [status page](https://davidteather.github.io/TikTok-Api/status.html) to see if the feature you're using fails for us too
   - you may need a proxy to successfully scrape TikTok, I've made a [web scraping lesson](https://go.dteather.com/everything-web-scraping-proxies?src=tiktokapi&placement=readme) explaining the differences of "tiers" of proxies, I've personally had success with [webshare's residential proxies](https://go.dteather.com/webshare?src=tiktokapi&placement=readme) (affiliate link), but you might have success on their free data center IPs or a cheaper competitor.
   - not sure which proxy provider will work for you? This library integrates with my [ProxyProviders](https://go.dteather.com/proxyproviders?src=tiktokapi&placement=readme) package, which makes it easy to try out and switch between different proxy providers with a single line via `create_sessions(proxy_provider=...)`. See [examples/proxy_provider_example.py](https://github.com/davidteather/TikTok-Api/blob/main/examples/proxy_provider_example.py) for usage.
 

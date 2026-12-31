@@ -53,14 +53,21 @@ def build(runs):
     newest = runs[-1]
     last_day = datetime.strptime(newest["checked_at"], TIME_FORMAT)
     first_day = f"{last_day - timedelta(days=HISTORY_DAYS - 1):%Y-%m-%d}"
-    shown, previous, history = {}, {}, {}
+    shown, previous, started, history = {}, {}, {}, {}
     for run in runs:
         day = run["checked_at"][:10]
         for check, status in run["results"].items():
+            if previous.get(check) != status:
+                started[check] = run["checked_at"]
             if check not in shown or previous[check] == status:
                 shown[check] = {"status": status}
+                if started[check][:10] >= first_day:
+                    history.setdefault(check, {})[started[check][:10]] = status
             previous[check] = status
             shown[check]["checked_at"] = run["checked_at"]
+            shown[check].pop("since", None)
+            if shown[check]["status"] == status:
+                shown[check]["since"] = started[check]
             if day >= first_day:
                 history.setdefault(check, {})[day] = shown[check]["status"]
     latest = {**newest, "results": {c: shown[c] for c in CHECKS if c in shown}}

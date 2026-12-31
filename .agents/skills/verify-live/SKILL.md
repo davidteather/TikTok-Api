@@ -78,24 +78,27 @@ The docs page "Is TikTokApi working today?" shows results from the `status` bran
 
 TikTok's page signs both paths and the requests are nearly the same. A wrong parameter in the library can therefore look `blocked`, and one chance refusal can look `broken`. Read the output folder before acting on either.
 
-To publish, with `../tiktok-api-main` from above:
+Publish results for the latest release, not `main`. Visitors have the release, and `main` can have fixes it lacks:
 
 ```sh
-git fetch origin status
+git fetch --tags origin main status
+git worktree add --detach ../tiktok-api-release "$(git describe --tags --abbrev=0 origin/main)"
 git worktree add ../tiktok-api-status status
 git -C ../tiktok-api-status pull --ff-only
-uv run .agents/skills/verify-live/scripts/verify_live.py --code main=../tiktok-api-main --unattended ../tiktok-api-status/runs
+uv run .agents/skills/verify-live/scripts/verify_live.py --code release=../tiktok-api-release --unattended ../tiktok-api-status/runs
 uv run .agents/skills/verify-live/scripts/build_status.py ../tiktok-api-status
 git -C ../tiktok-api-status add runs latest.json history.json
 git -C ../tiktok-api-status commit -m "status: add a run"
 git -C ../tiktok-api-status push -u origin status
 git worktree remove ../tiktok-api-status
+git worktree remove ../tiktok-api-release
 ```
 
-- The first time, replace the first three lines with `git worktree add --orphan -b status ../tiktok-api-status`.
+- The first time, leave `status` out of the first line and replace the third and fourth with `git worktree add --orphan -b status ../tiktok-api-status`.
 - `build_status.py` rejects any field, check or status it does not know. A status changes only after two runs in a row agree, so one bad run does not change the page.
-- Never edit a run file or rerun for a better status.
-- The page loads new results by itself, about 5 minutes after the push. Results older than 48 hours show as out of date.
+- When a run differs from what the page shows, run it once more about an hour later and publish both runs, whatever the second one says. This confirms or rejects the change sooner, it does not replace the first run.
+- Never edit or drop a run file, or keep rerunning for a better status.
+- The page loads new results by itself, about 5 minutes after the push. Results older than 4 days show as out of date, which leaves one spare day when the check runs every 3 days. If it runs more often, lower `STALE_AFTER` in `.sphinx/_static/status.js` and the numbers of days in `.sphinx/status.md`.
 
 ## Roadblocks
 

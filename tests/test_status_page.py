@@ -189,7 +189,7 @@ def test_all_five_statuses_have_text_and_only_broken_links_to_issues(open_page):
         "sound.info": "Unknown",
     }
     assert summary(page) == (
-        "1 of 5 features working, 1 flaky, 1 broken, 1 blocked, 1 unknown"
+        "1 of 5 features working, 1 broken, 1 blocked, 1 flaky, 1 unknown"
     )
     [link] = page.locator("#tiktokapi-status a").all()
     assert link.get_attribute("href") == (
@@ -198,7 +198,7 @@ def test_all_five_statuses_have_text_and_only_broken_links_to_issues(open_page):
     )
     bars = page.locator(".status-bars")
     expect(bars.first).to_have_attribute(
-        "aria-label", "Days, newest first: Working 1, No check 29"
+        "aria-label", "Checks, newest first: Working 1"
     )
     assert bars.first.locator("span").count() == 30
     assert page.locator(".status-key > span").all_inner_texts() == [
@@ -216,15 +216,19 @@ def test_all_five_statuses_have_text_and_only_broken_links_to_issues(open_page):
 )
 def test_saved_copy_stays_when_the_results_cannot_be_used(open_page, answer):
     page = open_page(answer)
-    assert words(rows(page)) == {"user.info": "Working", "user.videos": "Blocked"}
+    day = NOW - timedelta(hours=20)
+    assert words(rows(page)) == {
+        "user.info": "Working",
+        "user.videos": f"Blocked since {day:%b} {day.day}",
+    }
     expect(page.locator(".status-note")).to_have_text(
         "Newer results could not be loaded. This copy was saved with the docs "
         f"and is from {readable(20)}."
     )
 
 
-@pytest.mark.parametrize("hours, stale", [(47, False), (49, True)])
-def test_results_go_out_of_date_after_48_hours(open_page, hours, stale):
+@pytest.mark.parametrize("hours, stale", [(95, False), (97, True)])
+def test_results_go_out_of_date_after_four_days(open_page, hours, stale):
     page = open_page(published(hours, user_info="working", video_info="broken"))
     if not stale:
         assert summary(page) == "1 of 2 features working, 1 broken"
@@ -241,9 +245,35 @@ def test_results_go_out_of_date_after_48_hours(open_page, hours, stale):
 
 def test_one_old_check_is_not_counted_with_fresh_ones(open_page):
     data = published(user_info="working", video_info="working")
-    data["latest"]["results"]["video_info"]["checked_at"] = iso(49)
+    data["latest"]["results"]["video_info"]["checked_at"] = iso(97)
     page = open_page(data)
     assert summary(page) == "1 of 2 features working, 1 out of date"
+
+
+def test_failing_statuses_say_since_when(open_page):
+    data = published(
+        user_info="broken",
+        user_videos="blocked",
+        user_liked="working",
+        video_info="broken",
+        video_bytes="unknown",
+        sound_info="broken",
+    )
+    results = data["latest"]["results"]
+    for entry in results.values():
+        entry["since"] = "2026-12-29T23:59:00Z"
+    results["video_info"]["checked_at"] = iso(97)
+    results["video_bytes"]["since"] = "<b>soon</b>"
+    del results["sound_info"]["since"]
+    page = open_page(data, timezone_id="Asia/Tokyo")
+    assert words(rows(page)) == {
+        "user.info": "Broken since Dec 29",
+        "user.videos": "Blocked since Dec 29",
+        "user.liked": "Working",
+        "video.info": "Out of date, was Broken",
+        "video.bytes": "Unknown",
+        "sound.info": "Broken",
+    }
 
 
 @pytest.mark.parametrize("status", ["great", "constructor", "", None, 5])
@@ -294,18 +324,22 @@ def test_docs_without_results_say_so_when_nothing_loads(open_page, answer, text)
 @pytest.mark.parametrize("name", ["status.html.md", "llms-full.txt"])
 def test_markdown_copies_include_the_saved_results(built_docs, name):
     saved = (built_docs["saved"] / name).read_text()
-    assert f"Saved results from {readable(20)}, TikTokApi 1.1.1." in saved
+    summary = "TikTokApi 1.1.1: 1 of 2 features working."
+    assert f"Saved results from {readable(20)}, {summary}" in saved
     assert f"| `user.info` | Working | {readable(20)} |" in saved
-    assert f"| `user.videos` | Blocked | {readable(20)} |" in saved
+    assert f"| `user.videos` | Blocked since {iso(20)[:10]} | {readable(20)} |" in saved
     empty = (built_docs["empty"] / name).read_text()
     assert "No results are saved in this copy of the docs." in empty
 
 
 def test_saved_copy_is_readable_without_javascript(open_page):
     page = open_page("abort", java_script_enabled=False)
-    assert rows(page) == {"user.info": "Working", "user.videos": "Blocked"}
+    assert rows(page) == {
+        "user.info": "Working",
+        "user.videos": f"Blocked since {iso(20)[:10]}",
+    }
     expect(page.locator("#tiktokapi-status")).to_contain_text(
-        f"Saved results from {readable(20)}, TikTokApi 1.1.1."
+        f"Saved results from {readable(20)}, TikTokApi 1.1.1: 1 of 2"
     )
 
 

@@ -24,22 +24,31 @@ def readable(time):
     return time[:16].replace("T", " ") + " UTC"
 
 
+def saved_status(entry):
+    label = LABELS.get(entry["status"], "Unknown")
+    if entry["status"] == "working" or "since" not in entry:
+        return label
+    return f"{label} since {entry['since'][:10]}"
+
+
 def saved_table(latest):
+    statuses = [entry["status"] for entry in latest["results"].values()]
     summary = (
         f"Saved results from {readable(latest['checked_at'])}, "
-        f"TikTokApi {latest['version']}."
+        f"TikTokApi {latest['version']}: "
+        f"{statuses.count('working')} of {len(statuses)} features working."
     )
     rows = [
         (
             check.replace("_", ".", 1),
-            LABELS.get(entry["status"], "Unknown"),
+            saved_status(entry),
             readable(entry["checked_at"]),
         )
         for check, entry in latest["results"].items()
     ]
     html_rows = "".join(
         f"<tr><td><code>{escape(check)}</code></td>"
-        f"<td>{status}</td><td>{escape(checked_at)}</td></tr>"
+        f"<td>{escape(status)}</td><td>{escape(checked_at)}</td></tr>"
         for check, status, checked_at in rows
     )
     html = (

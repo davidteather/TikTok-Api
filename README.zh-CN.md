@@ -74,6 +74,8 @@
 
 完整文档见：[文档站点](https://davidteather.github.io/TikTok-Api)
 
+**今天能用吗？** [状态页面（英文）](https://davidteather.github.io/TikTok-Api/status.html)显示近期实测中每项功能的情况。
+
 <a name="getting-started"></a>
 ## 快速开始
 
@@ -120,6 +122,7 @@ docker run --rm -e ms_token tiktokapi:latest python3 your_script.py
 ### 常见问题
 
 - 空响应异常（EmptyResponseException）——表示 TikTok 拦截了请求并检测到你是机器人。这可能来自你的环境设置或库本身。如果在获取列表的过程中出现，也可能表示 TikTok 连续返回了 5 个空页面
+  - 请先查看[状态页面（英文）](https://davidteather.github.io/TikTok-Api/status.html)，看看你使用的功能在我们这边是否也失败
   - 你可能需要代理才能稳定抓取 TikTok。我做了一节[代理课程](https://go.dteather.com/everything-web-scraping-proxies?src=tiktokapi&placement=readme-cn)，讲解住宅代理与数据中心代理的区别等内容。我个人使用 [Webshare 的住宅代理](https://go.dteather.com/webshare?src=tiktokapi&placement=readme-cn)（联盟链接）效果不错，你也可以先试试他们的免费数据中心 IP 或其他更便宜的服务商
   - 不确定哪家代理服务商适合你？本库集成了我的 [ProxyProviders](https://go.dteather.com/proxyproviders?src=tiktokapi&placement=readme-cn) 包，只需一行 `create_sessions(proxy_provider=...)` 即可轻松试用并切换不同的代理服务商。用法参见 [examples/proxy_provider_example.py](https://github.com/davidteather/TikTok-Api/blob/main/examples/proxy_provider_example.py)
 

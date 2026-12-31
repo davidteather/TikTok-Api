@@ -52,10 +52,9 @@ def test_status_changes_only_after_two_runs_agree(statuses, shown):
         for day, status in enumerate(statuses.split(), 1)
     ]
     latest, history = build_status.build(runs[::-1])
-    assert latest["results"]["user_info"] == {
-        "status": shown,
-        "checked_at": runs[-1]["checked_at"],
-    }
+    entry = latest["results"]["user_info"]
+    assert entry["status"] == shown
+    assert entry["checked_at"] == runs[-1]["checked_at"]
     days = history["results"]["user_info"]
     assert len(days) == len(runs)
     assert days[runs[-1]["checked_at"][:10]] == shown
@@ -69,7 +68,54 @@ def test_check_missing_from_the_newest_run_keeps_its_own_time():
     assert latest["results"]["video_info"] == {
         "status": "flaky",
         "checked_at": old["checked_at"],
+        "since": old["checked_at"],
     }
+
+
+@pytest.mark.parametrize(
+    "statuses, shown, since",
+    [
+        (["broken"], "broken", 1),
+        (["working", "broken", "broken"], "broken", 2),
+        (["working", "broken", "broken", "broken"], "broken", 2),
+        (["working", "broken"], "working", None),
+        (["broken", "broken", "working"], "broken", None),
+        (["broken", "broken", "working", "broken"], "broken", 4),
+        (["broken", "flaky", "blocked"], "broken", None),
+    ],
+)
+def test_since_is_the_first_check_of_an_unbroken_run(statuses, shown, since):
+    runs = [
+        make_run(f"2026-12-{day:02}", user_info=status)
+        for day, status in enumerate(statuses, 1)
+    ]
+    entry = build_status.build(runs)[0]["results"]["user_info"]
+    assert entry["status"] == shown
+    assert entry.get("since") == (since and runs[since - 1]["checked_at"])
+
+
+def test_history_agrees_with_since_once_a_change_is_confirmed():
+    statuses = ["working", "broken", "working", "blocked", "blocked"]
+    runs = [
+        make_run(f"2026-12-{day:02}", user_info=status)
+        for day, status in enumerate(statuses, 1)
+    ]
+    latest, history = build_status.build(runs)
+    assert latest["results"]["user_info"]["since"] == runs[3]["checked_at"]
+    assert list(history["results"]["user_info"].values()) == [
+        "working",
+        "working",
+        "working",
+        "blocked",
+        "blocked",
+    ]
+
+
+def test_since_reaches_past_the_history():
+    runs = [make_run(f"2026-11-{day:02}", user_info="broken") for day in range(1, 31)]
+    runs.append(make_run("2026-12-15", user_info="broken"))
+    latest, _ = build_status.build(runs)
+    assert latest["results"]["user_info"]["since"] == runs[0]["checked_at"]
 
 
 def test_history_covers_thirty_days():
@@ -87,7 +133,8 @@ def test_main_writes_both_files(tmp_path, monkeypatch):
     build_status.main()
     latest = json.loads((tmp_path / "latest.json").read_text())
     history = json.loads((tmp_path / "history.json").read_text())
-    entry = {"status": "working", "checked_at": run["checked_at"]}
+    time = run["checked_at"]
+    entry = {"status": "working", "checked_at": time, "since": time}
     assert latest == {**run, "results": {"user_info": entry}}
     assert history == {"results": {"user_info": {"2026-12-29": "working"}}}
 
