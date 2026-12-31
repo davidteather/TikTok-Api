@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.abspath("../.."))
 project = "TikTokApi"
 copyright = "2025, David Teather"
 author = "David Teather"
-release = "v7.4.1"
+release = "v7.5.0"
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/main/usage/configuration.html#general-configuration
