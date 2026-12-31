@@ -162,7 +162,7 @@ class Hashtag:
         id = getattr(self, "id", None)
         name = getattr(self, "name", None)
         if None in (id, name):
-            Hashtag.parent.logger.error(
+            self.parent.logger.error(
                 f"Failed to create Hashtag with data: {data}\nwhich has keys {data.keys()}"
             )
 
