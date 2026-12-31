@@ -110,7 +110,7 @@ data-aria-dark="Switch to auto color mode">
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#use-a-proxy-provider">Use a proxy provider</a></li>
 <li><a class="reference internal" href="#use-your-own-proxies">Use your own proxies</a></li>
-<li><a class="reference internal" href="#known-gaps">Known gaps</a></li>
+<li><a class="reference internal" href="#video-downloads">Video downloads</a></li>
 <li><a class="reference internal" href="#which-kind-to-buy">Which kind to buy</a></li>
 </ul>
 </div><a class="js-repo-stats repo-stats flex items-center" href="https://github.com/davidteather/TikTok-Api"
@@ -238,9 +238,14 @@ data-aria-dark="Switch to auto color mode">
 </span></pre></div>
 </div>
 </section>
-<section id="known-gaps">
-<h2>Known gaps<a class="headerlink" href="#known-gaps" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">api.video(url=...)</span></code>, <code class="docutils literal notranslate"><span class="pre">video.info()</span></code> and <code class="docutils literal notranslate"><span class="pre">video.bytes()</span></code> connect directly instead of through the browser, and <strong>they ignore the session's proxy</strong>. TikTok sees your own address for these three. This is tracked in <a class="reference external" href="https://github.com/davidteather/TikTok-Api/issues/1325">#1325</a>.</p>
+<section id="video-downloads">
+<h2>Video downloads<a class="headerlink" href="#video-downloads" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">api.video(url=...)</span></code>, <code class="docutils literal notranslate"><span class="pre">video.info()</span></code> and <code class="docutils literal notranslate"><span class="pre">video.bytes()</span></code> connect outside the browser, but they also use the proxy you gave <code class="docutils literal notranslate"><span class="pre">create_sessions()</span></code>. In 7.5.0 and earlier they ignored it and used your own address.</p>
+<p>Video files are large, so they can use a lot of paid proxy traffic. To download one without the session's proxy, pass an empty proxy:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">video_bytes</span> <span class="o">=</span> <span class="k">await</span> <span class="n">video</span><span class="o">.</span><span class="n">bytes</span><span class="p">(</span><span class="n">proxy</span><span class="o">=</span><span class="p">{})</span>
+</span></pre></div>
+</div>
+<p>These three don't support <code class="docutils literal notranslate"><span class="pre">socks4</span></code> proxies or Playwright's <code class="docutils literal notranslate"><span class="pre">bypass</span></code> setting.</p>
 </section>
 <section id="which-kind-to-buy">
 <h2>Which kind to buy<a class="headerlink" href="#which-kind-to-buy" title="Link to this heading">#</a></h2>

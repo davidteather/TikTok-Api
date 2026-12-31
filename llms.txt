@@ -10,7 +10,7 @@
 - `info()`, `bytes()` and `make_request()` are coroutines. Use `await`.
 - A user, video, hashtag, sound or playlist that does not exist raises `InvalidResponseException`.
 - Call `await video.info()` before `await video.bytes()`, unless another method returned the video.
-- `api.video(url=...)`, `video.info()` and `video.bytes()` do not go through the session proxy.
+- `api.video(url=...)`, `video.info()` and `video.bytes()` use the session proxy. In 7.5.0 and earlier they ignored it. `video.bytes(proxy={})` downloads without it.
 - There is no `api.search.videos()`. See the Examples page for video search with `make_request()`.
 - An `ms_token` is optional. TikTok's page signs requests, so never add `msToken` or `X-Bogus` to `params`.
 - `EmptyResponseException`, or a loop with no items, usually means TikTok refused the request, not a mistake in the calling code. Results vary between runs. Keep the default browser. See the Troubleshooting page.
