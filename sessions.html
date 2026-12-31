@@ -110,6 +110,7 @@ data-aria-dark="Switch to auto color mode">
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#common-options">Common options</a></li>
 <li><a class="reference internal" href="#use-several-sessions">Use several sessions</a></li>
+<li><a class="reference internal" href="#when-a-session-dies">When a session dies</a></li>
 <li><a class="reference internal" href="#clean-up">Clean up</a></li>
 <li><a class="reference internal" href="#see-what-is-happening">See what is happening</a></li>
 </ul>
@@ -267,11 +268,28 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="5"><span class="p">)</span>
 </span></pre></div>
 </div>
-<p>If a request breaks a session, the library closes it, uses another one and does not open a replacement. One failed request can be enough, so use more than one session for long jobs. When none are left, clean up and start again:</p>
+</section>
+<section id="when-a-session-dies">
+<h2>When a session dies<a class="headerlink" href="#when-a-session-dies" title="Link to this heading">#</a></h2>
+<p>If a session's page, context or browser closes or crashes, the library opens a replacement at the same <code class="docutils literal notranslate"><span class="pre">session_index</span></code>, using the settings from your last <code class="docutils literal notranslate"><span class="pre">create_sessions</span></code> call. It restarts the browser first if that died too. While other sessions still work, requests keep using them. After three failed attempts the session is dropped. Cookies you added yourself with <code class="docutils literal notranslate"><span class="pre">set_session_cookies</span></code> are not copied.</p>
+<p>A session is not replaced when TikTok blocks it, shows a captcha or sends an empty response. A request that fails for a reason such as a network error still closes its session for good, so use more than one session for long jobs. When none are left, clean up and start again:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">close_sessions</span><span class="p">()</span>
 </span><span data-line="2"><span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">create_sessions</span><span class="p">(</span><span class="n">num_sessions</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">sleep_after</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 </span></pre></div>
 </div>
+<p>If you pass <code class="docutils literal notranslate"><span class="pre">browser_context_factory</span></code>, a dead page is replaced in the same context, and your factory is called again only if the whole context closed. If the browser behind it is still running, reuse it in your factory, or each call starts one more. Before <code class="docutils literal notranslate"><span class="pre">close_sessions</span></code>, the library closes only its own pages and the ones your <code class="docutils literal notranslate"><span class="pre">page_factory</span></code> returned. If your <code class="docutils literal notranslate"><span class="pre">page_factory</span></code> can fail after it opens a page, close that page yourself:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">page_factory</span><span class="p">(</span><span class="n">context</span><span class="p">):</span>
+</span><span data-line="2">    <span class="n">page</span> <span class="o">=</span> <span class="k">await</span> <span class="n">context</span><span class="o">.</span><span class="n">new_page</span><span class="p">()</span>
+</span><span data-line="3">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="4">        <span class="k">await</span> <span class="n">page</span><span class="o">.</span><span class="n">goto</span><span class="p">(</span><span class="s2">"https://www.tiktok.com"</span><span class="p">)</span>
+</span><span data-line="5">    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+</span><span data-line="6">        <span class="k">await</span> <span class="n">page</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</span><span data-line="7">        <span class="k">raise</span>
+</span><span data-line="8">    <span class="k">return</span> <span class="n">page</span>
+</span></pre></div>
+</div>
+<p>If you close <code class="docutils literal notranslate"><span class="pre">session.page</span></code> yourself, give the session a new page before the next request and it stays in use. Otherwise it is replaced like any other dead session.</p>
+<p>To never open replacements, pass <code class="docutils literal notranslate"><span class="pre">enable_session_recovery=False</span></code>. You can then use <code class="docutils literal notranslate"><span class="pre">await</span> <span class="pre">api.health_check()</span></code> to see which sessions are still alive. Nothing is opened after <code class="docutils literal notranslate"><span class="pre">close_sessions</span></code>.</p>
 <p>Use one <code class="docutils literal notranslate"><span class="pre">TikTokApi()</span></code> at a time. A second one in the same process takes over the objects made by the first.</p>
 </section>
 <section id="clean-up">

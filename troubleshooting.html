@@ -272,7 +272,7 @@ data-aria-dark="Switch to auto color mode">
 <section id="no-sessions-created-please-create-sessions-first">
 <h2>No sessions created, please create sessions first<a class="headerlink" href="#no-sessions-created-please-create-sessions-first" title="Link to this heading">#</a></h2>
 <p>You may also see <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">valid</span> <span class="pre">sessions</span> <span class="pre">available</span></code>. Call <code class="docutils literal notranslate"><span class="pre">await</span> <span class="pre">api.create_sessions(...)</span></code> before anything else, including <code class="docutils literal notranslate"><span class="pre">api.video(url=...)</span></code>.</p>
-<p>If it worked earlier in the same run, your sessions broke and were closed. Call <code class="docutils literal notranslate"><span class="pre">await</span> <span class="pre">api.close_sessions()</span></code>, then <code class="docutils literal notranslate"><span class="pre">create_sessions</span></code> again.</p>
+<p>If it worked earlier in the same run, your sessions broke and <a class="reference internal" href="sessions.html#when-a-session-dies"><span class="std std-ref">could not be replaced</span></a>. Call <code class="docutils literal notranslate"><span class="pre">await</span> <span class="pre">api.close_sessions()</span></code>, then <code class="docutils literal notranslate"><span class="pre">create_sessions</span></code> again.</p>
 </section>
 <section id="you-must-provide-the-video-id">
 <span id="you-must-provide-the-video_id"></span><h2>&quot;You must provide the video_id&quot;<a class="headerlink" href="#you-must-provide-the-video-id" title="Link to this heading">#</a></h2>

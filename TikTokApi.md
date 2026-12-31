@@ -101,7 +101,7 @@ These sessions are what will carry out requesting your data from TikTok.
   * **page_factory** (*Callable* *[* *[**BrowserContext* *]* *,* *Awaitable* *[**Page* *]* *]*) -- Optional async function for instantiating pages.
   * **browser_context_factory** (*Callable* *[* *[**Playwright* *]* *,* *Awaitable* *[**BrowserContext* *]* *]*) -- Optional async function for creating browser contexts. When provided, you can choose any browser (chromium/firefox/webkit) inside the factory, and the 'browser' parameter is ignored.
   * **timeout** (*int*) -- The timeout in milliseconds for page navigation
-  * **enable_session_recovery** (*bool*) -- Drop dead sessions and use the ones that still work (default: True). It does not create new ones.
+  * **enable_session_recovery** (*bool*) -- Replace a session whose page, context or browser died, reusing these settings (default: True). A session that TikTok blocks is never replaced. False turns this off.
   * **allow_partial_sessions** (*bool*) -- If True, succeed even if some sessions fail to create. If False (default), fail if any session fails
   * **min_sessions** (*int* *|* *None*) -- Minimum number of sessions required. Only used if allow_partial_sessions=True. If None, defaults to 1.
 

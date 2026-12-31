@@ -53,7 +53,7 @@ python -m playwright install chromium
 
 You may also see `No valid sessions available`. Call `await api.create_sessions(...)` before anything else, including `api.video(url=...)`.
 
-If it worked earlier in the same run, your sessions broke and were closed. Call `await api.close_sessions()`, then `create_sessions` again.
+If it worked earlier in the same run, your sessions broke and [could not be replaced](sessions.html.md#when-a-session-dies). Call `await api.close_sessions()`, then `create_sessions` again.
 
 ## "You must provide the video_id"
 

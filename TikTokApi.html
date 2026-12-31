@@ -332,7 +332,7 @@ Only used with proxy_provider. Defaults to RoundRobin if not specified.</p></li>
 <li><p><strong>page_factory</strong> (<em>Callable</em><em>[</em><em>[</em><em>BrowserContext</em><em>]</em><em>, </em><em>Awaitable</em><em>[</em><em>Page</em><em>]</em><em>]</em>) -- Optional async function for instantiating pages.</p></li>
 <li><p><strong>browser_context_factory</strong> (<em>Callable</em><em>[</em><em>[</em><em>Playwright</em><em>]</em><em>, </em><em>Awaitable</em><em>[</em><em>BrowserContext</em><em>]</em><em>]</em>) -- Optional async function for creating browser contexts. When provided, you can choose any browser (chromium/firefox/webkit) inside the factory, and the 'browser' parameter is ignored.</p></li>
 <li><p><strong>timeout</strong> (<em>int</em>) -- The timeout in milliseconds for page navigation</p></li>
-<li><p><strong>enable_session_recovery</strong> (<em>bool</em>) -- Drop dead sessions and use the ones that still work (default: True). It does not create new ones.</p></li>
+<li><p><strong>enable_session_recovery</strong> (<em>bool</em>) -- Replace a session whose page, context or browser died, reusing these settings (default: True). A session that TikTok blocks is never replaced. False turns this off.</p></li>
 <li><p><strong>allow_partial_sessions</strong> (<em>bool</em>) -- If True, succeed even if some sessions fail to create. If False (default), fail if any session fails</p></li>
 <li><p><strong>min_sessions</strong> (<em>int</em><em> | </em><em>None</em>) -- Minimum number of sessions required. Only used if allow_partial_sessions=True. If None, defaults to 1.</p></li>
 </ul>
