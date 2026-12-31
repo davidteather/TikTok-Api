@@ -49,7 +49,7 @@ await api.create_sessions(
 
 ## When a session dies
 
-If a session's page, context or browser closes or crashes, the library opens a replacement at the same `session_index`, using the settings from your last `create_sessions` call. It restarts the browser first if that died too. While other sessions still work, requests keep using them. After three failed attempts the session is dropped. Cookies you added yourself with `set_session_cookies` are not copied.
+If a session's page, context or browser closes or crashes, the library opens a replacement at the same `session_index`, using the settings from your last `create_sessions` call. It restarts the browser first if that died too. While other sessions still work, requests keep using them. After three failed attempts the session is dropped. Cookies you added yourself with `set_session_cookies` are not copied. If you pass both `browser_context_factory` and `page_factory`, and opening a page fails, any other page you open in that context at the same moment is closed too.
 
 A session is not replaced when TikTok blocks it, shows a captcha or sends an empty response. A request that fails for a reason such as a network error still closes its session for good, so use more than one session for long jobs. When none are left, clean up and start again:
 

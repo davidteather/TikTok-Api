@@ -5,6 +5,7 @@ import dataclasses
 import json
 import logging
 import traceback
+from collections import deque
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -698,7 +699,7 @@ class CustomError(Exception):
         self.detail = detail
 
     def __str__(self):
-        return self.detail
+        return str(self.detail)
 
 
 class Holder:
@@ -719,6 +720,12 @@ class Account:
 
 
 def hold(kind, secret):
+    if kind == "class":
+        return type("ClassHolder", (), {"API_KEY": secret})()
+    if kind == "deque":
+        holder = Holder()
+        holder.keys = deque([secret])
+        return holder
     if kind == "slots":
         return SlottedHolder(secret)
     if kind == "dataclass":
@@ -731,7 +738,7 @@ def hold(kind, secret):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("kind", ["nested", "slots", "dataclass"])
+@pytest.mark.parametrize("kind", ["nested", "slots", "dataclass", "class", "deque"])
 @pytest.mark.parametrize("partial", [False, True])
 async def test_provider_errors_hide_the_provider_key(world, caplog, kind, partial):
     key = "made-up-key"
@@ -770,6 +777,8 @@ async def test_provider_errors_hide_the_provider_key(world, caplog, kind, partia
         ("--key=made-up", "key made-up"),
         ("sid=made-up; a=b", "cookie made-up"),
         (b"made-up-bytes", "bytes made-up-bytes"),
+        ("Bearer made-up", "token made-up"),
+        (["\udcff", "made-up"], "key made-up"),
     ],
 )
 def test_every_form_of_a_secret_is_hidden(secret, shown):
@@ -788,6 +797,7 @@ def test_errors_that_do_not_use_args_are_cleaned():
         KeyError(secret),
         RuntimeError(OSError(2, "No such file", secret)),
         tiktok.PlaywrightError(f"cannot read {secret}"),
+        CustomError({"path": secret}),
     ]
     for error in errors:
         outer = RuntimeError("outer")
@@ -935,3 +945,99 @@ async def test_a_stand_in_session_still_works():
     with pytest.raises(tiktok.PlaywrightError):
         await api.run_fetch_script(URL, {})
     assert api.sessions == []
+
+
+@pytest.mark.asyncio
+async def test_a_stand_in_session_keeps_its_error_while_recovery_is_on(world):
+    class Session:
+        is_valid = True
+        page = MagicMock(
+            evaluate=AsyncMock(side_effect=tiktok.PlaywrightError("no")),
+            wait_for_function=AsyncMock(side_effect=tiktok.PlaywrightError("no")),
+            close=AsyncMock(),
+        )
+        context = MagicMock(close=AsyncMock())
+        params = headers = None
+
+    async with TikTokApi() as api:
+        await api.create_sessions(num_sessions=1)
+        for call in (
+            lambda: api.run_fetch_script(URL, {}, session_index=1),
+            lambda: request(api, session_index=1),
+        ):
+            api.sessions.append(Session())
+            with pytest.raises(tiktok.PlaywrightError, match="no"):
+                await call()
+            assert len(api.sessions) == 1
+
+
+@pytest.mark.asyncio
+async def test_closing_hides_the_secrets_of_every_session(world, caplog):
+    caplog.set_level(logging.DEBUG)
+    api = TikTokApi(logging_level=logging.DEBUG)
+    await api.create_sessions(num_sessions=1, proxies=[PROXY], **SETTINGS)
+    await api.create_sessions(num_sessions=1)
+    session = api.sessions[0]
+    session.page.close = AsyncMock(side_effect=leaky_error())
+    session.context.close = AsyncMock(side_effect=leaky_error())
+    await api.close_sessions()
+    assert caplog.text.count("***") > 1
+    assert "made-up" not in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_a_partial_start_closes_pages_that_failed(world):
+    context = FakeContext(world)
+    first = await context.new_page()
+    opened = []
+
+    async def open_page(context):
+        page = await context.new_page()
+        opened.append(page)
+        if len(opened) == 1:
+            raise tiktok.PlaywrightError("no")
+        return page
+
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            num_sessions=3,
+            allow_partial_sessions=True,
+            browser_context_factory=AsyncMock(return_value=context),
+            page_factory=open_page,
+        )
+        assert len(api.sessions) == 2
+        assert [page for page in context.pages if page.gone] == [opened[0]]
+        assert not first.gone
+
+
+def test_errors_inside_an_error_keep_their_type():
+    inner = OSError(2, "No such file", "/made-up/path.json")
+    outer = RuntimeError(inner)
+    hide_secrets(outer, "/made-up/path.json")
+    assert outer.args[0] is inner
+    assert "made-up" not in everything(outer)
+
+
+@pytest.mark.asyncio
+async def test_a_bad_video_url_hides_the_session_proxy(world):
+    async with TikTokApi() as api:
+        await api.create_sessions(num_sessions=1)
+        api.sessions[0].proxy = {"http": "http://user:made/up@host:1"}
+        with pytest.raises(Exception) as error:  # noqa: B017
+            api.video(url="http://127.0.0.1:9/video/1")
+        assert "made" not in f"{error.value} {error.value!r}"
+
+
+@pytest.mark.asyncio
+async def test_a_blocked_page_is_not_replaced_while_waiting_to_sign(world):
+    async with TikTokApi() as api:
+        await api.create_sessions(num_sessions=2)
+        for session in api.sessions:
+            session.page.wait_for_function = AsyncMock(
+                side_effect=tiktok.PlaywrightError("navigated away")
+            )
+        with pytest.raises(tiktok.PlaywrightError, match="navigated away"):
+            await request(api)
+        await settle()
+        assert len(world.pages) == 2
+        assert len(api.sessions) == 1

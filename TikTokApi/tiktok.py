@@ -270,7 +270,7 @@ class TikTokApi:
         session.is_valid = False
         await self.__close_session(session)
 
-        if self._replace_session is not None and session._died:
+        if self._replace_session is not None and getattr(session, "_died", False):
             return
 
         # Immediately remove from sessions list if auto-cleanup is enabled
@@ -316,7 +316,9 @@ class TikTokApi:
                         valid_sessions.append((idx, session))
 
                 if valid_sessions:
-                    if self._replace_session and any(s._died for s in self.sessions):
+                    if self._replace_session and any(
+                        getattr(s, "_died", False) for s in self.sessions
+                    ):
                         self.__start_recovery()
                     return random.choice(valid_sessions)
 
@@ -374,14 +376,15 @@ class TikTokApi:
         self.sessions[:] = [
             s
             for s in self.sessions
-            if s.is_valid or (replace_session is not None and s._died)
+            if s.is_valid
+            or (replace_session is not None and getattr(s, "_died", False))
         ]
         if replace_session is None or start_browser is None:
             return
 
-        waiting = [s for s in self.sessions if s._died]
+        waiting = [s for s in self.sessions if getattr(s, "_died", False)]
         for attempt in range(max_attempts):
-            dead = [s for s in self.sessions if s._died]
+            dead = [s for s in self.sessions if getattr(s, "_died", False)]
             if not dead:
                 return
             if attempt > 0:
@@ -747,6 +750,7 @@ class TikTokApi:
         # Create sessions concurrently
         # Use return_exceptions only if partial sessions are allowed
         if allow_partial_sessions:
+            open_pages = list(getattr(self.browser, "pages", ()))
             results = await asyncio.gather(
                 *(create_session() for _ in range(num_sessions)),
                 return_exceptions=True,
@@ -754,6 +758,8 @@ class TikTokApi:
 
             # Count failures and provide feedback
             failed_count = sum(1 for r in results if isinstance(r, Exception))
+            if failed_count > 0:
+                await self.__close_unused_pages(open_pages)
             success_count = len(self.sessions)
             minimum_required = min_sessions if min_sessions is not None else 1
 
@@ -804,7 +810,7 @@ class TikTokApi:
                     await session.page.close()
             except Exception as e:
                 self.logger.debug(
-                    f"Error closing page: {_secrets.hide_secrets(e, *self._known_secrets())}"
+                    f"Error closing page: {self.__hide_secrets(e, session)}"
                 )
 
             try:
@@ -812,7 +818,7 @@ class TikTokApi:
                     await session.context.close()
             except Exception as e:
                 self.logger.debug(
-                    f"Error closing context: {_secrets.hide_secrets(e, *self._known_secrets())}"
+                    f"Error closing context: {self.__hide_secrets(e, session)}"
                 )
 
         self.sessions.clear()
@@ -1052,7 +1058,7 @@ class TikTokApi:
         try:
             await self._wait_for_page_signing(session)
         except PlaywrightError:
-            if self._replace_session is None or not session._died:
+            if self._replace_session is None or not getattr(session, "_died", False):
                 raise
             i, session = await self._get_valid_session_index(**kwargs)
             await self._wait_for_page_signing(session)
