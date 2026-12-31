@@ -48,9 +48,15 @@ await api.create_sessions(
 )
 ```
 
-## Known gaps
+## Video downloads
 
-`api.video(url=...)`, `video.info()` and `video.bytes()` connect directly instead of through the browser, and **they ignore the session's proxy**. TikTok sees your own address for these three. This is tracked in [#1325](https://github.com/davidteather/TikTok-Api/issues/1325).
+`api.video(url=...)`, `video.info()` and `video.bytes()` connect outside the browser, but they use the session's proxy too. In 7.5.0 and earlier they ignored it and used your own address.
+
+Video files are large, so they can use a lot of paid proxy traffic. To download one from your own address instead, pass an empty proxy:
+
+```python
+video_bytes = await video.bytes(proxy={})
+```
 
 ## Which kind to buy
 

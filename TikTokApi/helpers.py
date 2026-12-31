@@ -2,15 +2,22 @@ from __future__ import annotations
 
 import random
 
-import requests
+import httpx
+from requests.utils import select_proxy
 
 from .exceptions import EmptyResponseException, InvalidResponseException
 
 
 def extract_video_id_from_url(url, headers=None, proxy=None):
-    url = requests.head(
-        url=url, allow_redirects=True, headers=headers, proxies=proxy, timeout=10
-    ).url
+    url = str(
+        httpx.head(
+            url,
+            follow_redirects=True,
+            headers=headers,
+            proxy=_httpx_proxy(url, proxy),
+            timeout=10,
+        ).url
+    )
     if "@" in url and "/video/" in url:
         return url.split("/video/")[1].split("?")[0]
     else:
@@ -18,6 +25,18 @@ def extract_video_id_from_url(url, headers=None, proxy=None):
             "URL format not supported. Below is an example of a supported url.\n"
             "https://www.tiktok.com/@therock/video/6829267836783971589"
         )
+
+
+def _httpx_proxy(url, proxy):
+    proxy = proxy or {}
+    server = proxy.get("server") or select_proxy(url, proxy)
+    if not server:
+        return None
+    auth = (proxy.get("username") or "", proxy.get("password") or "")
+    return httpx.Proxy(
+        server if "://" in server else f"http://{server}",
+        auth=auth if any(auth) else None,
+    )
 
 
 def random_choice(choices: list | None):

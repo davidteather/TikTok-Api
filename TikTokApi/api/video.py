@@ -6,7 +6,6 @@ from datetime import datetime
 from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional, Union
 
 import httpx
-import requests
 from playwright.async_api import Error as PlaywrightError
 
 from .. import _secrets
@@ -14,6 +13,7 @@ from ..exceptions import InvalidResponseException
 from ..helpers import (
     _count_empty_page,
     _get_data,
+    _httpx_proxy,
     extract_video_id_from_url,
     requests_cookie_to_playwright_cookie,
 )
@@ -115,7 +115,10 @@ class Video:
             raise TypeError("To call video.info() you need to set the video's url.")
 
         with _secrets.hiding_secrets(session.headers, proxy):
-            r = requests.get(self.url, headers=session.headers, proxies=proxy)
+            async with httpx.AsyncClient(
+                proxy=_httpx_proxy(self.url, proxy), follow_redirects=True, timeout=30
+            ) as client:
+                r = await client.get(self.url, headers=session.headers)
         if r.status_code != 200:
             raise InvalidResponseException(
                 r.text, "TikTok returned an invalid response.", error_code=r.status_code
@@ -189,7 +192,7 @@ class Video:
         self.as_dict = video_info
         self.__extract_from_data()
 
-        cookies = [requests_cookie_to_playwright_cookie(c) for c in r.cookies]
+        cookies = [requests_cookie_to_playwright_cookie(c) for c in r.cookies.jar]
 
         try:
             await self.parent.set_session_cookies(session, cookies)
@@ -235,6 +238,9 @@ class Video:
         i, session = self.parent._get_session(**kwargs)
         if getattr(session, "_died", False):
             i, session = await self.parent._pick_session(**kwargs)
+        proxy = (
+            kwargs.get("proxy") if kwargs.get("proxy") is not None else session.proxy
+        )
         video_data = self.as_dict.get("video", {})
         downloadAddr = video_data.get("downloadAddr") or video_data.get("playAddr")
 
@@ -247,21 +253,30 @@ class Video:
             "referer": "https://www.tiktok.com/",
         }
 
+        def new_client():
+            return httpx.AsyncClient(
+                proxy=_httpx_proxy(downloadAddr, proxy),
+                cookies=cookies,
+                follow_redirects=True,
+                timeout=30,
+            )
+
         if stream:
 
             async def stream_bytes():
-                with _secrets.hiding_secrets(h, cookies):
-                    async with httpx.AsyncClient() as client:
+                with _secrets.hiding_secrets(h, cookies, proxy):
+                    async with new_client() as client:
                         async with client.stream(
-                            "GET", downloadAddr, headers=h, cookies=cookies
+                            "GET", downloadAddr, headers=h
                         ) as response:
                             async for chunk in response.aiter_bytes():
                                 yield chunk
 
             return stream_bytes()
         else:
-            with _secrets.hiding_secrets(h, cookies):
-                resp = requests.get(downloadAddr, headers=h, cookies=cookies)
+            with _secrets.hiding_secrets(h, cookies, proxy):
+                async with new_client() as client:
+                    resp = await client.get(downloadAddr, headers=h)
             return resp.content
 
     def __extract_from_data(self) -> None:

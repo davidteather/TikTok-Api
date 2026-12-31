@@ -8,6 +8,7 @@ import traceback
 from collections import deque
 from unittest.mock import AsyncMock, MagicMock
 
+import httpx
 import pytest
 
 from TikTokApi import TikTokApi, tiktok
@@ -539,8 +540,8 @@ async def test_a_dead_shared_context_is_made_again(world):
 
 @pytest.mark.asyncio
 async def test_a_video_download_waits_for_a_live_session(world, monkeypatch):
-    get = MagicMock(return_value=MagicMock(content=b"mp4"))
-    monkeypatch.setattr("TikTokApi.api.video.requests.get", get)
+    get = AsyncMock(return_value=MagicMock(content=b"mp4"))
+    monkeypatch.setattr("httpx.AsyncClient.get", get)
     async with TikTokApi() as api:
         await api.create_sessions(num_sessions=1)
         await world.browsers[0].close()
@@ -636,8 +637,8 @@ async def test_a_rejected_second_call_keeps_recovery_on(world):
 
 @pytest.mark.asyncio
 async def test_video_info_waits_for_a_live_session(world, monkeypatch):
-    get = MagicMock(return_value=MagicMock(status_code=500, text=""))
-    monkeypatch.setattr("TikTokApi.api.video.requests.get", get)
+    get = AsyncMock(return_value=MagicMock(status_code=500, text=""))
+    monkeypatch.setattr("httpx.AsyncClient.get", get)
     async with TikTokApi() as api:
         await api.create_sessions(num_sessions=1)
         await api.sessions[0].page.close()
@@ -1354,8 +1355,9 @@ async def test_video_info_works_when_nothing_can_be_replaced(world, monkeypatch)
     data = {"id": "1", "author": "me"}
     state = json.dumps({"ItemModule": {"1": data}})
     text = f'<script id="SIGI_STATE" type="application/json">{state}</script>'
-    get = MagicMock(return_value=MagicMock(status_code=200, text=text, cookies=[]))
-    monkeypatch.setattr("TikTokApi.api.video.requests.get", get)
+    request = httpx.Request("GET", "https://www.tiktok.com/@a/video/1")
+    get = AsyncMock(return_value=httpx.Response(200, text=text, request=request))
+    monkeypatch.setattr("httpx.AsyncClient.get", get)
     async with TikTokApi() as api:
         await api.create_sessions(num_sessions=1)
         context = api.sessions[0].context
@@ -1374,8 +1376,9 @@ async def test_video_info_raises_the_cookie_error_when_recovery_is_off(
 ):
     state = json.dumps({"ItemModule": {"1": {"id": "1", "author": "me"}}})
     text = f'<script id="SIGI_STATE" type="application/json">{state}</script>'
-    get = MagicMock(return_value=MagicMock(status_code=200, text=text, cookies=[]))
-    monkeypatch.setattr("TikTokApi.api.video.requests.get", get)
+    request = httpx.Request("GET", "https://www.tiktok.com/@a/video/1")
+    get = AsyncMock(return_value=httpx.Response(200, text=text, request=request))
+    monkeypatch.setattr("httpx.AsyncClient.get", get)
     async with TikTokApi() as api:
         await api.create_sessions(num_sessions=1, enable_session_recovery=False)
         context = api.sessions[0].context
