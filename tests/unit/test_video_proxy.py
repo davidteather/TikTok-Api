@@ -8,6 +8,7 @@ import threading
 import traceback
 from types import SimpleNamespace
 
+import httpx
 import pytest
 
 from TikTokApi import TikTokApi
@@ -88,6 +89,7 @@ def make_api(session_proxy):
         assert [cookie["name"] for cookie in cookies] == ["a"]
 
     api = TikTokApi()
+    api._cleanup_called = True
     api.sessions = [
         SimpleNamespace(headers={"x-a": "b"}, proxy=session_proxy, is_valid=True)
     ]
@@ -182,7 +184,7 @@ async def test_an_empty_proxy_skips_the_session_proxy(proxy, call):
     api = make_api({"server": f"http://{proxy.address}"})
 
     with pytest.raises(Exception):  # noqa: B017
-        await run(api, call, proxy={})
+        await run(api, call, url="http://127.0.0.1:9/@me/video/1", proxy={})
 
     assert proxy.requests == []
 
@@ -191,6 +193,8 @@ async def test_an_empty_proxy_skips_the_session_proxy(proxy, call):
 @pytest.mark.parametrize("call", ["info", "bytes", "stream"])
 async def test_other_tasks_run_while_a_video_request_waits(proxy, call):
     proxy.release.clear()
+    too_late = threading.Timer(5, proxy.release.set)
+    too_late.start()
     task = asyncio.create_task(
         run(make_api({"server": f"http://{proxy.address}"}), call)
     )
@@ -198,11 +202,29 @@ async def test_other_tasks_run_while_a_video_request_waits(proxy, call):
     async def answer():
         while not proxy.requests:
             await asyncio.sleep(0.01)
-        assert not task.done()
+        too_late.cancel()
+        assert not proxy.release.is_set()
         proxy.release.set()
 
-    await asyncio.wait_for(answer(), 5)
+    await asyncio.wait_for(answer(), 10)
     await task
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", ["info", "bytes", "stream"])
+async def test_a_silent_server_times_out(call, monkeypatch):
+    timeouts = []
+
+    async def handle(transport, request):
+        timeouts.append(request.extensions["timeout"]["read"])
+        raise httpx.ReadTimeout("no answer")
+
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", handle)
+
+    with pytest.raises(httpx.ReadTimeout):
+        await run(make_api(None), call)
+
+    assert timeouts == [30]
 
 
 @pytest.mark.asyncio
