@@ -47,12 +47,18 @@ await api.create_sessions(
 )
 ```
 
-If a request breaks a session, the library closes it, uses another one and does not open a replacement. One failed request can be enough, so use more than one session for long jobs. When none are left, clean up and start again:
+## When a session dies
+
+If a session's page, context or browser closes or crashes, the library opens a replacement at the same `session_index`, using the settings from your last `create_sessions` call. It restarts the browser first if that died too. While other sessions still work, requests keep using them. After three failed attempts the session is dropped. Cookies you added yourself with `set_session_cookies` are not copied.
+
+A session is not replaced when TikTok blocks it, shows a captcha or sends an empty response. A request that fails for a reason such as a network error still closes its session for good, so use more than one session for long jobs. When none are left, clean up and start again:
 
 ```python
 await api.close_sessions()
 await api.create_sessions(num_sessions=5, sleep_after=3)
 ```
+
+To never open replacements, pass `enable_session_recovery=False`. Nothing is opened after `close_sessions`.
 
 Use one `TikTokApi()` at a time. A second one in the same process takes over the objects made by the first.
 

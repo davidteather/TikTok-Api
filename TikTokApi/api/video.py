@@ -11,6 +11,7 @@ import requests
 from ..exceptions import InvalidResponseException
 from ..helpers import (
     _get_data,
+    _hiding_secrets,
     extract_video_id_from_url,
     requests_cookie_to_playwright_cookie,
 )
@@ -69,15 +70,15 @@ class Video:
             self.__extract_from_data()
         elif url is not None:
             i, session = self.parent._get_session(**kwargs)
-            self.id = extract_video_id_from_url(
-                url,
-                headers=session.headers,
-                proxy=(
-                    kwargs.get("proxy")
-                    if kwargs.get("proxy") is not None
-                    else session.proxy
-                ),
+            proxy = (
+                kwargs.get("proxy")
+                if kwargs.get("proxy") is not None
+                else session.proxy
             )
+            with _hiding_secrets(session.headers, proxy):
+                self.id = extract_video_id_from_url(
+                    url, headers=session.headers, proxy=proxy
+                )
 
         if getattr(self, "id", None) is None:
             raise TypeError("You must provide id or url parameter.")
@@ -102,6 +103,7 @@ class Video:
                 url = "https://www.tiktok.com/@davidteathercodes/video/7106686413101468970"
                 video_info = await api.video(url=url).info()
         """
+        await self.parent._wait_for_live_session(**kwargs)
         i, session = self.parent._get_session(**kwargs)
         proxy = (
             kwargs.get("proxy") if kwargs.get("proxy") is not None else session.proxy
@@ -109,7 +111,8 @@ class Video:
         if self.url is None:
             raise TypeError("To call video.info() you need to set the video's url.")
 
-        r = requests.get(self.url, headers=session.headers, proxies=proxy)
+        with _hiding_secrets(session.headers, proxy):
+            r = requests.get(self.url, headers=session.headers, proxies=proxy)
         if r.status_code != 200:
             raise InvalidResponseException(
                 r.text, "TikTok returned an invalid response.", error_code=r.status_code
@@ -220,6 +223,7 @@ class Video:
         if getattr(self, "as_dict", None) is None:
             raise TypeError("You must call video.info() before video.bytes().")
 
+        await self.parent._wait_for_live_session(**kwargs)
         i, session = self.parent._get_session(**kwargs)
         video_data = self.as_dict.get("video", {})
         downloadAddr = video_data.get("downloadAddr") or video_data.get("playAddr")
@@ -236,16 +240,18 @@ class Video:
         if stream:
 
             async def stream_bytes():
-                async with httpx.AsyncClient() as client:
-                    async with client.stream(
-                        "GET", downloadAddr, headers=h, cookies=cookies
-                    ) as response:
-                        async for chunk in response.aiter_bytes():
-                            yield chunk
+                with _hiding_secrets(h, cookies):
+                    async with httpx.AsyncClient() as client:
+                        async with client.stream(
+                            "GET", downloadAddr, headers=h, cookies=cookies
+                        ) as response:
+                            async for chunk in response.aiter_bytes():
+                                yield chunk
 
             return stream_bytes()
         else:
-            resp = requests.get(downloadAddr, headers=h, cookies=cookies)
+            with _hiding_secrets(h, cookies):
+                resp = requests.get(downloadAddr, headers=h, cookies=cookies)
             return resp.content
 
     def __extract_from_data(self) -> None:

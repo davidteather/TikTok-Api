@@ -137,7 +137,7 @@ async def test_get_valid_session_with_some_dead(headless, ms_token):
 
 @pytest.mark.asyncio
 async def test_get_valid_session_with_all_dead(headless, ms_token):
-    """Test getting a valid session when all are dead"""
+    """Test that dead sessions are replaced when all are dead"""
     api = TikTokApi()
     ms_tokens = [ms_token] if ms_token else None
     await api.create_sessions(num_sessions=2, headless=headless, ms_tokens=ms_tokens)
@@ -149,9 +149,9 @@ async def test_get_valid_session_with_all_dead(headless, ms_token):
             await session.context.close()
             session.is_valid = False
 
-        # Should raise an exception
-        with pytest.raises(Exception, match="No valid sessions available"):
-            await api._get_valid_session_index()
+        _, session = await api._get_valid_session_index()
+        assert await api._is_session_valid(session)
+        assert len(api.sessions) == 2
 
     finally:
         await api.close_sessions()
@@ -160,7 +160,7 @@ async def test_get_valid_session_with_all_dead(headless, ms_token):
 
 @pytest.mark.asyncio
 async def test_recover_sessions(headless, ms_token):
-    """Test that session recovery removes dead sessions"""
+    """Test that session recovery replaces dead sessions"""
     api = TikTokApi()
     ms_tokens = [ms_token] if ms_token else None
     await api.create_sessions(num_sessions=3, headless=headless, ms_tokens=ms_tokens)
@@ -177,8 +177,7 @@ async def test_recover_sessions(headless, ms_token):
         # Run recovery
         await api._recover_sessions()
 
-        # Should have removed the dead session
-        assert len(api.sessions) == 2, "Should have removed 1 dead session"
+        assert len(api.sessions) == 3, "Should have replaced 1 dead session"
 
         # All remaining sessions should be valid
         for session in api.sessions:
@@ -375,8 +374,8 @@ async def test_session_recovery_with_lock(headless, ms_token):
         # Should not raise any errors due to race conditions
         await asyncio.gather(*[recovery_task() for _ in range(5)])
 
-        # Session should be cleaned up
-        assert len(api.sessions) == 0, f"Expected 0 sessions, got {len(api.sessions)}"
+        assert len(api.sessions) == 1, f"Expected 1 session, got {len(api.sessions)}"
+        assert await api._is_session_valid(api.sessions[0])
 
     finally:
         await api.close_sessions()

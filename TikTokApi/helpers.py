@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import contextlib
+import dataclasses
 import random
+import re
 
 import requests
+from playwright.async_api import Error as PlaywrightError
 
 from .exceptions import InvalidResponseException
 
@@ -50,3 +54,45 @@ def _get_data(response, key, found=0):
             error_code=error_code,
         )
     return data
+
+
+def _strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from _strings(item)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            yield from _strings(item)
+    elif dataclasses.is_dataclass(value):
+        yield from _strings(vars(value))
+
+
+def _hide_secrets(error, *secrets):
+    values = sorted({v for v in _strings(secrets) if len(v) > 3}, key=len, reverse=True)
+    current, seen = error, set()
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        original = text = str(current)
+        for value in values:
+            text = text.replace(value, "***")
+        text = re.sub(r"<launching>.*", "<launching> ***", text)
+        text = re.sub(r"://[^\s/@\"']*@", "://***@", text)
+        text = re.sub(r"(://[^\s?#\"']*)[?#][^\s\"']*", r"\1?***", text)
+        if text != original:
+            if isinstance(current, PlaywrightError):
+                PlaywrightError.__init__(current, text)
+            else:
+                current.args = (text,)
+        current = current.__cause__ or current.__context__
+    return str(error)
+
+
+@contextlib.contextmanager
+def _hiding_secrets(*secrets):
+    try:
+        yield
+    except Exception as e:
+        _hide_secrets(e, *secrets)
+        raise
