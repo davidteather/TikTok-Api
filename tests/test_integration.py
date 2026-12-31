@@ -22,14 +22,12 @@ async def test_hashtag_videos():
         )
         tag_name = "cooking"
         count = 0
-        async for video in api.hashtag(name=tag_name).videos(count=1):
+        tag_included = False
+        async for video in api.hashtag(name=tag_name).videos(count=30):
             count += 1
-            tag_included = False
             for tag in video.hashtags:
                 if tag.name == tag_name:
                     tag_included = True
-
-            assert tag_included
 
             # Test sound on video.
             assert video.sound is not None
@@ -41,3 +39,4 @@ async def test_hashtag_videos():
             assert video.author.sec_uid is not None
 
         assert count > 0
+        assert tag_included

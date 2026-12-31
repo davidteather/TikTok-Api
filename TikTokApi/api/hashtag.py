@@ -86,7 +86,7 @@ class Hashtag:
 
     async def videos(self, count=30, cursor=0, **kwargs) -> AsyncIterator[Video]:
         """
-        Returns TikTok videos that have this hashtag in the caption.
+        Returns the videos TikTok lists for this hashtag. Some don't have it in the caption.
 
         Args:
             count (int): The amount of videos you want returned.

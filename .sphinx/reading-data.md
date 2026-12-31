@@ -117,6 +117,7 @@ pd.DataFrame(rows).to_csv("videos.csv", index=False)
 
 - **It is not a complete list or a random sample.** TikTok decides what to return and in what order.
 - **Two runs can differ**, even with the same code.
+- **Hashtag lists include related videos.** Many don't have the hashtag, so check `video.hashtags` if you need it.
 - **Counts such as plays and likes are from the moment you asked.** Save the date you collected them.
 
 ## Count and cursor
