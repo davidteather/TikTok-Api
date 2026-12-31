@@ -317,6 +317,7 @@ class Video:
                     print(comment.text)
         """
         found = 0
+        empty_pages = 0
         while found < count:
             params = {
                 "aweme_id": self.id,
@@ -336,13 +337,15 @@ class Video:
                     resp, "TikTok returned an invalid response."
                 )
 
-            for video in _get_data(resp, "comments", found) or []:
+            items = _get_data(resp, "comments", found) or []
+            for video in items:
                 yield self.parent.comment(data=video, video_id=self.id)
                 found += 1
                 if found >= count:
                     return
 
-            if not found or not resp.get("has_more", False):
+            empty_pages = 0 if items else empty_pages + 1
+            if not found or empty_pages == 5 or not resp.get("has_more", False):
                 return
 
             cursor = resp.get("cursor")

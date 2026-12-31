@@ -138,7 +138,7 @@ if __name__ == "__main__":
     asyncio.run(trending_videos())
 ```
 
-To get more results, raise `count`. For example, `api.user(username="therock").videos(count=100)` requests pages until it has 100 videos or TikTok says there are no more.
+To get more results, raise `count`. For example, `api.user(username="therock").videos(count=100)` requests pages until it has 100 videos or TikTok has no more to send.
 
 Most people should leave `cursor` alone. It is TikTok's own value for the next page, not always an offset. Its format depends on the endpoint and can change.
 

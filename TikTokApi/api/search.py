@@ -80,6 +80,7 @@ class Search:
                     print(user.username)
         """
         found = 0
+        empty_pages = 0
         search_id = ""
         while found < count:
             params = {
@@ -123,7 +124,8 @@ class Search:
                     if found >= count:
                         return
 
-            if not found or not resp.get("has_more", False):
+            empty_pages = 0 if items else empty_pages + 1
+            if not found or empty_pages == 5 or not resp.get("has_more", False):
                 return
 
             cursor = resp.get("cursor")

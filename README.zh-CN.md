@@ -152,7 +152,7 @@ if __name__ == "__main__":
     asyncio.run(trending_videos())
 ```
 
-如需获取更多结果，请增大 `count`。例如，`api.user(username="therock").videos(count=100)` 会逐页请求，直到获取 100 个视频，或 TikTok 表示没有更多内容为止。
+如需获取更多结果，请增大 `count`。例如，`api.user(username="therock").videos(count=100)` 会逐页请求，直到获取 100 个视频，或 TikTok 不再返回更多内容为止。
 
 大多数人应保持 `cursor` 不变。它是 TikTok 自己用于获取下一页的值，不一定是偏移量，其格式因接口而异，并且可能会变化。
 

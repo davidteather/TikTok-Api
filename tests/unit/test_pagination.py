@@ -171,6 +171,23 @@ async def test_later_page_without_items_is_skipped(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("endpoint", [e for e in ENDPOINTS if "related" not in e])
+@pytest.mark.parametrize("items", [None, [], "absent"])
+async def test_five_empty_pages_in_a_row_end_the_list(
+    api_with_fake_request, endpoint, items
+):
+    api, set_pages = api_with_fake_request
+    call, items_key, make_item = ENDPOINTS[endpoint]
+    more = {"hasMore": True, "has_more": True, "cursor": 5}
+    full = {**more, items_key: [make_item(0)]}
+    empty = more if items == "absent" else {**more, items_key: items}
+    fake = set_pages([full, *[empty] * 4, full, *[empty] * 5])
+
+    assert len([item async for item in call(api, 7)]) == 2
+    assert fake.call_count == 11
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("endpoint", ENDPOINTS)
 async def test_error_code_is_raised(api_with_fake_request, endpoint):
     api, set_pages = api_with_fake_request

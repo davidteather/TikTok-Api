@@ -37,6 +37,7 @@ class Trending:
                     print(video.id)
         """
         found = 0
+        empty_pages = 0
         while found < count:
             params = {
                 "from_page": "fyp",
@@ -55,11 +56,13 @@ class Trending:
                     resp, "TikTok returned an invalid response."
                 )
 
-            for video in _get_data(resp, "itemList", found) or []:
+            items = _get_data(resp, "itemList", found) or []
+            for video in items:
                 yield cls.parent.video(data=video)
                 found += 1
                 if found >= count:
                     return
 
-            if not found or not resp.get("hasMore", False):
+            empty_pages = 0 if items else empty_pages + 1
+            if not found or empty_pages == 5 or not resp.get("hasMore", False):
                 return

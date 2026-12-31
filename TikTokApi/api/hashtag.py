@@ -112,6 +112,7 @@ class Hashtag:
             await self.info(**kwargs)
 
         found = 0
+        empty_pages = 0
         while found < count:
             params = {
                 "challengeID": self.id,
@@ -131,13 +132,15 @@ class Hashtag:
                     resp, "TikTok returned an invalid response."
                 )
 
-            for video in _get_data(resp, "itemList", found) or []:
+            items = _get_data(resp, "itemList", found) or []
+            for video in items:
                 yield self.parent.video(data=video)
                 found += 1
                 if found >= count:
                     return
 
-            if not found or not resp.get("hasMore", False):
+            empty_pages = 0 if items else empty_pages + 1
+            if not found or empty_pages == 5 or not resp.get("hasMore", False):
                 return
 
             cursor = resp.get("cursor")

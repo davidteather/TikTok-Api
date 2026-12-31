@@ -100,6 +100,8 @@ There may be nothing to return, such as a user with no videos or with [private l
 
 TikTok also sometimes sends no items, or only one, and says there are no more. This happens most often with hashtag videos. Run it again, because the next try may return a full list.
 
+A list ends if its first page has no items, or after 5 pages in a row with no items, even if TikTok says there are more.
+
 ## Still stuck?
 
 Search the [open and closed issues](https://github.com/davidteather/TikTok-Api/issues?q=is%3Aissue), because the same problems come back when TikTok changes. If yours is new, [open an issue](https://github.com/davidteather/TikTok-Api/issues/new/choose) with your version, the full error and a short script. Leave out your `ms_token`, cookies and proxy password. You can also ask on [Discord](https://discord.gg/yyPhbfma6f).

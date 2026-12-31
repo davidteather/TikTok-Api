@@ -67,7 +67,7 @@ class Comment:
         self.author = self.parent.user(
             user_id=usr["uid"],
             username=usr.get("unique_id"),
-            sec_uid=usr["sec_uid"],
+            sec_uid=usr.get("sec_uid"),
         )
         self.likes_count = self.as_dict["digg_count"]
 
@@ -101,6 +101,7 @@ class Comment:
             )
 
         found = 0
+        empty_pages = 0
 
         while found < count:
             params = {
@@ -122,13 +123,15 @@ class Comment:
                     resp, "TikTok returned an invalid response."
                 )
 
-            for comment in _get_data(resp, "comments", found) or []:
+            items = _get_data(resp, "comments", found) or []
+            for comment in items:
                 yield self.parent.comment(data=comment, video_id=self.video_id)
                 found += 1
                 if found >= count:
                     return
 
-            if not found or not resp.get("has_more", False):
+            empty_pages = 0 if items else empty_pages + 1
+            if not found or empty_pages == 5 or not resp.get("has_more", False):
                 return
 
             cursor = resp.get("cursor")
