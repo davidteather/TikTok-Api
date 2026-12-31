@@ -1,14 +1,17 @@
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import json
 import logging
+import traceback
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
 from TikTokApi import TikTokApi, tiktok
-from TikTokApi.exceptions import EmptyResponseException
+from TikTokApi._secrets import hide_secrets
+from TikTokApi.exceptions import EmptyResponseException, InvalidResponseException
 
 URL = "https://www.tiktok.com/api/test/"
 CLOSED = "Target page, context or browser has been closed"
@@ -508,6 +511,94 @@ async def test_a_video_download_waits_for_a_live_session(world, monkeypatch):
         assert len(world.browsers) == 2
 
 
+@pytest.mark.asyncio
+async def test_a_failed_page_factory_does_not_leave_its_page_open(world):
+    context = FakeContext(world)
+    failures = []
+
+    async def open_page(context):
+        page = await context.new_page()
+        if failures:
+            raise failures.pop()
+        return page
+
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            num_sessions=2,
+            browser_context_factory=AsyncMock(return_value=context),
+            page_factory=open_page,
+        )
+        mine = await context.new_page()
+        failures.append(tiktok.PlaywrightError("no"))
+        await api.sessions[0].page.close()
+        context.pages = [page for page in context.pages if not page.gone]
+
+        assert await request(api, session_index=0) == {"status_code": 0}
+        still_open = [page for page in context.pages if not page.gone]
+        assert len(still_open) == 3
+        assert mine in still_open
+        assert all(session.page in still_open for session in api.sessions)
+
+
+@pytest.mark.asyncio
+async def test_a_session_that_dies_late_gets_its_own_attempts(world):
+    async with TikTokApi() as api:
+        await api.create_sessions(num_sessions=3)
+        first, second, third = api.sessions
+        world.page_errors = [tiktok.PlaywrightError("no")] * 4
+        await first.page.close()
+        recovery = asyncio.ensure_future(api._recover_sessions())
+        while len(world.page_errors) > 2:
+            await REAL_SLEEP(0)
+        await second.page.close()
+        await recovery
+        assert not any(session is first for session in api.sessions)
+
+        assert await request(api, session_index=0) == {"status_code": 0}
+        assert len(api.sessions) == 2
+        assert api.sessions[1] is third
+
+
+@pytest.mark.asyncio
+async def test_a_page_that_dies_before_it_can_sign_is_replaced(world):
+    async with TikTokApi() as api:
+        await api.create_sessions(num_sessions=1)
+        page = api.sessions[0].page
+
+        async def die(*args, **kwargs):
+            page.crash()
+            raise tiktok.PlaywrightError("Target crashed")
+
+        page.wait_for_function = die
+        assert await request(api) == {"status_code": 0}
+        assert len(world.pages) == 2
+
+
+@pytest.mark.asyncio
+async def test_a_rejected_second_call_keeps_recovery_on(world):
+    async with TikTokApi() as api:
+        await api.create_sessions(num_sessions=1)
+        with pytest.raises(ValueError):
+            await api.create_sessions(proxies=[{}], proxy_provider=MagicMock())
+        await api.sessions[0].page.close()
+        assert await request(api) == {"status_code": 0}
+
+
+@pytest.mark.asyncio
+async def test_video_info_waits_for_a_live_session(world, monkeypatch):
+    get = MagicMock(return_value=MagicMock(status_code=500, text=""))
+    monkeypatch.setattr("TikTokApi.api.video.requests.get", get)
+    async with TikTokApi() as api:
+        await api.create_sessions(num_sessions=1)
+        await api.sessions[0].page.close()
+        video = api.video(id="1")
+        video.url = "https://www.tiktok.com/@a/video/1"
+        with pytest.raises(InvalidResponseException):
+            await video.info()
+        assert api.sessions[0].is_valid
+        assert len(world.pages) == 2
+
+
 PROXY = {
     "server": "http://made-up-host:1",
     "username": "made-up-user",
@@ -593,3 +684,254 @@ async def test_secrets_are_never_shown(world, caplog, source):
     assert "made-up" not in caplog.text
     assert "made-up" not in "\n".join(shown)
     assert "made-up" not in json.dumps([str(r.args) for r in caplog.records])
+
+
+def everything(error):
+    lines = "".join(traceback.format_exception(type(error), error, error.__traceback__))
+    chain = [error, error.__cause__, error.__context__]
+    return "\n".join([lines, *(f"{e} {e!r} {vars(e)}" for e in chain if e is not None)])
+
+
+class CustomError(Exception):
+    def __init__(self, detail):
+        super().__init__("failed")
+        self.detail = detail
+
+    def __str__(self):
+        return self.detail
+
+
+class Holder:
+    pass
+
+
+class SlottedHolder:
+    __slots__ = ("key", "__private")
+
+    def __init__(self, key):
+        self.key = None
+        self.__private = key
+
+
+@dataclasses.dataclass
+class Account:
+    key: str
+
+
+def hold(kind, secret):
+    if kind == "slots":
+        return SlottedHolder(secret)
+    if kind == "dataclass":
+        return Account(secret)
+    holder = Holder()
+    holder.client = Holder()
+    holder.client.key = secret
+    holder.client.owner = holder
+    return holder
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", ["nested", "slots", "dataclass"])
+@pytest.mark.parametrize("partial", [False, True])
+async def test_provider_errors_hide_the_provider_key(world, caplog, kind, partial):
+    key = "made-up-key"
+
+    class Provider:
+        def __init__(self):
+            self.inner = hold(kind, key)
+
+        def get_proxy(self, algorithm):
+            raise CustomError(f"bad key {key}")
+
+    async with TikTokApi() as api:
+        with pytest.raises(Exception) as error:  # noqa: B017
+            await api.create_sessions(
+                num_sessions=1,
+                proxy_provider=Provider(),
+                allow_partial_sessions=partial,
+            )
+
+    assert partial or isinstance(error.value, CustomError)
+    assert "bad key ***" in str(error.value)
+    assert key not in everything(error.value)
+    assert "made-up" not in caplog.text
+
+
+@pytest.mark.parametrize(
+    "secret, shown",
+    [
+        ("made-up-key\n", repr("made-up-key\n")),
+        ("made/up+key==", "/list?token=made%2Fup%2Bkey%3D%3D"),
+        ("made/up+key==", "token made%2Fup%2Bkey%3D%3D"),
+        ('made"up\tkey', json.dumps('made"up\tkey')),
+        ("http://user:made-up@host:1", "login user:made-up"),
+        ("http://user:made/up@host:1", "Failed to parse: 'made'"),
+        ("http://made-up-host:1", "refused by made-up-host:1"),
+        ("--key=made-up", "key made-up"),
+        ("sid=made-up; a=b", "cookie made-up"),
+        (b"made-up-bytes", "bytes made-up-bytes"),
+    ],
+)
+def test_every_form_of_a_secret_is_hidden(secret, shown):
+    error = RuntimeError(shown)
+    text = hide_secrets(error, secret)
+    assert "made" not in text
+    assert "made" not in everything(error)
+
+
+def test_errors_that_do_not_use_args_are_cleaned():
+    secret = "/made-up/path.json"
+    errors = [
+        OSError(2, "No such file", secret),
+        CustomError(f"cannot read {secret}"),
+        UnicodeEncodeError("latin-1", secret, 0, 1, "ordinal not in range"),
+        KeyError(secret),
+        RuntimeError(OSError(2, "No such file", secret)),
+        tiktok.PlaywrightError(f"cannot read {secret}"),
+    ]
+    for error in errors:
+        outer = RuntimeError("outer")
+        outer.__cause__ = error
+        outer.__context__ = OSError(2, "No such file", secret)
+        hide_secrets(outer, {"path": secret})
+        assert "made-up" not in everything(outer)
+        assert "made-up" not in everything(error)
+
+
+def test_hiding_keeps_the_useful_parts_of_an_error():
+    error = tiktok.PlaywrightError(
+        "TypeError: no made-up-token at https://www.tiktok.com/@user/video/1"
+    )
+    setattr(error, "_name" if hasattr(error, "_name") else "name", "TypeError")
+    secrets = {"token": "made-up-token", "protocols": ["https"]}
+    secrets["self"] = secrets
+
+    assert (
+        hide_secrets(error, secrets)
+        == error.message
+        == "TypeError: no *** at https://www.tiktok.com/@user/video/1"
+    )
+    assert error.name == "TypeError"
+
+
+@pytest.mark.asyncio
+async def test_a_creation_that_outlives_close_still_hides_its_secrets(world, caplog):
+    release = asyncio.Event()
+    calls = []
+
+    async def open_page(context):
+        calls.append(context)
+        if len(calls) == 1:
+            raise tiktok.PlaywrightError("no")
+        await release.wait()
+        raise tiktok.PlaywrightError("bad made-up-cookie")
+
+    with pytest.raises(tiktok.PlaywrightError):
+        async with TikTokApi() as api:
+            await api.create_sessions(
+                num_sessions=2, page_factory=open_page, **SETTINGS
+            )
+    assert api._known_secrets() == ()
+    release.set()
+    await settle()
+
+    assert "bad ***" in caplog.text
+    assert "made-up" not in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_every_session_method_hides_secrets(world, caplog):
+    async def fail(*args, **kwargs):
+        raise leaky_error()
+
+    async with TikTokApi() as api:
+        await api.create_sessions(num_sessions=5, proxies=[PROXY], **SETTINGS)
+        old = api.sessions[0]
+        await api.create_sessions(num_sessions=0)
+        calls = [
+            (old.context, "cookies", lambda: api.get_session_cookies(old)),
+            (old.context, "add_cookies", lambda: api.set_session_cookies(old, [])),
+            (
+                old.page,
+                "evaluate",
+                lambda: api.run_fetch_script(URL, {}, session_index=0),
+            ),
+        ]
+        for target, name, call in calls:
+            monkey = getattr(target, name)
+            setattr(target, name, fail)
+            with pytest.raises(tiktok.PlaywrightError) as error:
+                await call()
+            setattr(target, name, monkey)
+            assert "***" in str(error.value)
+            assert "made-up" not in str(error.value)
+
+        for name, call in [
+            ("evaluate", lambda: api.generate_x_bogus(URL, session_index=0)),
+            ("content", lambda: api.get_session_content(URL, session_index=0)),
+            ("wait_for_function", lambda: api.generate_x_bogus(URL, session_index=0)),
+        ]:
+            setattr(api.sessions[0].page, name, fail)
+            with pytest.raises(tiktok.PlaywrightError) as error:
+                await call()
+            assert "made-up" not in str(error.value)
+
+    assert caplog.text.count("***") > 3
+    assert "made-up" not in caplog.text
+
+
+@pytest.mark.asyncio
+async def test_headers_passed_to_a_request_are_hidden(world, caplog):
+    def fail(page):
+        raise tiktok.PlaywrightError("bad header made-up-header")
+
+    async with TikTokApi() as api:
+        await api.create_sessions(num_sessions=1)
+        world.answers = [fail]
+        with pytest.raises(Exception):  # noqa: B017
+            await request(api, headers={"x-key": "made-up-header"})
+    assert "bad header ***" in caplog.text
+    assert "made-up" not in caplog.text
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("header", ["made-up-key\n", "made-up-kéy€"])
+async def test_download_errors_hide_the_session_headers(world, header):
+    async with TikTokApi() as api:
+        await api.create_sessions(num_sessions=1)
+        api.sessions[0].headers = {"x-key": header}
+        video = api.video(id="1")
+        video.url = "http://127.0.0.1:9/video/1"
+        video.as_dict = {"video": {"downloadAddr": "http://127.0.0.1:9/"}}
+
+        async def stream():
+            return [chunk async for chunk in await video.bytes(stream=True)]
+
+        for call in (video.info, video.bytes, stream):
+            with pytest.raises(Exception) as error:  # noqa: B017
+                await call()
+            assert "made-up" not in f"{error.value} {error.value!r}"
+
+
+@pytest.mark.asyncio
+async def test_a_stand_in_session_still_works():
+    class Session:
+        is_valid = True
+        page = MagicMock(
+            evaluate=AsyncMock(side_effect=tiktok.PlaywrightError("no")),
+            close=AsyncMock(),
+        )
+        context = MagicMock(
+            cookies=AsyncMock(return_value=[{"name": "a", "value": "b"}]),
+            add_cookies=AsyncMock(),
+            close=AsyncMock(),
+        )
+
+    api = TikTokApi()
+    session = Session()
+    api.sessions = [session]
+    await api.set_session_cookies(session, [])
+    assert await api.get_session_cookies(session) == {"a": "b"}
+    with pytest.raises(tiktok.PlaywrightError):
+        await api.run_fetch_script(URL, {})
+    assert api.sessions == []

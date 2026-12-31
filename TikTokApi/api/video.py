@@ -8,10 +8,10 @@ from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional, Union
 import httpx
 import requests
 
+from .. import _secrets
 from ..exceptions import InvalidResponseException
 from ..helpers import (
     _get_data,
-    _hiding_secrets,
     extract_video_id_from_url,
     requests_cookie_to_playwright_cookie,
 )
@@ -75,7 +75,7 @@ class Video:
                 if kwargs.get("proxy") is not None
                 else session.proxy
             )
-            with _hiding_secrets(session.headers, proxy):
+            with _secrets.hiding_secrets(session.headers, proxy):
                 self.id = extract_video_id_from_url(
                     url, headers=session.headers, proxy=proxy
                 )
@@ -111,7 +111,7 @@ class Video:
         if self.url is None:
             raise TypeError("To call video.info() you need to set the video's url.")
 
-        with _hiding_secrets(session.headers, proxy):
+        with _secrets.hiding_secrets(session.headers, proxy):
             r = requests.get(self.url, headers=session.headers, proxies=proxy)
         if r.status_code != 200:
             raise InvalidResponseException(
@@ -240,7 +240,7 @@ class Video:
         if stream:
 
             async def stream_bytes():
-                with _hiding_secrets(h, cookies):
+                with _secrets.hiding_secrets(h, cookies):
                     async with httpx.AsyncClient() as client:
                         async with client.stream(
                             "GET", downloadAddr, headers=h, cookies=cookies
@@ -250,7 +250,7 @@ class Video:
 
             return stream_bytes()
         else:
-            with _hiding_secrets(h, cookies):
+            with _secrets.hiding_secrets(h, cookies):
                 resp = requests.get(downloadAddr, headers=h, cookies=cookies)
             return resp.content
 

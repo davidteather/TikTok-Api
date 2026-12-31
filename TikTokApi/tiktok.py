@@ -21,6 +21,7 @@ from proxyproviders import ProxyProvider
 from proxyproviders.algorithms import Algorithm
 from proxyproviders.models.proxy import ProxyFormat
 
+from . import _secrets
 from .api.comment import Comment
 from .api.hashtag import Hashtag
 from .api.playlist import Playlist
@@ -33,7 +34,7 @@ from .exceptions import (
     EmptyResponseException,
     InvalidJSONException,
 )
-from .helpers import _hide_secrets, _hiding_secrets, random_choice
+from .helpers import random_choice
 from .stealth import stealth_async
 
 
@@ -53,6 +54,9 @@ class TikTokPlaywrightSession:
     is_valid: bool = True
     _died: bool = dataclasses.field(
         default=False, init=False, repr=False, compare=False
+    )
+    _secrets: Callable[[], tuple] = dataclasses.field(
+        default=tuple, init=False, repr=False, compare=False
     )
 
 
@@ -191,14 +195,14 @@ class TikTokApi:
 
     def __secrets(self, session: TikTokPlaywrightSession) -> tuple:
         return (
-            session.ms_token,
-            session.proxy,
-            session.headers,
-            *self._known_secrets(),
+            getattr(session, "ms_token", None),
+            getattr(session, "proxy", None),
+            getattr(session, "headers", None),
+            getattr(session, "_secrets", tuple)(),
         )
 
     def __hide_secrets(self, error: Exception, session: TikTokPlaywrightSession) -> str:
-        return _hide_secrets(error, *self.__secrets(session))
+        return _secrets.hide_secrets(error, *self.__secrets(session))
 
     def __watch_session(self, session: TikTokPlaywrightSession):
         page = session.page
@@ -266,7 +270,7 @@ class TikTokApi:
         session.is_valid = False
         await self.__close_session(session)
 
-        if session._died and self._replace_session is not None:
+        if self._replace_session is not None and session._died:
             return
 
         # Immediately remove from sessions list if auto-cleanup is enabled
@@ -370,12 +374,12 @@ class TikTokApi:
         self.sessions[:] = [
             s
             for s in self.sessions
-            if s.is_valid or (s._died and replace_session is not None)
+            if s.is_valid or (replace_session is not None and s._died)
         ]
         if replace_session is None or start_browser is None:
             return
 
-        dead: list[TikTokPlaywrightSession] = []
+        waiting = [s for s in self.sessions if s._died]
         for attempt in range(max_attempts):
             dead = [s for s in self.sessions if s._died]
             if not dead:
@@ -395,11 +399,14 @@ class TikTokApi:
                     f"Failed to restart the browser: {type(e).__name__}"
                 )
                 continue
-            await asyncio.gather(
+            open_pages = list(getattr(self.browser, "pages", ()))
+            results = await asyncio.gather(
                 *(replace_session(session) for session in dead), return_exceptions=True
             )
+            if any(isinstance(result, Exception) for result in results):
+                await self.__close_unused_pages(open_pages)
 
-        dropped = [s for s in self.sessions if any(s is d for d in dead)]
+        dropped = [s for s in waiting if any(s is other for other in self.sessions)]
         if dropped:
             self.sessions[:] = [
                 s for s in self.sessions if not any(s is d for d in dropped)
@@ -407,6 +414,17 @@ class TikTokApi:
             self.logger.warning(
                 f"Gave up replacing {len(dropped)} dead session(s) after {max_attempts} attempts"
             )
+
+    async def __close_unused_pages(self, open_pages: list):
+        used = open_pages + [session.page for session in self.sessions]
+        for page in list(getattr(self.browser, "pages", ())):
+            if not any(page is other for other in used):
+                try:
+                    await page.close()
+                except Exception as e:
+                    self.logger.debug(
+                        f"Error closing page: {_secrets.hide_secrets(e, *self._known_secrets())}"
+                    )
 
     async def __create_session(
         self,
@@ -424,6 +442,7 @@ class TikTokApi:
         ) = None,
         replaces: TikTokPlaywrightSession | None = None,
     ):
+        secrets = self._known_secrets
         try:
             """Create a TikTokPlaywrightSession"""
             if ms_token is not None:
@@ -516,6 +535,7 @@ class TikTokApi:
                 base_url=url,
                 is_valid=True,
             )
+            session._secrets = secrets
             self.__watch_session(session)
 
             if ms_token is None:
@@ -538,7 +558,7 @@ class TikTokApi:
                 self.sessions.append(session)
         except Exception as e:
             # clean up
-            error = _hide_secrets(e, ms_token, proxy, *self._known_secrets())
+            error = _secrets.hide_secrets(e, ms_token, proxy, *secrets())
             self.logger.error(f"Failed to create session: {error}")
             # Cleanup resources if they were partially created
             if "page" in locals():
@@ -631,6 +651,12 @@ class TikTokApi:
         if isinstance(ms_tokens, str):
             ms_tokens = [ms_tokens] if ms_tokens else None
 
+        if proxies is not None and proxy_provider is not None:
+            raise ValueError(
+                "Cannot use both 'proxies' and 'proxy_provider' parameters. "
+                "Please use 'proxy_provider' (recommended) or 'proxies' (deprecated)."
+            )
+
         await self.__stop_recovery()
         self._session_recovery_enabled = enable_session_recovery
         self._proxy_provider = proxy_provider
@@ -638,17 +664,11 @@ class TikTokApi:
         self._known_secrets = lambda: (
             ms_tokens,
             proxies,
-            getattr(proxy_provider, "__dict__", None),
+            proxy_provider,
             cookies,
             context_options,
             override_browser_args,
         )
-
-        if proxies is not None and proxy_provider is not None:
-            raise ValueError(
-                "Cannot use both 'proxies' and 'proxy_provider' parameters. "
-                "Please use 'proxy_provider' (recommended) or 'proxies' (deprecated)."
-            )
 
         playwright = await async_playwright().start()
         self.playwright = playwright
@@ -721,7 +741,7 @@ class TikTokApi:
                 replaces=replaces,
             )
 
-        with _hiding_secrets(*self._known_secrets()):
+        with _secrets.hiding_secrets(*self._known_secrets()):
             await start_browser()
 
         # Create sessions concurrently
@@ -739,7 +759,11 @@ class TikTokApi:
 
             if success_count < minimum_required:
                 # Didn't meet minimum requirements
-                error_messages = [str(r) for r in results if isinstance(r, Exception)]
+                error_messages = [
+                    _secrets.hide_secrets(r, *self._known_secrets())
+                    for r in results
+                    if isinstance(r, Exception)
+                ]
                 raise Exception(
                     f"Failed to create minimum required sessions. "
                     f"Created {success_count}/{num_sessions}, needed at least {minimum_required}.\n"
@@ -754,7 +778,8 @@ class TikTokApi:
                 # Log individual errors at debug level
                 for i, result in enumerate(results):
                     if isinstance(result, Exception):
-                        self.logger.debug(f"Session {i} creation failed: {result}")
+                        error = _secrets.hide_secrets(result, *self._known_secrets())
+                        self.logger.debug(f"Session {i} creation failed: {error}")
         else:
             await asyncio.gather(*(create_session() for _ in range(num_sessions)))
 
@@ -779,7 +804,7 @@ class TikTokApi:
                     await session.page.close()
             except Exception as e:
                 self.logger.debug(
-                    f"Error closing page: {_hide_secrets(e, *self._known_secrets())}"
+                    f"Error closing page: {_secrets.hide_secrets(e, *self._known_secrets())}"
                 )
 
             try:
@@ -787,7 +812,7 @@ class TikTokApi:
                     await session.context.close()
             except Exception as e:
                 self.logger.debug(
-                    f"Error closing context: {_hide_secrets(e, *self._known_secrets())}"
+                    f"Error closing context: {_secrets.hide_secrets(e, *self._known_secrets())}"
                 )
 
         self.sessions.clear()
@@ -798,7 +823,7 @@ class TikTokApi:
                 self.browser = None
         except Exception as e:
             self.logger.debug(
-                f"Error closing browser: {_hide_secrets(e, *self._known_secrets())}"
+                f"Error closing browser: {_secrets.hide_secrets(e, *self._known_secrets())}"
             )
 
         try:
@@ -807,7 +832,7 @@ class TikTokApi:
                 self.playwright = None
         except Exception as e:
             self.logger.debug(
-                f"Error stopping playwright: {_hide_secrets(e, *self._known_secrets())}"
+                f"Error stopping playwright: {_secrets.hide_secrets(e, *self._known_secrets())}"
             )
 
         self._known_secrets = tuple
@@ -858,7 +883,7 @@ class TikTokApi:
             session (TikTokPlaywrightSession): The session to set the cookies for.
             cookies (list[dict]): The cookies to set for the session, in Playwright's format.
         """
-        with _hiding_secrets(cookies, *self.__secrets(session)):
+        with _secrets.hiding_secrets(cookies, *self.__secrets(session)):
             await session.context.add_cookies(cookies)
 
     async def get_session_cookies(self, session):
@@ -871,7 +896,7 @@ class TikTokApi:
         Returns:
             dict: The cookies for the session.
         """
-        with _hiding_secrets(*self.__secrets(session)):
+        with _secrets.hiding_secrets(*self.__secrets(session)):
             cookies = await session.context.cookies()
         return {cookie["name"]: cookie["value"] for cookie in cookies}
 
@@ -899,7 +924,7 @@ class TikTokApi:
             return result
         except PlaywrightError as e:
             # Session died during operation
-            error = self.__hide_secrets(e, session)
+            error = _secrets.hide_secrets(e, headers, *self.__secrets(session))
             self.logger.error(f"Session failed during fetch: {error}")
             await self._mark_session_invalid(session)
             raise
@@ -928,7 +953,7 @@ class TikTokApi:
                     "https://www.tiktok.com/foryou",
                 ]
 
-                with _hiding_secrets(*self.__secrets(session)):
+                with _secrets.hiding_secrets(*self.__secrets(session)):
                     await session.page.goto(random.choice(try_urls))
             except PlaywrightError as e:
                 # Session died
@@ -1024,7 +1049,13 @@ class TikTokApi:
 
         params = {k: v for k, v in params.items() if k not in ("msToken", "X-Bogus")}
         request_url = f"{url}?{urlencode(params, safe='=', quote_via=quote)}"
-        await self._wait_for_page_signing(session)
+        try:
+            await self._wait_for_page_signing(session)
+        except PlaywrightError:
+            if self._replace_session is None or not session._died:
+                raise
+            i, session = await self._get_valid_session_index(**kwargs)
+            await self._wait_for_page_signing(session)
 
         retry_count = 0
         while retry_count < retries:
@@ -1096,7 +1127,7 @@ class TikTokApi:
                 self.browser = None
         except Exception as e:
             self.logger.debug(
-                f"Error closing browser: {_hide_secrets(e, *self._known_secrets())}"
+                f"Error closing browser: {_secrets.hide_secrets(e, *self._known_secrets())}"
             )
 
         try:
@@ -1105,7 +1136,7 @@ class TikTokApi:
                 self.playwright = None
         except Exception as e:
             self.logger.debug(
-                f"Error stopping playwright: {_hide_secrets(e, *self._known_secrets())}"
+                f"Error stopping playwright: {_secrets.hide_secrets(e, *self._known_secrets())}"
             )
 
     async def get_session_content(self, url: str, **kwargs):
