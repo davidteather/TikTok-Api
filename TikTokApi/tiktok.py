@@ -21,7 +21,7 @@ from proxyproviders import ProxyProvider
 from proxyproviders.algorithms import Algorithm
 from proxyproviders.models.proxy import ProxyFormat
 
-from . import _secrets
+from . import _bound, _secrets
 from .api.comment import Comment
 from .api.hashtag import Hashtag
 from .api.playlist import Playlist
@@ -88,6 +88,18 @@ class TikTokPlaywrightSession:
         page.on("crash", on_death)
 
 
+_ENDPOINTS = {
+    "user": User,
+    "video": Video,
+    "sound": Sound,
+    "hashtag": Hashtag,
+    "comment": Comment,
+    "trending": Trending,
+    "search": Search,
+    "playlist": Playlist,
+}
+
+
 class TikTokApi:
     """The main TikTokApi class that contains all the endpoints.
 
@@ -144,9 +156,32 @@ class TikTokApi:
         Trending.parent = self
         Search.parent = self
         Playlist.parent = self
+        self.__bind_classes()
 
         self.browser: Any = None
         self.playwright: Playwright | None = None
+
+    def __bind_classes(self):
+        for name, endpoint in _ENDPOINTS.items():
+            cls = _bound.public_class(vars(self).get(name, getattr(type(self), name)))
+            if isinstance(cls, type) and issubclass(cls, endpoint):
+                namespace = {
+                    "parent": self,
+                    "_tiktokapi_public": cls,
+                    "__module__": cls.__module__,
+                    "__qualname__": cls.__qualname__,
+                    "__doc__": cls.__doc__,
+                }
+                bound = _bound.picklable(type(cls))
+                bases = (cls,) if issubclass(cls, _bound.Bound) else (_bound.Bound, cls)
+                setattr(self, name, bound(cls.__name__, bases, namespace))
+
+    def __setstate__(self, state):
+        attributes, slots = state if isinstance(state, tuple) else (state, None)
+        vars(self).update(attributes)
+        for name, value in (slots or {}).items():
+            setattr(self, name, value)
+        self.__bind_classes()
 
     def __create_logger(self, name: str, level: int = logging.DEBUG):
         """Create a logger for the class."""
