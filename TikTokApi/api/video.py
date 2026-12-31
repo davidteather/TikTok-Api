@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional, Union
 
 import httpx
 import requests
+from playwright.async_api import Error as PlaywrightError
 
 from .. import _secrets
 from ..exceptions import InvalidResponseException
@@ -103,8 +104,9 @@ class Video:
                 url = "https://www.tiktok.com/@davidteathercodes/video/7106686413101468970"
                 video_info = await api.video(url=url).info()
         """
-        await self.parent._wait_for_live_session(**kwargs)
         i, session = self.parent._get_session(**kwargs)
+        if getattr(session, "_died", False):
+            i, session = await self.parent._pick_session(**kwargs)
         proxy = (
             kwargs.get("proxy") if kwargs.get("proxy") is not None else session.proxy
         )
@@ -188,7 +190,13 @@ class Video:
 
         cookies = [requests_cookie_to_playwright_cookie(c) for c in r.cookies]
 
-        await self.parent.set_session_cookies(session, cookies)
+        try:
+            await self.parent.set_session_cookies(session, cookies)
+        except PlaywrightError:
+            if self.parent._replace_session is None or not getattr(
+                session, "_died", False
+            ):
+                raise
         return video_info
 
     async def bytes(
@@ -223,8 +231,9 @@ class Video:
         if getattr(self, "as_dict", None) is None:
             raise TypeError("You must call video.info() before video.bytes().")
 
-        await self.parent._wait_for_live_session(**kwargs)
         i, session = self.parent._get_session(**kwargs)
+        if getattr(session, "_died", False):
+            i, session = await self.parent._pick_session(**kwargs)
         video_data = self.as_dict.get("video", {})
         downloadAddr = video_data.get("downloadAddr") or video_data.get("playAddr")
 

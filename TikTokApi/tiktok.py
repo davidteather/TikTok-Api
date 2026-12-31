@@ -58,6 +58,34 @@ class TikTokPlaywrightSession:
     _secrets: Callable[[], tuple] = dataclasses.field(
         default=tuple, init=False, repr=False, compare=False
     )
+    _watched: bool = dataclasses.field(
+        default=False, init=False, repr=False, compare=False
+    )
+    _callers_context: bool = dataclasses.field(
+        default=False, init=False, repr=False, compare=False
+    )
+
+    def __setattr__(self, name, value):
+        new_page = name == "page" and self._watched and value is not self.page
+        super().__setattr__(name, value)
+        if new_page:
+            if self._died:
+                self._died = False
+                self.is_valid = True
+            if hasattr(value, "on"):
+                self._watch()
+
+    def _watch(self):
+        self._watched = True
+        page = self.page
+
+        def on_death(*_):
+            if self.is_valid and self.page is page:
+                self.is_valid = False
+                self._died = True
+
+        page.on("close", on_death)
+        page.on("crash", on_death)
 
 
 class TikTokApi:
@@ -96,6 +124,7 @@ class TikTokApi:
             Callable[[TikTokPlaywrightSession], Awaitable[None]] | None
         ) = None
         self._recovery_task: asyncio.Task | None = None
+        self._replaced: asyncio.Future | None = None
         self._browser_closed = False
         self._known_secrets: Callable[[], tuple] = tuple
         self._cleanup_called = False
@@ -204,17 +233,6 @@ class TikTokApi:
     def __hide_secrets(self, error: Exception, session: TikTokPlaywrightSession) -> str:
         return _secrets.hide_secrets(error, *self.__secrets(session))
 
-    def __watch_session(self, session: TikTokPlaywrightSession):
-        page = session.page
-
-        def on_death(*_):
-            if session.is_valid and session.page is page:
-                session.is_valid = False
-                session._died = True
-
-        page.on("close", on_death)
-        page.on("crash", on_death)
-
     async def __close_session(self, session: TikTokPlaywrightSession):
         try:
             if session.page:
@@ -222,10 +240,14 @@ class TikTokApi:
         except Exception as e:
             self.logger.debug(f"Error closing page: {self.__hide_secrets(e, session)}")
 
-        shared = session.context is self.browser or any(
-            other.context is session.context
-            for other in self.sessions
-            if other is not session
+        shared = (
+            getattr(session, "_callers_context", False)
+            or session.context is self.browser
+            or any(
+                other.context is session.context
+                for other in self.sessions
+                if other is not session
+            )
         )
         try:
             if session.context and not shared:
@@ -327,7 +349,7 @@ class TikTokApi:
                 self.logger.warning(
                     f"No valid sessions found, attempting recovery (attempt {attempt + 1}/{max_attempts})"
                 )
-                await self._recover_sessions()
+                await self.__wait_for_replacement(kwargs.get("session_index"))
             else:
                 break
 
@@ -338,6 +360,7 @@ class TikTokApi:
 
     def __start_recovery(self) -> asyncio.Task:
         if self._recovery_task is None or self._recovery_task.done():
+            self._replaced = None
             self._recovery_task = asyncio.create_task(self.__replace_dead_sessions())
         return self._recovery_task
 
@@ -348,18 +371,32 @@ class TikTokApi:
         """
         await asyncio.wait({self.__start_recovery()})
 
-    async def _wait_for_live_session(self, session_index: int | None = None, **kwargs):
-        if self._replace_session is None or not self.sessions:
-            return
-        if session_index is None:
-            usable = any(s.is_valid for s in self.sessions)
-        else:
-            usable = (
-                session_index >= len(self.sessions)
-                or self.sessions[session_index].is_valid
+    async def __wait_for_replacement(self, session_index: int | None):
+        recovery = self.__start_recovery()
+        while not recovery.done():
+            if session_index is None:
+                wanted = self.sessions
+            else:
+                wanted = self.sessions[session_index : session_index + 1]
+            if any(getattr(s, "is_valid", True) for s in wanted):
+                return
+            if self._replaced is None or self._replaced.done():
+                self._replaced = asyncio.get_running_loop().create_future()
+            await asyncio.wait(
+                {recovery, self._replaced}, return_when=asyncio.FIRST_COMPLETED
             )
-        if not usable:
-            await self._recover_sessions()
+
+    async def _pick_session(self, **kwargs) -> tuple[int, Any]:
+        known = list(self.sessions)
+        try:
+            return await self._get_valid_session_index(**kwargs)
+        except Exception:
+            index = kwargs.get("session_index")
+            for i, session in enumerate(known):
+                if index in (None, i) and getattr(session, "_died", False):
+                    return i, session
+            # Fallback to old method for backwards compatibility
+            return self._get_session(**kwargs)
 
     async def __stop_recovery(self):
         self._start_browser = None
@@ -376,7 +413,7 @@ class TikTokApi:
         self.sessions[:] = [
             s
             for s in self.sessions
-            if s.is_valid
+            if getattr(s, "is_valid", True)
             or (replace_session is not None and getattr(s, "_died", False))
         ]
         if replace_session is None or start_browser is None:
@@ -393,7 +430,8 @@ class TikTokApi:
                 f"Replacing {len(dead)} dead session(s) (attempt {attempt + 1}/{max_attempts})"
             )
             for session in dead:
-                await self.__close_session(session)
+                if session._died:
+                    await self.__close_session(session)
             try:
                 if self._browser_closed:
                     await start_browser()
@@ -403,10 +441,13 @@ class TikTokApi:
                 )
                 continue
             await asyncio.gather(
-                *(replace_session(session) for session in dead), return_exceptions=True
+                *(replace_session(session) for session in dead if session._died),
+                return_exceptions=True,
             )
 
-        dropped = [s for s in waiting if any(s is other for other in self.sessions)]
+        dropped = [
+            s for s in waiting if s._died and any(s is other for other in self.sessions)
+        ]
         if dropped:
             self.sessions[:] = [
                 s for s in self.sessions if not any(s is d for d in dropped)
@@ -525,7 +566,8 @@ class TikTokApi:
                 is_valid=True,
             )
             session._secrets = secrets
-            self.__watch_session(session)
+            session._callers_context = browser_context_factory is not None
+            session._watch()
 
             if ms_token is None:
                 await asyncio.sleep(
@@ -539,12 +581,16 @@ class TikTokApi:
                         f"Failed to get msToken on session index {len(self.sessions)}, you should consider specifying ms_tokens"
                     )
             await self.__set_session_params(session)
-            for i, existing in enumerate(self.sessions):
-                if existing is replaces:
-                    self.sessions[i] = session
-                    break
-            else:
+            if replaces is None:
                 self.sessions.append(session)
+                return
+            for i, existing in enumerate(self.sessions):
+                if existing is replaces and replaces._died:
+                    self.sessions[i] = session
+                    if self._replaced is not None and not self._replaced.done():
+                        self._replaced.set_result(None)
+                    return
+            await self.__close_session(session)
         except Exception as e:
             # clean up
             error = _secrets.hide_secrets(e, ms_token, proxy, *secrets())
@@ -647,6 +693,9 @@ class TikTokApi:
             )
 
         await self.__stop_recovery()
+        for session in [s for s in self.sessions if getattr(s, "_died", False)]:
+            await self.__close_session(session)
+            self.sessions[:] = [s for s in self.sessions if s is not session]
         self._session_recovery_enabled = enable_session_recovery
         self._proxy_provider = proxy_provider
         self._proxy_algorithm = proxy_algorithm
@@ -654,6 +703,7 @@ class TikTokApi:
             ms_tokens,
             proxies,
             proxy_provider,
+            proxy_algorithm,
             cookies,
             context_options,
             override_browser_args,
@@ -860,7 +910,9 @@ class TikTokApi:
         if kwargs.get("session_index") is not None:
             i = kwargs["session_index"]
         else:
-            valid = [i for i, s in enumerate(self.sessions) if s.is_valid]
+            valid = [
+                i for i, s in enumerate(self.sessions) if getattr(s, "is_valid", True)
+            ]
             i = random.choice(valid or range(len(self.sessions)))
         return i, self.sessions[i]
 
@@ -902,11 +954,7 @@ class TikTokApi:
         """
         js_script = self.generate_js_fetch("GET", url, headers)
 
-        try:
-            _, session = await self._get_valid_session_index(**kwargs)
-        except Exception:
-            # Fallback to old method for backwards compatibility
-            _, session = self._get_session(**kwargs)
+        _, session = await self._pick_session(**kwargs)
 
         try:
             result = await session.page.evaluate(js_script)
@@ -953,11 +1001,7 @@ class TikTokApi:
 
     async def generate_x_bogus(self, url: str, **kwargs):
         """Generate the X-Bogus header for a url"""
-        try:
-            _, session = await self._get_valid_session_index(**kwargs)
-        except Exception:
-            # Fallback to old method for backwards compatibility
-            _, session = self._get_session(**kwargs)
+        _, session = await self._pick_session(**kwargs)
 
         await self._wait_for_page_signing(session)
 
@@ -975,16 +1019,10 @@ class TikTokApi:
 
     async def sign_url(self, url: str, **kwargs):
         """Sign a url"""
-        try:
-            i, session = await self._get_valid_session_index(**kwargs)
-        except Exception:
-            # Fallback to old method for backwards compatibility
-            i, session = self._get_session(**kwargs)
-
         # TODO: Would be nice to generate msToken here
 
         # Add X-Bogus to url
-        x_bogus = (await self.generate_x_bogus(url, session_index=i)).get("X-Bogus")
+        x_bogus = (await self.generate_x_bogus(url, **kwargs)).get("X-Bogus")
         if x_bogus is None:
             raise Exception("Failed to generate X-Bogus")
 
@@ -1023,11 +1061,8 @@ class TikTokApi:
             EmptyResponseException: If TikTok refuses the request.
             Exception: If the request fails.
         """
-        try:
-            i, session = await self._get_valid_session_index(**kwargs)
-        except Exception:
-            # Fallback to old method for backwards compatibility
-            i, session = self._get_session(**kwargs)
+        i, session = await self._pick_session(**kwargs)
+        already_dead = getattr(session, "_died", False)
 
         params = {**(session.params or {}), **(params or {})}
 
@@ -1041,15 +1076,23 @@ class TikTokApi:
         try:
             await self._wait_for_page_signing(session)
         except PlaywrightError:
-            if self._replace_session is None or not getattr(session, "_died", False):
+            if (
+                already_dead
+                or self._replace_session is None
+                or not getattr(session, "_died", False)
+            ):
                 raise
-            i, session = await self._get_valid_session_index(**kwargs)
+            i, session = await self._pick_session(**kwargs)
             await self._wait_for_page_signing(session)
 
         retry_count = 0
         while retry_count < retries:
             retry_count += 1
             try:
+                if self._replace_session and getattr(session, "_died", False):
+                    i, session = await self._pick_session(**kwargs)
+                    await self._wait_for_page_signing(session)
+                i = next((n for n, s in enumerate(self.sessions) if s is session), i)
                 result = await self.run_fetch_script(
                     request_url, headers=headers, session_index=i
                 )
@@ -1130,11 +1173,7 @@ class TikTokApi:
 
     async def get_session_content(self, url: str, **kwargs):
         """Get the HTML of the page the session has open. The url is not used."""
-        try:
-            _, session = await self._get_valid_session_index(**kwargs)
-        except Exception:
-            # Fallback to old method
-            _, session = self._get_session(**kwargs)
+        _, session = await self._pick_session(**kwargs)
 
         try:
             return await session.page.content()

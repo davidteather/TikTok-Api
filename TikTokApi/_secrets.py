@@ -10,12 +10,19 @@ from typing import Any
 from urllib.parse import quote, quote_plus, unquote
 
 MAX_DEPTH = 4
-HARMLESS = {"http", "https", "true", "false"}
+HARMLESS = {"http", "https", "true", "false", "www.tiktok.com"}
+
+
+def _get(value: Any, name: str, default: Any = None) -> Any:
+    try:
+        return getattr(value, name, default)
+    except Exception:
+        return default
 
 
 def _attributes(value: Any) -> list[str]:
     return [
-        *getattr(value, "__dict__", {}),
+        *_get(value, "__dict__", {}),
         *(
             name
             for kind in type(value).__mro__
@@ -56,9 +63,7 @@ def _strings(values: Any) -> set[str]:
         elif isinstance(value, (list, tuple, set, frozenset, deque)):
             queue += [(item, depth) for item in list(value)]
         elif depth < MAX_DEPTH:
-            queue += [
-                (getattr(value, name, None), depth + 1) for name in _attributes(value)
-            ]
+            queue += [(_get(value, name), depth + 1) for name in _attributes(value)]
             queue += [(item, depth + 1) for item in _class_values(value)]
     return found
 
@@ -70,11 +75,13 @@ def _forms(value: str) -> set[str]:
         *re.findall(r"=([^;&\s]+)", value),
         *re.findall(r"^\w+ (\S+)$", value),
     }
-    for login in re.findall(r"(?:^|://)([^\s@:/]+(?::[^\s@]*)?)@", value):
-        parts.update(re.split(r"[:/]", login))
+    for login in re.findall(
+        r"(?:^|://)([^\s@:/]+(?::[^\s@]*)?|[^\s@]*[^\s@/])@", value
+    ):
+        parts.update(re.split(r"[:/?#\\]", login))
     for host in re.findall(r"://(?:[^\s@]*@)?([^\s/@]+)", value):
         if "tiktok" not in host:
-            parts.add(host)
+            parts.update({host, re.sub(r":\d+$", "", host)})
     return {
         form
         for part in parts
@@ -96,7 +103,7 @@ def _clean_error(error: BaseException, clean, seen: set[int]) -> None:
     if id(error) in seen:
         return
     seen.add(id(error))
-    attributes = {name: getattr(error, name, None) for name in _attributes(error)}
+    attributes = {name: _get(error, name) for name in _attributes(error)}
     for nested in [
         *error.args,
         *attributes.values(),
@@ -123,22 +130,25 @@ def _clean_error(error: BaseException, clean, seen: set[int]) -> None:
         for arg in error.args
     )
     if args != error.args:
-        error.args = args
+        BaseException.__setattr__(error, "args", args)
     for name, value in attributes.items():
-        cleaned = clean_value(value)
-        if cleaned != value:
-            with contextlib.suppress(AttributeError, TypeError):
-                setattr(error, name, cleaned)
+        with contextlib.suppress(Exception):
+            cleaned = clean_value(value)
+            if cleaned != value:
+                BaseException.__setattr__(error, name, cleaned)
 
 
 def hide_secrets(error: BaseException, *secrets: Any) -> str:
     try:
         forms = {form for value in _strings(secrets) for form in _forms(value)}
-        ordered = sorted(forms, key=len, reverse=True)
+        patterns = [
+            re.compile(re.escape(form), re.IGNORECASE)
+            for form in sorted(forms, key=len, reverse=True)
+        ]
 
         def clean(text: str) -> str:
-            for form in ordered:
-                text = text.replace(form, "***")
+            for pattern in patterns:
+                text = pattern.sub("***", text)
             text = re.sub(r"<launching>.*", "<launching> ***", text)
             text = re.sub(r"://[^\s/@\"']*@", "://***@", text)
             text = re.sub(r"(://[^\s?#\"']*)[?#][^\s\"']*", r"\1?***", text)
@@ -147,6 +157,8 @@ def hide_secrets(error: BaseException, *secrets: Any) -> str:
         _clean_error(error, clean, set())
         return clean(str(error))
     except Exception:
+        with contextlib.suppress(Exception):
+            BaseException.__setattr__(error, "args", ("***",))
         return type(error).__name__
 
 

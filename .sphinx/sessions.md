@@ -58,7 +58,7 @@ await api.close_sessions()
 await api.create_sessions(num_sessions=5, sleep_after=3)
 ```
 
-If you pass `browser_context_factory`, a dead page is replaced in the same context, and your factory is called again only if the whole context closed. Before `close_sessions`, the library closes only its own pages and the ones your `page_factory` returned. If your `page_factory` can fail after it opens a page, close that page yourself:
+If you pass `browser_context_factory`, a dead page is replaced in the same context, and your factory is called again only if the whole context closed. If the browser behind it is still running, reuse it in your factory, or each call starts one more. Before `close_sessions`, the library closes only its own pages and the ones your `page_factory` returned. If your `page_factory` can fail after it opens a page, close that page yourself:
 
 ```python
 async def page_factory(context):
@@ -70,6 +70,8 @@ async def page_factory(context):
         raise
     return page
 ```
+
+If you close `session.page` yourself, give the session a new page before the next request and it stays in use. Otherwise it is replaced like any other dead session.
 
 To never open replacements, pass `enable_session_recovery=False`. You can then use `await api.health_check()` to see which sessions are still alive. Nothing is opened after `close_sessions`.
 
