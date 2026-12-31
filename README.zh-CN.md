@@ -2,7 +2,7 @@
 
 这是一个针对 TikTok.com 的非官方 Python API 封装。使用此 API，你可以获取热门内容、抓取特定用户信息等更多数据。
 
-[![DOI](https://zenodo.org/badge/188710490.svg)](https://zenodo.org/badge/latestdoi/188710490) [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/davidteather/) [![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/c/DavidTeather) [![Discord](https://img.shields.io/discord/736724457258745936?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/Xpc6xG4)
+[![DOI](https://zenodo.org/badge/188710490.svg)](https://zenodo.org/badge/latestdoi/188710490) [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/davidteather/) [![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/c/DavidTeather) [![Discord](https://img.shields.io/discord/783108952111579166?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/yyPhbfma6f)
 
 本 API 旨在从 TikTok 上“获取数据”。它不能用于代表用户在 TikTok 上“发布或上传”内容。它不支持任何需要用户身份验证的路由；如果你无法在“未登录状态”下通过浏览器完成的操作，这个库也无法完成。
 
@@ -67,6 +67,7 @@
   - [安装](#installing)
   - [常见问题](#common-issues)
 - [快速上手示例](#quick-start-guide)
+  - [获取用户的最新视频和评论](#latest-videos)
   - [示例代码库](https://github.com/davidteather/TikTok-Api/tree/main/examples)
 
 <a name="documentation"></a>
@@ -165,4 +166,53 @@ if __name__ == "__main__":
 python -m examples.trending_example
 ```
 
-你可以通过 `.as_dict` 访问对象创建时的完整数据字典。对于视频对象，可能类似于[这个示例](https://gist.github.com/davidteather/7c30780bbc30772ba11ec9e0b909e99d)。由于 TikTok 会不定期调整数据结构，建议在使用时先了解字典结构。
+<a name="latest-videos"></a>
+### 获取用户的最新视频和评论
+
+下面的脚本会打印某个用户最新的 10 个视频及其播放量，然后打印最新视频的 20 条评论。[`ms_token`（英文）](https://davidteather.github.io/TikTok-Api/ms-token.html)是可选的。
+
+```py
+import asyncio
+import os
+
+from TikTokApi import TikTokApi
+from TikTokApi.exceptions import TikTokException
+
+
+async def latest_videos(username):
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[os.environ.get("ms_token")], num_sessions=1, sleep_after=3
+        )
+
+        videos = []
+        try:
+            async for video in api.user(username=username).videos(count=13):
+                videos.append(video)
+        except TikTokException as error:
+            print(error)
+
+        videos.sort(key=lambda video: video.create_time, reverse=True)
+        for video in videos[:10]:
+            print(video.id, video.create_time, int(video.stats["playCount"]))
+
+        if not videos:
+            print("TikTok returned no videos")
+            return
+
+        try:
+            async for comment in videos[0].comments(count=20):
+                print(comment.author.username, comment.likes_count, comment.text)
+        except TikTokException as error:
+            print(error)
+
+
+if __name__ == "__main__":
+    asyncio.run(latest_videos("therock"))
+```
+
+- **置顶视频：** TikTok 会把最多 3 个置顶视频排在最前面，即使是很久以前发布的。因此脚本请求 13 个视频，按日期排序后保留 10 个。
+- **评论：** 按 TikTok 的顺序返回，不按日期排序，也不包含回复。如需回复，请使用 `comment.replies()`。
+- **错误：** 脚本会打印 TikTok 返回的错误，并保留已获取的视频。`EmptyResponseException` 表示 TikTok 拒绝了请求，或中途停止返回数据。`InvalidResponseException` 通常表示该用户或视频不存在或未公开，但 TikTok 有时也会对确实存在的用户或视频返回它，因此请再试一次。请参阅[故障排除（英文）](https://davidteather.github.io/TikTok-Api/troubleshooting.html)。
+- **统计数据：** `video.stats` 包含 `playCount`（播放量）、`diggCount`（点赞数）、`commentCount`（评论数）、`shareCount`（分享数）和 `collectCount`（收藏数）。这些值可能是字符串，请用 `int()` 转换。
+- **其他数据：** `.as_dict` 包含 TikTok 返回的全部数据，例如用 `video.as_dict.get("desc")` 获取视频文案。完整的视频数据见[这个示例](https://gist.github.com/davidteather/7c30780bbc30772ba11ec9e0b909e99d)。TikTok 会不定期调整数据结构，请用 `.get()` 读取字段。

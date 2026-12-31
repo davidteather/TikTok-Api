@@ -59,6 +59,7 @@ These sponsors have paid to be placed here or are my own affiliate links which I
   - [Installing](#installing)
   - [Common Issues](#common-issues)
 - [Quick Start Guide](#quick-start-guide)
+  - [A user's latest videos and comments](#a-users-latest-videos-and-comments)
   - [Examples](https://github.com/davidteather/TikTok-Api/tree/main/examples)
 
 ## Documentation
@@ -151,5 +152,52 @@ To directly run the example scripts from the repository root, use the `-m` optio
 python -m examples.trending_example
 ```
 
-You can access the full data dictionary the object was created from with `.as_dict`. On a video this may look like
-[this](https://gist.github.com/davidteather/7c30780bbc30772ba11ec9e0b909e99d). TikTok changes their structure from time to time so it's worth investigating the structure of the dictionary when you use this package.
+### A user's latest videos and comments
+
+This prints a user's 10 latest videos with their view counts, then 20 comments from the newest one. An [`ms_token`](https://davidteather.github.io/TikTok-Api/ms-token.html) is optional.
+
+```py
+import asyncio
+import os
+
+from TikTokApi import TikTokApi
+from TikTokApi.exceptions import TikTokException
+
+
+async def latest_videos(username):
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[os.environ.get("ms_token")], num_sessions=1, sleep_after=3
+        )
+
+        videos = []
+        try:
+            async for video in api.user(username=username).videos(count=13):
+                videos.append(video)
+        except TikTokException as error:
+            print(error)
+
+        videos.sort(key=lambda video: video.create_time, reverse=True)
+        for video in videos[:10]:
+            print(video.id, video.create_time, int(video.stats["playCount"]))
+
+        if not videos:
+            print("TikTok returned no videos")
+            return
+
+        try:
+            async for comment in videos[0].comments(count=20):
+                print(comment.author.username, comment.likes_count, comment.text)
+        except TikTokException as error:
+            print(error)
+
+
+if __name__ == "__main__":
+    asyncio.run(latest_videos("therock"))
+```
+
+- **Pinned videos:** TikTok lists up to 3 of them first, even old ones. That's why this asks for 13 videos, sorts them by date and keeps 10.
+- **Comments:** they come in TikTok's order, not by date, and without replies. Use `comment.replies()` for those.
+- **Errors:** the script prints TikTok's errors and keeps the videos it already has. `EmptyResponseException` means TikTok refused the request or stopped partway. `InvalidResponseException` usually means the user or video isn't public or doesn't exist, but TikTok can send it for a real one too, so try again once. See [Troubleshooting](https://davidteather.github.io/TikTok-Api/troubleshooting.html).
+- **Stats:** `video.stats` has `playCount` (views), `diggCount` (likes), `commentCount`, `shareCount` and `collectCount` (saves). The values can be text, so convert them with `int()`.
+- **Everything else:** `.as_dict` has all the data TikTok sent, such as `video.as_dict.get("desc")` for the caption. Here is [a full video](https://gist.github.com/davidteather/7c30780bbc30772ba11ec9e0b909e99d). TikTok changes it from time to time, so use `.get()`.

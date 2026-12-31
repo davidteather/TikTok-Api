@@ -58,7 +58,7 @@ await api.close_sessions()
 await api.create_sessions(num_sessions=5, sleep_after=3)
 ```
 
-If you pass `browser_context_factory`, a dead page is replaced in the same context, and your factory is called again only if the whole context closed. If the browser behind it is still running, reuse it in your factory, or each call starts one more. Before `close_sessions`, the library closes only its own pages and the ones your `page_factory` returned. If your `page_factory` can fail after it opens a page, close that page yourself:
+If you pass `browser_context_factory`, all sessions share one context and its cookies, so they all send the last `ms_token` added. A dead page is replaced in the same context, and your factory is called again only if the whole context closed. If the browser behind it is still running, reuse it in your factory, or each call starts one more. Before `close_sessions`, the library closes only its own pages and the ones your `page_factory` returned. If your `page_factory` can fail after it opens a page, close that page yourself:
 
 ```python
 async def page_factory(context):

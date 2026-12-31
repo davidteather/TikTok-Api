@@ -35,6 +35,7 @@ extensions = [
     "myst_parser",
     "sphinx_copybutton",
     "sphinx_llm.txt",
+    "sphinx_sitemap",
     "status_page",
 ]
 
@@ -67,6 +68,8 @@ llms_txt_details = f"""
 - A user, video, hashtag, sound or playlist that does not exist raises `InvalidResponseException`.
 - Call `await video.info()` before `await video.bytes()`, unless another method returned the video.
 - `api.video(url=...)`, `video.info()` and `video.bytes()` use the session proxy. In 7.5.0 and earlier they ignored it. `video.bytes(proxy={{}})` downloads without it.
+- Views are `int(video.stats["playCount"])`. Comments have `text`, `likes_count` and `author.username`. Other fields are in `as_dict`.
+- `user.videos()` lists up to 3 pinned videos first, even old ones, and they count towards `count`. To get the newest 10, ask for 13, sort by `video.create_time` and keep 10.
 - There is no `api.search.videos()`. See the Examples page for video search with `make_request()`.
 - An `ms_token` is optional. TikTok's page signs requests, so never add `msToken` or `X-Bogus` to `params`.
 - `EmptyResponseException`, or a loop with no items, usually means TikTok refused the request, not a mistake in the calling code. Results vary between runs. Keep the default browser. See the Troubleshooting page.
@@ -83,6 +86,15 @@ llms_txt_exclude = ["TikTokApi.stealth", "modules"]
 html_theme = "shibuya"
 html_title = "TikTokApi"
 html_baseurl = "https://davidteather.github.io/TikTok-Api/"
+sitemap_url_scheme = "{link}"
+sitemap_excludes = [
+    "TikTokApi.stealth.html",
+    "_modules/*",
+    "genindex.html",
+    "modules.html",
+    "py-modindex.html",
+    "search.html",
+]
 html_static_path = ["_static"]
 html_extra_path = ["_redirects"]
 html_css_files = ["custom.css"]
