@@ -2,8 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, AsyncIterator
 
-from ..exceptions import InvalidResponseException
-from ..helpers import _count_empty_page, _get_data
+from ..helpers import _Pages
 from .user import User
 
 if TYPE_CHECKING:
@@ -81,13 +80,12 @@ class Search:
                 async for user in api.search.search_type('david teather', 'user'):
                     print(user.username)
         """
-        found = 0
-        empty_pages = 0
+        pages = _Pages(count, cursor)
         search_id = ""
-        while found < count:
+        while pages.wants_more():
             params = {
                 "keyword": search_term,
-                "cursor": cursor,
+                "cursor": pages.cursor,
                 "from_page": "search",
                 "web_search_code": """{"tiktok":{"client_params_x":{"search_engine":{"ies_mt_user_live_video_card_use_libra":1,"mt_search_general_user_live_card":1}},"search_server":{}}}""",
             }
@@ -102,34 +100,17 @@ class Search:
                 session_index=kwargs.get("session_index"),
             )
 
-            if resp is None:
-                raise InvalidResponseException(
-                    resp, "TikTok returned an invalid response."
-                )
-
-            items = _get_data(resp, f"{obj_type}_list", found) or []
-            if obj_type == "user":
-                for user in items:
-                    sec_uid = user.get("user_info").get("sec_uid")
-                    uid = user.get("user_info").get("uid")
-                    username = user.get("user_info").get("unique_id")
+            for item in pages.read(resp, f"{obj_type}_list", "has_more"):
+                if obj_type == "user":
+                    sec_uid = item.get("user_info").get("sec_uid")
+                    uid = item.get("user_info").get("uid")
+                    username = item.get("user_info").get("unique_id")
                     yield cls.parent.user(
                         sec_uid=sec_uid, user_id=uid, username=username
                     )
-                    found += 1
-                    if found >= count:
-                        return
-            elif obj_type == "item":
-                for video in items:
-                    yield cls.parent.video(data=video)
-                    found += 1
-                    if found >= count:
-                        return
+                elif obj_type == "item":
+                    yield cls.parent.video(data=item)
+                else:
+                    return
 
-            if not found or not resp.get("has_more", False):
-                return
-
-            empty_pages = 0 if items else _count_empty_page(resp, empty_pages, found)
-
-            cursor = resp.get("cursor")
             search_id = resp.get("rid", "")
