@@ -161,7 +161,7 @@ async def test_instances_running_at_the_same_time_stay_separate():
 
     results = await asyncio.gather(*(collect(listing(api)) for api, listing in jobs))
 
-    for (api, _), found in zip(jobs, results):
+    for (api, _), found in zip(jobs, results, strict=True):
         assert found
         assert all(item.parent is api for item in found)
     assert apis[0].requests == apis[1].requests
@@ -194,7 +194,7 @@ def test_nested_objects_keep_their_types():
         "Sound",
         "Hashtag",
     ]
-    for item, cls in zip(nested, (Video, User, Sound, Hashtag)):
+    for item, cls in zip(nested, (Video, User, Sound, Hashtag), strict=True):
         assert isinstance(item, cls)
         assert item.parent is first
 

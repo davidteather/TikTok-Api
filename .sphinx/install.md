@@ -6,7 +6,7 @@ myst:
 
 # Install
 
-You need Python 3.9 or later.
+You need Python 3.10 or later.
 
 ```sh
 pip install TikTokApi
