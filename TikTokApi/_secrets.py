@@ -12,6 +12,10 @@ from urllib.parse import quote, quote_plus, unquote
 MAX_DEPTH = 4
 HARMLESS = {"http", "https", "true", "false", "www.tiktok.com"}
 
+logging.getLogger("httpcore.socks").addFilter(
+    lambda record: "auth=" not in record.getMessage()
+)
+
 
 def _get(value: Any, name: str, default: Any = None) -> Any:
     try:

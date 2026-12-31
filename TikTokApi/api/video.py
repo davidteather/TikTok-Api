@@ -116,7 +116,9 @@ class Video:
 
         with _secrets.hiding_secrets(session.headers, proxy):
             async with httpx.AsyncClient(
-                proxy=_httpx_proxy(self.url, proxy), follow_redirects=True, timeout=30
+                transport=httpx.AsyncHTTPTransport(proxy=_httpx_proxy(self.url, proxy)),
+                follow_redirects=True,
+                timeout=30,
             ) as client:
                 r = await client.get(self.url, headers=session.headers)
         if r.status_code != 200:
@@ -255,7 +257,9 @@ class Video:
 
         def new_client():
             return httpx.AsyncClient(
-                proxy=_httpx_proxy(downloadAddr, proxy),
+                transport=httpx.AsyncHTTPTransport(
+                    proxy=_httpx_proxy(downloadAddr, proxy)
+                ),
                 cookies=cookies,
                 follow_redirects=True,
                 timeout=30,

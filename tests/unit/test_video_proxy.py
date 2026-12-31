@@ -5,6 +5,7 @@ import base64
 import json
 import logging
 import threading
+import traceback
 from types import SimpleNamespace
 
 import pytest
@@ -37,8 +38,13 @@ class LocalProxy:
     async def handle(self, reader, writer):
         first = await reader.readexactly(1)
         if first == b"\x05":
-            await reader.readexactly((await reader.readexactly(1))[0])
-            writer.write(b"\x05\x00")
+            methods = await reader.readexactly((await reader.readexactly(1))[0])
+            writer.write(b"\x05" + methods[-1:])
+            if methods[-1:] == b"\x02":
+                user = (await reader.readexactly(2))[1]
+                password = (await reader.readexactly(user + 1))[-1]
+                await reader.readexactly(password)
+                writer.write(b"\x01\x00")
             host = (await reader.readexactly(5))[4]
             await reader.readexactly(host + 2)
             writer.write(b"\x05\x00\x00\x01" + bytes(6))
@@ -47,25 +53,28 @@ class LocalProxy:
         self.requests.append(request)
         while not self.release.is_set():
             await asyncio.sleep(0.01)
+        status = b"200 OK"
+        if "/short" in request.split("\r\n")[0]:
+            status = b"302 Found\r\nLocation: " + URL.encode()
         body = b"" if request.startswith("HEAD") else PAGE
         writer.write(
-            b"HTTP/1.1 200 OK\r\nContent-Length: %d\r\nConnection: close\r\n\r\n"
-            % len(PAGE)
-            + body
+            b"HTTP/1.1 %s\r\nSet-Cookie: a=b\r\nContent-Length: %d\r\n"
+            b"Connection: close\r\n\r\n" % (status, len(PAGE)) + body
         )
         await writer.drain()
         writer.close()
 
     def close(self):
         self.release.set()
-        self.server.close()
+        self.loop.call_soon_threadsafe(self.server.close)
         self.loop.call_soon_threadsafe(self.loop.stop)
         self.thread.join()
         self.loop.close()
 
 
 @pytest.fixture
-def proxy():
+def proxy(monkeypatch):
+    monkeypatch.setenv("NO_PROXY", "*")
     local = LocalProxy()
     yield local
     local.close()
@@ -76,21 +85,23 @@ def make_api(session_proxy):
         return {"tt_chain_token": "abc"}
 
     async def set_cookies(session, cookies):
-        pass
+        assert [cookie["name"] for cookie in cookies] == ["a"]
 
     api = TikTokApi()
-    api.sessions = [SimpleNamespace(headers={}, proxy=session_proxy, is_valid=True)]
+    api.sessions = [
+        SimpleNamespace(headers={"x-a": "b"}, proxy=session_proxy, is_valid=True)
+    ]
     api.get_session_cookies = get_cookies
     api.set_session_cookies = set_cookies
     return api
 
 
-async def run(api, call, **kwargs):
+async def run(api, call, url=URL, **kwargs):
     if call == "url":
-        return api.video(url=URL, **kwargs).id
+        return api.video(url=url, **kwargs).id
     video = api.video(id="1")
-    video.url = URL
-    video.as_dict = {"video": {"downloadAddr": URL}}
+    video.url = url
+    video.as_dict = {"video": {"downloadAddr": url}}
     if call == "info":
         return await video.info(**kwargs)
     if call == "bytes":
@@ -100,15 +111,16 @@ async def run(api, call, **kwargs):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("call", CALLS)
-@pytest.mark.parametrize("scheme", ["http://", ""])
-async def test_video_requests_use_the_session_proxy_and_login(proxy, call, scheme):
-    api = make_api({"server": f"{scheme}{proxy.address}", **LOGIN})
+@pytest.mark.parametrize("server", ["http://{}", "{}", "http://{}\n"])
+async def test_video_requests_use_the_session_proxy_and_login(proxy, call, server):
+    api = make_api({"server": server.format(proxy.address), **LOGIN})
 
     result = await run(api, call)
 
     assert result == {"url": "1", "info": VIDEO}.get(call, PAGE)
     [request] = proxy.requests
     assert request.split(" ")[1] == URL
+    assert "x-a: b" in request
     assert ("cookie: tt_chain_token=abc" in request.lower()) == (
         call in ("bytes", "stream")
     )
@@ -135,6 +147,33 @@ async def test_a_proxy_passed_to_the_call_replaces_the_session_proxy(proxy, call
     [request] = proxy.requests
     login = base64.b64encode(b"made-up:p@ss").decode()
     assert f"proxy-authorization: basic {login}".lower() in request.lower()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", CALLS)
+async def test_redirects_stay_on_the_session_proxy(proxy, call):
+    api = make_api({"server": f"http://{proxy.address}"})
+
+    result = await run(api, call, url="http://vm.tiktok.invalid/short")
+
+    assert result == {"url": "1", "info": VIDEO}.get(call, PAGE)
+    assert len(proxy.requests) == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", CALLS)
+async def test_environment_proxies_work_without_a_session_proxy(
+    proxy, call, monkeypatch
+):
+    monkeypatch.delenv("http_proxy", raising=False)
+    monkeypatch.delenv("no_proxy", raising=False)
+    monkeypatch.setenv("HTTP_PROXY", f"http://{proxy.address}")
+    monkeypatch.setenv("ALL_PROXY", "socks://127.0.0.1:9")
+    monkeypatch.setenv("NO_PROXY", "localhost,fd00::/8")
+
+    await run(make_api(None), call)
+
+    assert len(proxy.requests) == 1
 
 
 @pytest.mark.asyncio
@@ -168,21 +207,32 @@ async def test_other_tasks_run_while_a_video_request_waits(proxy, call):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("call", CALLS)
-@pytest.mark.parametrize("server", ["http://127.0.0.1:9", "bad://made-up-host:1"])
-async def test_proxy_errors_and_logs_hide_the_login(caplog, call, server):
+@pytest.mark.parametrize(
+    "session_proxy",
+    [
+        {"server": "http://127.0.0.1:9", **LOGIN},
+        {"server": "bad://made-up-host:1", **LOGIN},
+        {"http": "127.0.0.1:9:made-up-user:made-up-password"},
+        {"http": "http://made-up-user:made-up pass#word@127.0.0.1:9"},
+    ],
+)
+async def test_proxy_errors_and_logs_hide_the_login(caplog, call, session_proxy):
     caplog.set_level(logging.DEBUG)
-    api = make_api({"server": server, **LOGIN})
 
     with pytest.raises(Exception) as error:  # noqa: B017
-        await run(api, call)
+        await run(make_api(session_proxy), call)
 
-    assert "made-up" not in f"{error.value} {error.value!r} {caplog.text}"
+    shown = "".join(traceback.format_exception(None, error.value, None))
+    assert "made-up" not in f"{shown} {error.value!r} {caplog.text}"
 
 
 @pytest.mark.asyncio
-async def test_a_socks_proxy_is_used(proxy):
-    api = make_api({"server": f"socks5://{proxy.address}"})
+@pytest.mark.parametrize("login", ["", "made-up-user:made-up-password@"])
+async def test_a_socks_proxy_is_used(proxy, caplog, login):
+    caplog.set_level(logging.DEBUG)
+    api = make_api({"http": f"socks5://{login}{proxy.address}"})
 
     assert await run(api, "info") == VIDEO
 
     assert len(proxy.requests) == 1
+    assert "made-up" not in caplog.text

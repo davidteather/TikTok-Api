@@ -52,11 +52,13 @@ await api.create_sessions(
 
 `api.video(url=...)`, `video.info()` and `video.bytes()` connect outside the browser, but they use the session's proxy too. In 7.5.0 and earlier they ignored it and used your own address.
 
-Video files are large, so they can use a lot of paid proxy traffic. To download one from your own address instead, pass an empty proxy:
+Video files are large, so they can use a lot of paid proxy traffic. To download one without the session's proxy, pass an empty proxy:
 
 ```python
 video_bytes = await video.bytes(proxy={})
 ```
+
+These three don't support `socks4` proxies or Playwright's `bypass` setting.
 
 ## Which kind to buy
 

@@ -1,23 +1,20 @@
 from __future__ import annotations
 
+import contextlib
 import random
 
 import httpx
-from requests.utils import select_proxy
+from requests.utils import get_environ_proxies, select_proxy
 
 from .exceptions import EmptyResponseException, InvalidResponseException
 
 
 def extract_video_id_from_url(url, headers=None, proxy=None):
-    url = str(
-        httpx.head(
-            url,
-            follow_redirects=True,
-            headers=headers,
-            proxy=_httpx_proxy(url, proxy),
-            timeout=10,
-        ).url
-    )
+    with httpx.Client(
+        transport=httpx.HTTPTransport(proxy=_httpx_proxy(url, proxy)),
+        follow_redirects=True,
+    ) as client:
+        url = str(client.head(url, headers=headers, timeout=10).url)
     if "@" in url and "/video/" in url:
         return url.split("/video/")[1].split("?")[0]
     else:
@@ -28,14 +25,18 @@ def extract_video_id_from_url(url, headers=None, proxy=None):
 
 
 def _httpx_proxy(url, proxy):
-    proxy = proxy or {}
-    server = proxy.get("server") or select_proxy(url, proxy)
+    proxy = {**get_environ_proxies(url), **(proxy or {})}
+    server = (proxy.get("server") or select_proxy(url, proxy) or "").strip()
     if not server:
         return None
     auth = (proxy.get("username") or "", proxy.get("password") or "")
-    return httpx.Proxy(
-        server if "://" in server else f"http://{server}",
-        auth=auth if any(auth) else None,
+    with contextlib.suppress(ValueError, httpx.InvalidURL):
+        return httpx.Proxy(
+            server if "://" in server else f"http://{server}",
+            auth=auth if any(auth) else None,
+        )
+    raise ValueError(
+        "The proxy address is not valid. Use http://host:port, https://host:port or socks5://host:port."
     )
 
 
