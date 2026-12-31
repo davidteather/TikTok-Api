@@ -203,7 +203,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="40">        <span class="k">while</span> <span class="n">found</span> <span class="o">&lt;</span> <span class="n">count</span><span class="p">:</span>
 </span><span data-line="41">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
 </span><span data-line="42">                <span class="s2">"from_page"</span><span class="p">:</span> <span class="s2">"fyp"</span><span class="p">,</span>
-</span><span data-line="43">                <span class="s2">"count"</span><span class="p">:</span> <span class="n">count</span><span class="p">,</span>
+</span><span data-line="43">                <span class="s2">"count"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
 </span><span data-line="44">            <span class="p">}</span>
 </span><span data-line="45">
 </span><span data-line="46">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="n">Trending</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
