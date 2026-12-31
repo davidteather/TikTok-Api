@@ -1,12 +1,12 @@
 ---
 myst:
   html_meta:
-    description: Fix common TikTokApi errors, including EmptyResponseException, missing browsers, timeouts and async mistakes.
+    description: TikTokApi not working? Fix EmptyResponseException, missing browsers, timeouts and async mistakes.
 ---
 
 # Troubleshooting
 
-Update first with `pip install --upgrade TikTokApi`. Then find your error below.
+Update first with `pip install --upgrade TikTokApi`. Then check the [status page](status.md) and find your error below.
 
 ## EmptyResponseException
 

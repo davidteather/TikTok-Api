@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Update first with `pip install --upgrade TikTokApi`. Then find your error below.
+Update first with `pip install --upgrade TikTokApi`. Then check the [status page](status.md) and find your error below.
 
 ## EmptyResponseException
 

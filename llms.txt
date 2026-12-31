@@ -20,6 +20,7 @@
 ## Pages
 
 - [TikTokApi](index.html.md): TikTokApi is an unofficial Python library for reading public TikTok data. Install it and run your first script.
+- [Is TikTokApi working today?](status.html.md): Which TikTokApi features are working or not working in recent live checks, and what to do next.
 - [Install](install.html.md): Install TikTokApi and the browser it needs, with pip or Docker.
 - [Quick start](quickstart.html.md): Run your first TikTokApi script and understand each line.
 - [Get an ms_token](ms-token.html.md): What ms_token is, how to copy it from your browser and how to pass it to TikTokApi.
@@ -27,7 +28,7 @@
 - [Sessions](sessions.html.md): Configure the browser sessions TikTokApi uses, including how many, which browser, timeouts and cleanup.
 - [Proxies](proxies.html.md): Send TikTokApi sessions through proxies with the ProxyProviders package.
 - [Examples](examples.html.md): Complete TikTokApi scripts for trending, users, videos, comments, hashtags, sounds, playlists and search.
-- [Troubleshooting](troubleshooting.html.md): Fix common TikTokApi errors, including EmptyResponseException, missing browsers, timeouts and async mistakes.
+- [Troubleshooting](troubleshooting.html.md): TikTokApi not working? Fix EmptyResponseException, missing browsers, timeouts and async mistakes.
 - [API reference](TikTokApi.api.html.md): Every TikTokApi class, how to create it and what it can read.
 - [TikTokApi](TikTokApi.html.md): The TikTokApi class, which manages browser sessions and makes requests, plus exceptions and helpers.
 - [User](api/user.html.md): Read a TikTok profile, its videos, liked videos and playlists.

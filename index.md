@@ -48,7 +48,7 @@ TikTok still refuses some requests, and results vary between runs. You will see 
 
 * **New here?** [Install](install.md), then [Quick start](quickstart.md).
 * **Know what you want to read?** Copy a script from [Examples](examples.md), or look up the class in the [API reference](TikTokApi.api.md).
-* **Something broke?** [Troubleshooting](troubleshooting.md).
+* **Something broke?** Check the [status page](status.md), then [Troubleshooting](troubleshooting.md).
 * **New to web scraping?** I made a [free course](https://go.dteather.com/everything-web-scraping?src=tiktokapi&placement=docs).
 * **Want TikTok Live events?** This library doesn't read them, but [this video](https://www.youtube.com/watch?v=307ijmA3_lc) shows how.
 * **Using a coding agent?** Give it [llms.txt](llms.txt). Every page also has a Markdown version, from the **Copy page** button or by changing `.html` to `.md` in its URL.
