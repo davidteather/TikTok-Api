@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional
 
 from ..exceptions import InvalidResponseException
-from ..helpers import _count_empty_page, _get_data
+from ..helpers import _get_data, _Pages
 
 if TYPE_CHECKING:
     from ..tiktok import TikTokApi
@@ -117,13 +117,12 @@ class Sound:
                 "You must provide the id when creating this class to use this method."
             )
 
-        found = 0
-        empty_pages = 0
-        while found < count:
+        pages = _Pages(count, cursor)
+        while pages.wants_more():
             params = {
                 "musicID": id,
                 "count": 30,
-                "cursor": cursor,
+                "cursor": pages.cursor,
             }
 
             resp = await self.parent.make_request(
@@ -133,24 +132,8 @@ class Sound:
                 session_index=kwargs.get("session_index"),
             )
 
-            if resp is None:
-                raise InvalidResponseException(
-                    resp, "TikTok returned an invalid response."
-                )
-
-            items = _get_data(resp, "itemList", found) or []
-            for video in items:
+            for video in pages.read(resp, "itemList", "hasMore"):
                 yield self.parent.video(data=video)
-                found += 1
-                if found >= count:
-                    return
-
-            if not found or not resp.get("hasMore", False):
-                return
-
-            empty_pages = 0 if items else _count_empty_page(resp, empty_pages, found)
-
-            cursor = resp.get("cursor")
 
     def __extract_from_data(self):
         data = self.as_dict

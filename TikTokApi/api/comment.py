@@ -2,8 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional
 
-from TikTokApi.exceptions import InvalidResponseException
-from TikTokApi.helpers import _count_empty_page, _get_data
+from TikTokApi.helpers import _Pages
 
 if TYPE_CHECKING:
     from ..tiktok import TikTokApi
@@ -101,13 +100,11 @@ class Comment:
                 "You must provide the video_id when creating this class to use this method."
             )
 
-        found = 0
-        empty_pages = 0
-
-        while found < count:
+        pages = _Pages(count, cursor)
+        while pages.wants_more():
             params = {
                 "count": 20,
-                "cursor": cursor,
+                "cursor": pages.cursor,
                 "item_id": self.video_id,
                 "comment_id": self.id,
             }
@@ -119,24 +116,8 @@ class Comment:
                 session_index=kwargs.get("session_index"),
             )
 
-            if resp is None:
-                raise InvalidResponseException(
-                    resp, "TikTok returned an invalid response."
-                )
-
-            items = _get_data(resp, "comments", found) or []
-            for comment in items:
+            for comment in pages.read(resp, "comments", "has_more"):
                 yield self.parent.comment(data=comment, video_id=self.video_id)
-                found += 1
-                if found >= count:
-                    return
-
-            if not found or not resp.get("has_more", False):
-                return
-
-            empty_pages = 0 if items else _count_empty_page(resp, empty_pages, found)
-
-            cursor = resp.get("cursor")
 
     def __repr__(self):
         return self.__str__()
