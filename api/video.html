@@ -347,6 +347,13 @@ the comments returned.</p></li>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>async iterator/generator</p>
 </dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><a class="reference internal" href="../TikTokApi.html#TikTokApi.exceptions.EmptyResponseException" title="TikTokApi.exceptions.EmptyResponseException"><strong>EmptyResponseException</strong></a> -- If TikTok refuses the request, or sends 5 empty pages in a row.
+    Everything found before that was already returned.</p></li>
+<li><p><a class="reference internal" href="../TikTokApi.html#TikTokApi.exceptions.InvalidResponseException" title="TikTokApi.exceptions.InvalidResponseException"><strong>InvalidResponseException</strong></a> -- If TikTok returns an invalid response, or one we don't understand.</p></li>
+</ul>
+</dd>
 </dl>
 <p class="rubric">Example</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">async</span> <span class="k">for</span> <span class="n">comment</span> <span class="ow">in</span> <span class="n">api</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s1">'7041997751718137094'</span><span class="p">)</span><span class="o">.</span><span class="n">comments</span><span class="p">():</span>

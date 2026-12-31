@@ -163,7 +163,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="4">
 </span><span data-line="5"><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
 </span><span data-line="6">
-</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">InvalidResponseException</span>
+</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">EmptyResponseException</span><span class="p">,</span> <span class="n">InvalidResponseException</span>
 </span><span data-line="8">
 </span><span data-line="9">
 <div class="viewcode-block" id="extract_video_id_from_url">
@@ -218,6 +218,15 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="50">            <span class="n">error_code</span><span class="o">=</span><span class="n">error_code</span><span class="p">,</span>
 </span><span data-line="51">        <span class="p">)</span>
 </span><span data-line="52">    <span class="k">return</span> <span class="n">data</span>
+</span><span data-line="53">
+</span><span data-line="54">
+</span><span data-line="55"><span class="k">def</span><span class="w"> </span><span class="nf">_count_empty_page</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">empty_pages</span><span class="p">,</span> <span class="n">found</span><span class="p">):</span>
+</span><span data-line="56">    <span class="k">if</span> <span class="n">empty_pages</span> <span class="o">==</span> <span class="mi">4</span><span class="p">:</span>
+</span><span data-line="57">        <span class="k">raise</span> <span class="n">EmptyResponseException</span><span class="p">(</span>
+</span><span data-line="58">            <span class="n">response</span><span class="p">,</span>
+</span><span data-line="59">            <span class="sa">f</span><span class="s2">"TikTok sent 5 empty pages in a row but says there are more. You already got </span><span class="si">{</span><span class="n">found</span><span class="si">}</span><span class="s2"> items from this list."</span><span class="p">,</span>
+</span><span data-line="60">        <span class="p">)</span>
+</span><span data-line="61">    <span class="k">return</span> <span class="n">empty_pages</span> <span class="o">+</span> <span class="mi">1</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">

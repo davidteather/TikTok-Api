@@ -27,7 +27,8 @@ Returns Videos that are trending on TikTok.
 * **Return type:**
   async iterator/generator
 * **Raises:**
-  * [**EmptyResponseException**](../TikTokApi.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**EmptyResponseException**](../TikTokApi.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request, or sends 5 empty pages in a row.
+        Everything found before that was already returned.
   * [**InvalidResponseException**](../TikTokApi.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
 
 ### Example

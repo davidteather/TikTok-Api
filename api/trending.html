@@ -224,7 +224,8 @@ data-aria-dark="Switch to auto color mode">
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference internal" href="../TikTokApi.html#TikTokApi.exceptions.EmptyResponseException" title="TikTokApi.exceptions.EmptyResponseException"><strong>EmptyResponseException</strong></a> -- If TikTok refuses the request.</p></li>
+<li><p><a class="reference internal" href="../TikTokApi.html#TikTokApi.exceptions.EmptyResponseException" title="TikTokApi.exceptions.EmptyResponseException"><strong>EmptyResponseException</strong></a> -- If TikTok refuses the request, or sends 5 empty pages in a row.
+    Everything found before that was already returned.</p></li>
 <li><p><a class="reference internal" href="../TikTokApi.html#TikTokApi.exceptions.InvalidResponseException" title="TikTokApi.exceptions.InvalidResponseException"><strong>InvalidResponseException</strong></a> -- If TikTok returns an invalid response, or one we don't understand.</p></li>
 </ul>
 </dd>

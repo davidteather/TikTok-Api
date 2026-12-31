@@ -888,6 +888,23 @@ except EmptyResponseException:
 
 The library does not retry empty responses. Wait minutes, not seconds, before you try again. Repeated requests can make it worse.
 
+### A list stops with "5 empty pages in a row"
+
+> TikTok sent 5 empty pages in a row but says there are more.
+
+A list raises the same exception when TikTok stops sending items partway through. Version 7.4.1 and earlier can keep asking forever. Collect the items in a loop and you keep the ones you already have:
+
+```python
+videos = []
+try:
+    async for video in api.user(username="therock").videos(count=100):
+        videos.append(video)
+except EmptyResponseException as error:
+    print(error)
+```
+
+A one-line `[video async for video in ...]` loses them, because the error comes before the list is saved.
+
 ## Executable doesn't exist
 
 You may also see `Browser has no attribute`. Both mean the browser isn't installed. Run:
@@ -949,6 +966,8 @@ Call `await video.info()` first. See [Download a video](reading-data.html.md#dow
 There may be nothing to return, such as a user with no videos or with [private likes](reading-data.html.md#users). Check in your browser.
 
 TikTok also sometimes sends no items, or only one, and says there are no more. This happens most often with hashtag videos. Run it again, because the next try may return a full list.
+
+If the first page has no items, the list ends even if TikTok says there are more. Five empty pages in a row later on raise [an error]() instead.
 
 ## Still stuck?
 
@@ -1307,7 +1326,7 @@ TikTok indicated that this object does not exist. The library does not raise thi
 
 Bases: [`TikTokException`](TikTokApi.html.md#TikTokApi.exceptions.TikTokException)
 
-TikTok sent back an empty response, which means it refused the request. The Troubleshooting page lists what to try.
+TikTok sent back an empty response, which means it refused the request, or sent 5 empty pages in a row partway through a list. The Troubleshooting page lists what to try.
 
 <a id="TikTokApi.exceptions.SoundRemovedException"></a>
 
@@ -1435,7 +1454,8 @@ Returns a user's playlists.
 * **Return type:**
   async iterator/generator
 * **Raises:**
-  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request, or sends 5 empty pages in a row.
+        Everything found before that was already returned.
   * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
 
 ### Example
@@ -1461,7 +1481,8 @@ Returns a user's videos.
 * **Return type:**
   async iterator/generator
 * **Raises:**
-  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request, or sends 5 empty pages in a row.
+        Everything found before that was already returned.
   * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
 
 ### Example
@@ -1487,7 +1508,8 @@ They are public when openFavorite is true in the user part of user.info().
 * **Return type:**
   async iterator/generator
 * **Raises:**
-  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request, or sends 5 empty pages in a row.
+        Everything found before that was already returned.
   * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
 
 ### Example
@@ -1641,6 +1663,10 @@ Returns the comments of a TikTok Video.
   Yields TikTokApi.comment objects.
 * **Return type:**
   async iterator/generator
+* **Raises:**
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request, or sends 5 empty pages in a row.
+        Everything found before that was already returned.
+  * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
 
 ### Example
 
@@ -1765,7 +1791,8 @@ Returns the replies to a comment.
   async iterator/generator
 * **Raises:**
   * **TypeError** -- If the comment was created without a video_id.
-  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request, or sends 5 empty pages in a row.
+        Everything found before that was already returned.
   * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
 
 ### Example
@@ -1849,7 +1876,8 @@ Returns TikTok videos that have this hashtag in the caption.
 * **Return type:**
   async iterator/generator
 * **Raises:**
-  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request, or sends 5 empty pages in a row.
+        Everything found before that was already returned.
   * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
 
 ### Example
@@ -1949,7 +1977,8 @@ Returns Video objects of videos created with this sound.
 * **Return type:**
   async iterator/generator
 * **Raises:**
-  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request, or sends 5 empty pages in a row.
+        Everything found before that was already returned.
   * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
 
 ### Example
@@ -2055,7 +2084,8 @@ Returns the videos in this playlist.
 * **Return type:**
   async iterator/generator
 * **Raises:**
-  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request, or sends 5 empty pages in a row.
+        Everything found before that was already returned.
   * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
 
 ### Example
@@ -2103,7 +2133,8 @@ Note: If this returns nothing, try an ms_token from a browser that has already s
 * **Return type:**
   async iterator/generator
 * **Raises:**
-  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request, or sends 5 empty pages in a row.
+        Everything found before that was already returned.
   * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
 
 ### Example
@@ -2133,7 +2164,8 @@ Note: Only user search is supported. The Examples page searches for videos with 
 * **Return type:**
   async iterator/generator
 * **Raises:**
-  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request, or sends 5 empty pages in a row.
+        Everything found before that was already returned.
   * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
 
 ### Example
@@ -2175,7 +2207,8 @@ Returns Videos that are trending on TikTok.
 * **Return type:**
   async iterator/generator
 * **Raises:**
-  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request.
+  * [**EmptyResponseException**](TikTokApi.html.md#TikTokApi.exceptions.EmptyResponseException) -- If TikTok refuses the request, or sends 5 empty pages in a row.
+        Everything found before that was already returned.
   * [**InvalidResponseException**](TikTokApi.html.md#TikTokApi.exceptions.InvalidResponseException) -- If TikTok returns an invalid response, or one we don't understand.
 
 ### Example

@@ -326,7 +326,7 @@ TikTok indicated that this object does not exist. The library does not raise thi
 
 Bases: [`TikTokException`](#TikTokApi.exceptions.TikTokException)
 
-TikTok sent back an empty response, which means it refused the request. The Troubleshooting page lists what to try.
+TikTok sent back an empty response, which means it refused the request, or sent 5 empty pages in a row partway through a list. The Troubleshooting page lists what to try.
 
 <a id="TikTokApi.exceptions.SoundRemovedException"></a>
 

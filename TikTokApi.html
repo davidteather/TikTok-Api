@@ -584,7 +584,7 @@ Useful for monitoring and debugging.</p>
 <dt class="sig sig-object py" id="TikTokApi.exceptions.EmptyResponseException">
 <span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">EmptyResponseException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">raw_response</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/TikTokApi/exceptions.html#EmptyResponseException"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.exceptions.EmptyResponseException" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#TikTokApi.exceptions.TikTokException" title="TikTokApi.exceptions.TikTokException"><code class="xref py py-class docutils literal notranslate"><span class="pre">TikTokException</span></code></a></p>
-<p>TikTok sent back an empty response, which means it refused the request. The Troubleshooting page lists what to try.</p>
+<p>TikTok sent back an empty response, which means it refused the request, or sent 5 empty pages in a row partway through a list. The Troubleshooting page lists what to try.</p>
 </dd></dl>
 
 <dl class="py exception">

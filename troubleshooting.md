@@ -32,6 +32,23 @@ except EmptyResponseException:
 
 The library does not retry empty responses. Wait minutes, not seconds, before you try again. Repeated requests can make it worse.
 
+### A list stops with "5 empty pages in a row"
+
+> TikTok sent 5 empty pages in a row but says there are more.
+
+A list raises the same exception when TikTok stops sending items partway through. Version 7.4.1 and earlier can keep asking forever. Collect the items in a loop and you keep the ones you already have:
+
+```python
+videos = []
+try:
+    async for video in api.user(username="therock").videos(count=100):
+        videos.append(video)
+except EmptyResponseException as error:
+    print(error)
+```
+
+A one-line `[video async for video in ...]` loses them, because the error comes before the list is saved.
+
 ## Executable doesn't exist
 
 You may also see `Browser has no attribute`. Both mean the browser isn't installed. Run:
@@ -93,6 +110,8 @@ Call `await video.info()` first. See [Download a video](reading-data.md#download
 There may be nothing to return, such as a user with no videos or with [private likes](reading-data.md#users). Check in your browser.
 
 TikTok also sometimes sends no items, or only one, and says there are no more. This happens most often with hashtag videos. Run it again, because the next try may return a full list.
+
+If the first page has no items, the list ends even if TikTok says there are more. Five empty pages in a row later on raise [an error]() instead.
 
 ## Still stuck?
 

@@ -108,7 +108,10 @@ data-aria-dark="Switch to auto color mode">
       <i class="i-lucide close"></i>
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
-<li><a class="reference internal" href="#emptyresponseexception">EmptyResponseException</a></li>
+<li><a class="reference internal" href="#emptyresponseexception">EmptyResponseException</a><ul>
+<li><a class="reference internal" href="#a-list-stops-with-5-empty-pages-in-a-row">A list stops with "5 empty pages in a row"</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#executable-doesn-t-exist">Executable doesn't exist</a></li>
 <li><a class="reference internal" href="#async-mistakes">Async mistakes</a></li>
 <li><a class="reference internal" href="#no-sessions-created-please-create-sessions-first">No sessions created, please create sessions first</a></li>
@@ -235,6 +238,22 @@ data-aria-dark="Switch to auto color mode">
 </span></pre></div>
 </div>
 <p>The library does not retry empty responses. Wait minutes, not seconds, before you try again. Repeated requests can make it worse.</p>
+<section id="a-list-stops-with-5-empty-pages-in-a-row">
+<h3>A list stops with &quot;5 empty pages in a row&quot;<a class="headerlink" href="#a-list-stops-with-5-empty-pages-in-a-row" title="Link to this heading">#</a></h3>
+<blockquote>
+<div><p>TikTok sent 5 empty pages in a row but says there are more.</p>
+</div></blockquote>
+<p>A list raises the same exception when TikTok stops sending items partway through. Version 7.4.1 and earlier can keep asking forever. Collect the items in a loop and you keep the ones you already have:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">videos</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="2"><span class="k">try</span><span class="p">:</span>
+</span><span data-line="3">    <span class="k">async</span> <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">api</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="n">username</span><span class="o">=</span><span class="s2">"therock"</span><span class="p">)</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
+</span><span data-line="4">        <span class="n">videos</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">video</span><span class="p">)</span>
+</span><span data-line="5"><span class="k">except</span> <span class="n">EmptyResponseException</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+</span><span data-line="6">    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p>A one-line <code class="docutils literal notranslate"><span class="pre">[video</span> <span class="pre">async</span> <span class="pre">for</span> <span class="pre">video</span> <span class="pre">in</span> <span class="pre">...]</span></code> loses them, because the error comes before the list is saved.</p>
+</section>
 </section>
 <section id="executable-doesn-t-exist">
 <span id="executable-doesnt-exist"></span><h2>Executable doesn't exist<a class="headerlink" href="#executable-doesn-t-exist" title="Link to this heading">#</a></h2>
@@ -308,6 +327,7 @@ data-aria-dark="Switch to auto color mode">
 <h2>The loop ends early or with no items<a class="headerlink" href="#the-loop-ends-early-or-with-no-items" title="Link to this heading">#</a></h2>
 <p>There may be nothing to return, such as a user with no videos or with <a class="reference internal" href="reading-data.html#users"><span class="std std-ref">private likes</span></a>. Check in your browser.</p>
 <p>TikTok also sometimes sends no items, or only one, and says there are no more. This happens most often with hashtag videos. Run it again, because the next try may return a full list.</p>
+<p>If the first page has no items, the list ends even if TikTok says there are more. Five empty pages in a row later on raise <a class="reference internal" href="#a-list-stops-with-5-empty-pages-in-a-row">an error</a> instead.</p>
 </section>
 <section id="still-stuck">
 <h2>Still stuck?<a class="headerlink" href="#still-stuck" title="Link to this heading">#</a></h2>
