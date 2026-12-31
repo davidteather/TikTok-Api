@@ -18,13 +18,13 @@ It is **read-only**. It can't post, log in, or read anything you couldn't see on
 Sponsors
 --------
 
-These sponsors have paid to be placed here or are my own affiliate links which I may earn a commission from, and beyond that I do not have any affiliation with them. The TikTokAPI package will always be free and open-source. If you wish to be a sponsor of this project check out my `GitHub sponsors page <https://github.com/sponsors/davidteather>`_.
+These sponsors have paid to be placed here or are my own affiliate links which I may earn a commission from, and beyond that I do not have any affiliation with them. The TikTokAPI package will always be free and open-source. If you wish to be a sponsor of this project check out my `GitHub sponsors page <https://github.com/sponsors/davidteather>`_. The `sponsor guide <https://github.com/davidteather/TikTok-Api/blob/main/.agents/skills/add-sponsor/SKILL.md>`_ explains the price and process.
 
 .. container:: sponsors
 
    .. include:: ../README.md
       :parser: myst_parser.sphinx_
-      :start-after: check out my [GitHub sponsors page](https://github.com/sponsors/davidteather).
+      :start-after: explains the price and process.
       :end-before: ## Table of Contents
 
 Get started

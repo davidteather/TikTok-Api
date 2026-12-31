@@ -8,7 +8,7 @@ It is **read-only**. It can't post, log in, or read anything you couldn't see on
 
 ## Sponsors
 
-These sponsors have paid to be placed here or are my own affiliate links which I may earn a commission from, and beyond that I do not have any affiliation with them. The TikTokAPI package will always be free and open-source. If you wish to be a sponsor of this project check out my [GitHub sponsors page](https://github.com/sponsors/davidteather).
+These sponsors have paid to be placed here or are my own affiliate links which I may earn a commission from, and beyond that I do not have any affiliation with them. The TikTokAPI package will always be free and open-source. If you wish to be a sponsor of this project check out my [GitHub sponsors page](https://github.com/sponsors/davidteather). The [sponsor guide](https://github.com/davidteather/TikTok-Api/blob/main/.agents/skills/add-sponsor/SKILL.md) explains the price and process.
 
 * [TikApi](https://tikapi.io/?ref=davidteather): TikAPI is a paid TikTok API service providing a full out-of-the-box solution, making life easier for developers — trusted by 500+ companies.
 * [Ensemble Data](https://www.ensembledata.com/?utm_source=github&utm_medium=githubpage&utm_campaign=david_thea_github&utm_id=david_thea_github): EnsembleData is the leading API provider for scraping Tiktok, Instagram, Youtube, and more. Trusted by the major influencer marketing and social media listening platforms.
