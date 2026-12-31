@@ -20,7 +20,7 @@ async def test_hashtag_videos():
             browser=os.getenv("TIKTOK_BROWSER", "chromium"),
             headless=headless,
         )
-        tag_name = "funny"
+        tag_name = "cooking"
         count = 0
         async for video in api.hashtag(name=tag_name).videos(count=1):
             count += 1

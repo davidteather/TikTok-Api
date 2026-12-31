@@ -25,7 +25,7 @@ Start with :class:`~TikTokApi.tiktok.TikTokApi`, which opens the browser and mak
      - ``video.comments()``
      - ``replies()``
    * - :doc:`Hashtag <api/hashtag>`
-     - ``api.hashtag(name="funny")``
+     - ``api.hashtag(name="cooking")``
      - ``info()``, ``videos()``
    * - :doc:`Sound <api/sound>`
      - ``api.sound(id="...")``

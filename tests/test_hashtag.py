@@ -22,7 +22,7 @@ async def test_hashtag_videos():
             browser=os.getenv("TIKTOK_BROWSER", "chromium"),
             headless=headless,
         )
-        tag = api.hashtag(name="funny")
+        tag = api.hashtag(name="cooking")
         video_count = 0
         async for _video in tag.videos(count=30):
             video_count += 1
@@ -41,7 +41,7 @@ async def test_hashtag_videos_multi_page():
             browser=os.getenv("TIKTOK_BROWSER", "chromium"),
             headless=headless,
         )
-        tag = api.hashtag(name="funny", id="5424")
+        tag = api.hashtag(name="cooking", id="18973")
         video_count = 0
         async for _video in tag.videos(count=100):
             video_count += 1
@@ -60,11 +60,11 @@ async def test_hashtag_info():
             browser=os.getenv("TIKTOK_BROWSER", "chromium"),
             headless=headless,
         )
-        tag = api.hashtag(name="funny")
+        tag = api.hashtag(name="cooking")
         await tag.info()
 
-        assert tag.id == "5424"
-        assert tag.name == "funny"
+        assert tag.id == "18973"
+        assert tag.name == "cooking"
 
 
 @pytest.mark.asyncio

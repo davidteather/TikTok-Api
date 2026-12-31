@@ -68,7 +68,7 @@ with open("video.mp4", "wb") as f:
 ## Hashtags, sounds and playlists
 
 ```python
-async for video in api.hashtag(name="funny").videos(count=30):
+async for video in api.hashtag(name="cooking").videos(count=30):
     print(video.id)
 
 async for video in api.sound(id="7016547803243022337").videos(count=30):
@@ -98,7 +98,7 @@ This needs `pip install pandas`.
 import pandas as pd
 
 rows = []
-async for video in api.hashtag(name="funny").videos(count=100):
+async for video in api.hashtag(name="cooking").videos(count=100):
     rows.append({
         "id": video.id,
         "created": video.create_time,

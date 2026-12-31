@@ -17,7 +17,7 @@ class Hashtag:
     Example:
         .. code-block:: python
 
-            hashtag = api.hashtag(name='funny')
+            hashtag = api.hashtag(name='cooking')
             async for video in hashtag.videos():
                 print(video.id)
     """
@@ -57,7 +57,7 @@ class Hashtag:
         Example:
             .. code-block:: python
 
-                hashtag = api.hashtag(name='funny')
+                hashtag = api.hashtag(name='cooking')
                 hashtag_data = await hashtag.info()
         """
         if not getattr(self, "name", None):
@@ -104,7 +104,7 @@ class Hashtag:
         Example:
             .. code-block:: python
 
-                async for video in api.hashtag(name='funny').videos():
+                async for video in api.hashtag(name='cooking').videos():
                     print(video.id)
         """
 
