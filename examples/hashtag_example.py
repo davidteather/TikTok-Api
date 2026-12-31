@@ -14,7 +14,7 @@ async def get_hashtag_videos():
             sleep_after=3,
             browser=os.getenv("TIKTOK_BROWSER", "chromium"),
         )
-        tag = api.hashtag(name="funny")
+        tag = api.hashtag(name="cooking")
         async for video in tag.videos(count=30):
             print(video)
             print(video.as_dict)
