@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional
 
 from ..exceptions import InvalidResponseException
-from ..helpers import _get_data
+from ..helpers import _count_empty_page, _get_data
 
 if TYPE_CHECKING:
     from ..tiktok import TikTokApi
@@ -97,7 +97,8 @@ class Hashtag:
             async iterator/generator: Yields TikTokApi.video objects.
 
         Raises:
-            EmptyResponseException: If TikTok refuses the request.
+            EmptyResponseException: If TikTok refuses the request, or sends 5 empty pages in a row.
+                Everything found before that was already returned.
             InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
 
         Example:
@@ -112,6 +113,7 @@ class Hashtag:
             await self.info(**kwargs)
 
         found = 0
+        empty_pages = 0
         while found < count:
             params = {
                 "challengeID": self.id,
@@ -131,7 +133,8 @@ class Hashtag:
                     resp, "TikTok returned an invalid response."
                 )
 
-            for video in _get_data(resp, "itemList", found) or []:
+            items = _get_data(resp, "itemList", found) or []
+            for video in items:
                 yield self.parent.video(data=video)
                 found += 1
                 if found >= count:
@@ -139,6 +142,8 @@ class Hashtag:
 
             if not found or not resp.get("hasMore", False):
                 return
+
+            empty_pages = 0 if items else _count_empty_page(resp, empty_pages, found)
 
             cursor = resp.get("cursor")
 

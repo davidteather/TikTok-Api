@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, AsyncIterator
 
 from ..exceptions import InvalidResponseException
-from ..helpers import _get_data
+from ..helpers import _count_empty_page, _get_data
 from .user import User
 
 if TYPE_CHECKING:
@@ -35,7 +35,8 @@ class Search:
             async iterator/generator: Yields TikTokApi.user objects.
 
         Raises:
-            EmptyResponseException: If TikTok refuses the request.
+            EmptyResponseException: If TikTok refuses the request, or sends 5 empty pages in a row.
+                Everything found before that was already returned.
             InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
 
         Example:
@@ -70,7 +71,8 @@ class Search:
             async iterator/generator: Yields TikTokApi.user objects.
 
         Raises:
-            EmptyResponseException: If TikTok refuses the request.
+            EmptyResponseException: If TikTok refuses the request, or sends 5 empty pages in a row.
+                Everything found before that was already returned.
             InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.
 
         Example:
@@ -80,6 +82,7 @@ class Search:
                     print(user.username)
         """
         found = 0
+        empty_pages = 0
         search_id = ""
         while found < count:
             params = {
@@ -125,6 +128,8 @@ class Search:
 
             if not found or not resp.get("has_more", False):
                 return
+
+            empty_pages = 0 if items else _count_empty_page(resp, empty_pages, found)
 
             cursor = resp.get("cursor")
             search_id = resp.get("rid", "")

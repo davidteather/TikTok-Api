@@ -113,7 +113,8 @@ async def test_video_bytes_checks_file_and_headers(checks, data, leaks, result):
     "error, result",
     [
         (verify_live.EmptyBody(), "empty: TikTok sent an empty body"),
-        (EmptyResponseException(None, "empty"), "empty: TikTok sent an empty body"),
+        (EmptyResponseException("", "empty"), "empty: TikTok sent an empty body"),
+        (EmptyResponseException({}, "pages"), "error: EmptyResponseException"),
         (verify_live.TooManyRequests(), "runaway: stopped at 10 requests"),
         (asyncio.TimeoutError(), "timeout: no answer in 60s"),
         (KeyError("user"), "error: KeyError"),

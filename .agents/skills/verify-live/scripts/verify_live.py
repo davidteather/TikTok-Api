@@ -200,7 +200,7 @@ async def run_check(checks, name):
     except asyncio.TimeoutError:
         return f"timeout: no answer in {REQUEST_TIMEOUT}s"
     except Exception as error:
-        if type(error).__name__ in ("EmptyBody", "EmptyResponseException"):
+        if isinstance(error, EmptyBody) or getattr(error, "raw_response", None) == "":
             return "empty: TikTok sent an empty body"
         traceback.print_exc()
         return f"error: {type(error).__name__}"

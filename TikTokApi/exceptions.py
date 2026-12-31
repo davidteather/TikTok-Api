@@ -20,7 +20,7 @@ class NotFoundException(TikTokException):
 
 
 class EmptyResponseException(TikTokException):
-    """TikTok sent back an empty response, which means it refused the request. The Troubleshooting page lists what to try."""
+    """TikTok sent back an empty response, which means it refused the request, or sent 5 empty pages in a row partway through a list. The Troubleshooting page lists what to try."""
 
 
 class SoundRemovedException(TikTokException):

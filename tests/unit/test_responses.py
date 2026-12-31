@@ -102,6 +102,20 @@ def test_comment_author_without_a_username(api_with_fake_request):
 
 
 @pytest.mark.asyncio
+async def test_comment_author_without_a_sec_uid(api_with_fake_request):
+    api, set_pages = api_with_fake_request
+    page = load("video_comments")
+    user = page["comments"][0]["user"]
+    del user["sec_uid"]
+    set_pages([page])
+
+    comments = [c async for c in api.video(id="1").comments(count=2)]
+
+    assert len(comments) == 2
+    assert user_fields(comments[0].author) == (user["uid"], None, user["unique_id"])
+
+
+@pytest.mark.asyncio
 async def test_playlist_fields(api_with_fake_request):
     api, set_pages = api_with_fake_request
     set_pages([load("user_playlists"), load("playlist_info")])
