@@ -173,9 +173,9 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="11"><span class="kn">from</span><span class="w"> </span><span class="nn">..</span><span class="w"> </span><span class="kn">import</span> <span class="n">_secrets</span>
 </span><span data-line="12"><span class="kn">from</span><span class="w"> </span><span class="nn">..exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">InvalidResponseException</span>
 </span><span data-line="13"><span class="kn">from</span><span class="w"> </span><span class="nn">..helpers</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-</span><span data-line="14">    <span class="n">_count_empty_page</span><span class="p">,</span>
-</span><span data-line="15">    <span class="n">_get_data</span><span class="p">,</span>
-</span><span data-line="16">    <span class="n">_httpx_proxy</span><span class="p">,</span>
+</span><span data-line="14">    <span class="n">_get_data</span><span class="p">,</span>
+</span><span data-line="15">    <span class="n">_httpx_proxy</span><span class="p">,</span>
+</span><span data-line="16">    <span class="n">_Pages</span><span class="p">,</span>
 </span><span data-line="17">    <span class="n">extract_video_id_from_url</span><span class="p">,</span>
 </span><span data-line="18">    <span class="n">requests_cookie_to_playwright_cookie</span><span class="p">,</span>
 </span><span data-line="19"><span class="p">)</span>
@@ -513,99 +513,82 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="341"><span class="sd">                async for comment in api.video(id='7041997751718137094').comments():</span>
 </span><span data-line="342"><span class="sd">                    print(comment.text)</span>
 </span><span data-line="343"><span class="sd">        """</span>
-</span><span data-line="344">        <span class="n">found</span> <span class="o">=</span> <span class="mi">0</span>
-</span><span data-line="345">        <span class="n">empty_pages</span> <span class="o">=</span> <span class="mi">0</span>
-</span><span data-line="346">        <span class="k">while</span> <span class="n">found</span> <span class="o">&lt;</span> <span class="n">count</span><span class="p">:</span>
-</span><span data-line="347">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="348">                <span class="s2">"aweme_id"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
-</span><span data-line="349">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span>
-</span><span data-line="350">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">cursor</span><span class="p">,</span>
-</span><span data-line="351">            <span class="p">}</span>
-</span><span data-line="352">
-</span><span data-line="353">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
-</span><span data-line="354">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/comment/list/"</span><span class="p">,</span>
-</span><span data-line="355">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
-</span><span data-line="356">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
-</span><span data-line="357">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
-</span><span data-line="358">            <span class="p">)</span>
-</span><span data-line="359">
-</span><span data-line="360">            <span class="k">if</span> <span class="n">resp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="361">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
-</span><span data-line="362">                    <span class="n">resp</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span>
-</span><span data-line="363">                <span class="p">)</span>
-</span><span data-line="364">
-</span><span data-line="365">            <span class="n">items</span> <span class="o">=</span> <span class="n">_get_data</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"comments"</span><span class="p">,</span> <span class="n">found</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
-</span><span data-line="366">            <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
-</span><span data-line="367">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">comment</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">,</span> <span class="n">video_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
-</span><span data-line="368">                <span class="n">found</span> <span class="o">+=</span> <span class="mi">1</span>
-</span><span data-line="369">                <span class="k">if</span> <span class="n">found</span> <span class="o">&gt;=</span> <span class="n">count</span><span class="p">:</span>
-</span><span data-line="370">                    <span class="k">return</span>
-</span><span data-line="371">
-</span><span data-line="372">            <span class="k">if</span> <span class="ow">not</span> <span class="n">found</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"has_more"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-</span><span data-line="373">                <span class="k">return</span>
-</span><span data-line="374">
-</span><span data-line="375">            <span class="n">empty_pages</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">items</span> <span class="k">else</span> <span class="n">_count_empty_page</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="n">empty_pages</span><span class="p">,</span> <span class="n">found</span><span class="p">)</span>
-</span><span data-line="376">
-</span><span data-line="377">            <span class="n">cursor</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cursor"</span><span class="p">)</span></div>
+</span><span data-line="344">        <span class="n">pages</span> <span class="o">=</span> <span class="n">_Pages</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">cursor</span><span class="p">)</span>
+</span><span data-line="345">        <span class="k">while</span> <span class="n">pages</span><span class="o">.</span><span class="n">wants_more</span><span class="p">():</span>
+</span><span data-line="346">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="347">                <span class="s2">"aweme_id"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+</span><span data-line="348">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span>
+</span><span data-line="349">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">pages</span><span class="o">.</span><span class="n">cursor</span><span class="p">,</span>
+</span><span data-line="350">            <span class="p">}</span>
+</span><span data-line="351">
+</span><span data-line="352">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
+</span><span data-line="353">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/comment/list/"</span><span class="p">,</span>
+</span><span data-line="354">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
+</span><span data-line="355">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
+</span><span data-line="356">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
+</span><span data-line="357">            <span class="p">)</span>
+</span><span data-line="358">
+</span><span data-line="359">            <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">pages</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"comments"</span><span class="p">,</span> <span class="s2">"has_more"</span><span class="p">):</span>
+</span><span data-line="360">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">comment</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">,</span> <span class="n">video_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">)</span></div>
 
-</span><span data-line="378">
+</span><span data-line="361">
 <div class="viewcode-block" id="Video.related_videos">
 <a class="viewcode-back" href="../../../api/video.html#TikTokApi.api.video.Video.related_videos">[docs]</a>
-</span><span data-line="379">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">related_videos</span><span class="p">(</span>
-</span><span data-line="380">        <span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span> <span class="n">cursor</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
-</span><span data-line="381">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Video</span><span class="p">]:</span>
-</span><span data-line="382"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="383"><span class="sd">        Returns related videos of a TikTok Video.</span>
-</span><span data-line="384">
-</span><span data-line="385"><span class="sd">        Parameters:</span>
-</span><span data-line="386"><span class="sd">            count (int): The amount of videos you want returned.</span>
-</span><span data-line="387"><span class="sd">            cursor (int): Accepted but never sent to TikTok, so it has no effect.</span>
-</span><span data-line="388">
-</span><span data-line="389"><span class="sd">        Returns:</span>
-</span><span data-line="390"><span class="sd">            async iterator/generator: Yields TikTokApi.video objects.</span>
-</span><span data-line="391">
-</span><span data-line="392"><span class="sd">        Example:</span>
-</span><span data-line="393"><span class="sd">            .. code-block:: python</span>
+</span><span data-line="362">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">related_videos</span><span class="p">(</span>
+</span><span data-line="363">        <span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span> <span class="n">cursor</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
+</span><span data-line="364">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Video</span><span class="p">]:</span>
+</span><span data-line="365"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="366"><span class="sd">        Returns related videos of a TikTok Video.</span>
+</span><span data-line="367">
+</span><span data-line="368"><span class="sd">        Parameters:</span>
+</span><span data-line="369"><span class="sd">            count (int): The amount of videos you want returned.</span>
+</span><span data-line="370"><span class="sd">            cursor (int): Accepted but never sent to TikTok, so it has no effect.</span>
+</span><span data-line="371">
+</span><span data-line="372"><span class="sd">        Returns:</span>
+</span><span data-line="373"><span class="sd">            async iterator/generator: Yields TikTokApi.video objects.</span>
+</span><span data-line="374">
+</span><span data-line="375"><span class="sd">        Example:</span>
+</span><span data-line="376"><span class="sd">            .. code-block:: python</span>
+</span><span data-line="377">
+</span><span data-line="378"><span class="sd">                async for video in api.video(id='7041997751718137094').related_videos():</span>
+</span><span data-line="379"><span class="sd">                    print(video.id)</span>
+</span><span data-line="380"><span class="sd">        """</span>
+</span><span data-line="381">        <span class="n">seen</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+</span><span data-line="382">        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">seen</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">count</span><span class="p">:</span>
+</span><span data-line="383">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="384">                <span class="s2">"itemID"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+</span><span data-line="385">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">16</span><span class="p">,</span>
+</span><span data-line="386">            <span class="p">}</span>
+</span><span data-line="387">
+</span><span data-line="388">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
+</span><span data-line="389">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/related/item_list/"</span><span class="p">,</span>
+</span><span data-line="390">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
+</span><span data-line="391">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
+</span><span data-line="392">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
+</span><span data-line="393">            <span class="p">)</span>
 </span><span data-line="394">
-</span><span data-line="395"><span class="sd">                async for video in api.video(id='7041997751718137094').related_videos():</span>
-</span><span data-line="396"><span class="sd">                    print(video.id)</span>
-</span><span data-line="397"><span class="sd">        """</span>
-</span><span data-line="398">        <span class="n">seen</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
-</span><span data-line="399">        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">seen</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">count</span><span class="p">:</span>
-</span><span data-line="400">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="401">                <span class="s2">"itemID"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
-</span><span data-line="402">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">16</span><span class="p">,</span>
-</span><span data-line="403">            <span class="p">}</span>
+</span><span data-line="395">            <span class="k">if</span> <span class="n">resp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="396">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
+</span><span data-line="397">                    <span class="n">resp</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span>
+</span><span data-line="398">                <span class="p">)</span>
+</span><span data-line="399">
+</span><span data-line="400">            <span class="n">items</span> <span class="o">=</span> <span class="n">_get_data</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"itemList"</span><span class="p">,</span> <span class="n">seen</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+</span><span data-line="401">            <span class="n">new</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">):</span> <span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">items</span> <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">}</span>
+</span><span data-line="402">            <span class="k">if</span> <span class="ow">not</span> <span class="n">new</span><span class="p">:</span>
+</span><span data-line="403">                <span class="k">return</span>
 </span><span data-line="404">
-</span><span data-line="405">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
-</span><span data-line="406">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/related/item_list/"</span><span class="p">,</span>
-</span><span data-line="407">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
-</span><span data-line="408">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
-</span><span data-line="409">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
-</span><span data-line="410">            <span class="p">)</span>
-</span><span data-line="411">
-</span><span data-line="412">            <span class="k">if</span> <span class="n">resp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="413">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
-</span><span data-line="414">                    <span class="n">resp</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span>
-</span><span data-line="415">                <span class="p">)</span>
-</span><span data-line="416">
-</span><span data-line="417">            <span class="n">items</span> <span class="o">=</span> <span class="n">_get_data</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"itemList"</span><span class="p">,</span> <span class="n">seen</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
-</span><span data-line="418">            <span class="n">new</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">):</span> <span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">items</span> <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">}</span>
-</span><span data-line="419">            <span class="k">if</span> <span class="ow">not</span> <span class="n">new</span><span class="p">:</span>
-</span><span data-line="420">                <span class="k">return</span>
-</span><span data-line="421">
-</span><span data-line="422">            <span class="k">for</span> <span class="n">video_id</span><span class="p">,</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">new</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span data-line="423">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span>
-</span><span data-line="424">                <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">video_id</span><span class="p">)</span>
-</span><span data-line="425">                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">seen</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">count</span><span class="p">:</span>
-</span><span data-line="426">                    <span class="k">return</span></div>
+</span><span data-line="405">            <span class="k">for</span> <span class="n">video_id</span><span class="p">,</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">new</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="406">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span>
+</span><span data-line="407">                <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">video_id</span><span class="p">)</span>
+</span><span data-line="408">                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">seen</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">count</span><span class="p">:</span>
+</span><span data-line="409">                    <span class="k">return</span></div>
 
-</span><span data-line="427">
-</span><span data-line="428">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="429">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__str__</span><span class="p">()</span>
-</span><span data-line="430">
-</span><span data-line="431">    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="432">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"TikTokApi.video(id='</span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="s1">'id'</span><span class="p">,</span><span class="w"> </span><span class="kc">None</span><span class="p">)</span><span class="si">}</span><span class="s2">')"</span></div>
+</span><span data-line="410">
+</span><span data-line="411">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="412">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__str__</span><span class="p">()</span>
+</span><span data-line="413">
+</span><span data-line="414">    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="415">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"TikTokApi.video(id='</span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="s1">'id'</span><span class="p">,</span><span class="w"> </span><span class="kc">None</span><span class="p">)</span><span class="si">}</span><span class="s2">')"</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
