@@ -1,7 +1,7 @@
 ---
 myst:
   html_meta:
-    description: Complete TikTokApi scripts for trending, a user's latest videos, comments, hashtags, sounds, playlists and search.
+    description: Complete TikTokApi scripts for trending, users, a user's latest videos, comments, hashtags, sounds, playlists and search.
 ---
 
 # Examples

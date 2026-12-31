@@ -36,7 +36,7 @@ async for playlist in user.playlists(count=10):
     print(playlist.name)
 ```
 
-Pinned videos come first, even old ones. To get the newest videos, [sort them by date](examples.md#a-users-latest-videos-and-comments).
+Pinned videos come first, even old ones. To get the newest videos, [ask for 3 extra and sort by date](examples.md#a-users-latest-videos-and-comments).
 
 `user.liked()` needs an account with public likes. Most accounts keep them private, which gives no videos. They are public when `data["userInfo"]["user"]["openFavorite"]` is true.
 

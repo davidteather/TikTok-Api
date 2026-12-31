@@ -169,7 +169,7 @@ python -m examples.trending_example
 <a name="latest-videos"></a>
 ### 获取用户的最新视频和评论
 
-下面的脚本会打印某个用户最新的 10 个视频及其播放量，然后打印最新视频的 20 条评论。
+下面的脚本会打印某个用户最新的 10 个视频及其播放量，然后打印最新视频的 20 条评论。[`ms_token`（英文）](https://davidteather.github.io/TikTok-Api/ms-token.html)是可选的。
 
 ```py
 import asyncio
@@ -194,9 +194,10 @@ async def latest_videos(username):
 
         videos.sort(key=lambda video: video.create_time, reverse=True)
         for video in videos[:10]:
-            print(video.id, video.create_time, video.stats["playCount"])
+            print(video.id, video.create_time, int(video.stats["playCount"]))
 
         if not videos:
+            print("TikTok returned no videos")
             return
 
         try:
@@ -210,8 +211,8 @@ if __name__ == "__main__":
     asyncio.run(latest_videos("therock"))
 ```
 
-- **置顶视频：** TikTok 会把最多 3 个置顶视频排在最前面，即使它们很旧。因此脚本请求 13 个视频，按日期排序后保留 10 个。
+- **置顶视频：** TikTok 会把最多 3 个置顶视频排在最前面，即使是很久以前发布的。因此脚本请求 13 个视频，按日期排序后保留 10 个。
 - **评论：** 按 TikTok 的顺序返回，不按日期排序，也不包含回复。如需回复，请使用 `comment.replies()`。
-- **错误：** 脚本会打印错误，并保留已获取的视频。`EmptyResponseException` 表示 TikTok 拒绝了请求，或中途停止返回数据。`InvalidResponseException` 通常表示该用户不存在或未公开，但 TikTok 有时也会对真实用户返回它，因此请再试一次。请参阅[故障排除（英文）](https://davidteather.github.io/TikTok-Api/troubleshooting.html#emptyresponseexception)。
-- **统计数据：** `video.stats` 包含 `playCount`（播放量）、`diggCount`（点赞数）、`commentCount`（评论数）、`shareCount`（分享数）和 `collectCount`（收藏数）。这些值可能是文本，请用 `int()` 转换。
+- **错误：** 脚本会打印 TikTok 返回的错误，并保留已获取的视频。`EmptyResponseException` 表示 TikTok 拒绝了请求，或中途停止返回数据。`InvalidResponseException` 通常表示该用户或视频不存在或未公开，但 TikTok 有时也会对确实存在的用户或视频返回它，因此请再试一次。请参阅[故障排除（英文）](https://davidteather.github.io/TikTok-Api/troubleshooting.html)。
+- **统计数据：** `video.stats` 包含 `playCount`（播放量）、`diggCount`（点赞数）、`commentCount`（评论数）、`shareCount`（分享数）和 `collectCount`（收藏数）。这些值可能是字符串，请用 `int()` 转换。
 - **其他数据：** `.as_dict` 包含 TikTok 返回的全部数据，例如用 `video.as_dict.get("desc")` 获取视频文案。完整的视频数据见[这个示例](https://gist.github.com/davidteather/7c30780bbc30772ba11ec9e0b909e99d)。TikTok 会不定期调整数据结构，请用 `.get()` 读取字段。

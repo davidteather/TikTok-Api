@@ -20,9 +20,10 @@ async def latest_videos(username):
 
         videos.sort(key=lambda video: video.create_time, reverse=True)
         for video in videos[:10]:
-            print(video.id, video.create_time, video.stats["playCount"])
+            print(video.id, video.create_time, int(video.stats["playCount"]))
 
         if not videos:
+            print("TikTok returned no videos")
             return
 
         try:

@@ -154,7 +154,7 @@ python -m examples.trending_example
 
 ### A user's latest videos and comments
 
-This prints a user's 10 latest videos with their view counts, then 20 comments from the newest one.
+This prints a user's 10 latest videos with their view counts, then 20 comments from the newest one. An [`ms_token`](https://davidteather.github.io/TikTok-Api/ms-token.html) is optional.
 
 ```py
 import asyncio
@@ -179,9 +179,10 @@ async def latest_videos(username):
 
         videos.sort(key=lambda video: video.create_time, reverse=True)
         for video in videos[:10]:
-            print(video.id, video.create_time, video.stats["playCount"])
+            print(video.id, video.create_time, int(video.stats["playCount"]))
 
         if not videos:
+            print("TikTok returned no videos")
             return
 
         try:
@@ -197,6 +198,6 @@ if __name__ == "__main__":
 
 - **Pinned videos:** TikTok lists up to 3 of them first, even old ones. That's why this asks for 13 videos, sorts them by date and keeps 10.
 - **Comments:** they come in TikTok's order, not by date, and without replies. Use `comment.replies()` for those.
-- **Errors:** the script prints them and keeps the videos it already has. `EmptyResponseException` means TikTok refused the request or stopped partway. `InvalidResponseException` usually means the user isn't public or doesn't exist, but TikTok can send it for a real user too, so try again once. See [Troubleshooting](https://davidteather.github.io/TikTok-Api/troubleshooting.html#emptyresponseexception).
+- **Errors:** the script prints TikTok's errors and keeps the videos it already has. `EmptyResponseException` means TikTok refused the request or stopped partway. `InvalidResponseException` usually means the user or video isn't public or doesn't exist, but TikTok can send it for a real one too, so try again once. See [Troubleshooting](https://davidteather.github.io/TikTok-Api/troubleshooting.html).
 - **Stats:** `video.stats` has `playCount` (views), `diggCount` (likes), `commentCount`, `shareCount` and `collectCount` (saves). The values can be text, so convert them with `int()`.
 - **Everything else:** `.as_dict` has all the data TikTok sent, such as `video.as_dict.get("desc")` for the caption. Here is [a full video](https://gist.github.com/davidteather/7c30780bbc30772ba11ec9e0b909e99d). TikTok changes it from time to time, so use `.get()`.
