@@ -513,32 +513,40 @@ async def test_a_video_download_waits_for_a_live_session(world, monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_a_failed_page_factory_does_not_leave_its_page_open(world):
+@pytest.mark.parametrize("own_factory", [False, True])
+async def test_pages_the_library_was_not_given_stay_open(world, own_factory):
     context = FakeContext(world)
-    failures = []
+    mine = []
 
     async def open_page(context):
-        page = await context.new_page()
-        if failures:
-            raise failures.pop()
-        return page
+        return await context.new_page()
 
     async with TikTokApi() as api:
         await api.create_sessions(
             num_sessions=2,
             browser_context_factory=AsyncMock(return_value=context),
-            page_factory=open_page,
+            page_factory=open_page if own_factory else None,
         )
-        mine = await context.new_page()
-        failures.append(tiktok.PlaywrightError("no"))
+
+        async def fail(*args):
+            mine.append(await context.new_page())
+            raise tiktok.PlaywrightError("no")
+
+        new_page = context.new_page
+
+        async def failing_page():
+            page = await new_page()
+            context.new_page = new_page
+            page.mouse.move = fail
+            return page
+
+        context.new_page = failing_page
         await api.sessions[0].page.close()
-        context.pages = [page for page in context.pages if not page.gone]
 
         assert await request(api, session_index=0) == {"status_code": 0}
         still_open = [page for page in context.pages if not page.gone]
-        assert len(still_open) == 3
-        assert mine in still_open
-        assert all(session.page in still_open for session in api.sessions)
+        assert len(mine) == 1
+        assert {*still_open} == {*mine, *(session.page for session in api.sessions)}
 
 
 @pytest.mark.asyncio
@@ -779,6 +787,7 @@ async def test_provider_errors_hide_the_provider_key(world, caplog, kind, partia
         (b"made-up-bytes", "bytes made-up-bytes"),
         ("Bearer made-up", "token made-up"),
         (["\udcff", "made-up"], "key made-up"),
+        ("made-up\udcff", "key made-up\udcff"),
     ],
 )
 def test_every_form_of_a_secret_is_hidden(secret, shown):
@@ -986,28 +995,12 @@ async def test_closing_hides_the_secrets_of_every_session(world, caplog):
 
 
 @pytest.mark.asyncio
-async def test_a_partial_start_closes_pages_that_failed(world):
-    context = FakeContext(world)
-    first = await context.new_page()
-    opened = []
-
-    async def open_page(context):
-        page = await context.new_page()
-        opened.append(page)
-        if len(opened) == 1:
-            raise tiktok.PlaywrightError("no")
-        return page
-
+async def test_health_check_reports_a_dead_session_when_recovery_is_off(world):
     async with TikTokApi() as api:
-        await api.create_sessions(
-            num_sessions=3,
-            allow_partial_sessions=True,
-            browser_context_factory=AsyncMock(return_value=context),
-            page_factory=open_page,
-        )
-        assert len(api.sessions) == 2
-        assert [page for page in context.pages if page.gone] == [opened[0]]
-        assert not first.gone
+        await api.create_sessions(num_sessions=2, enable_session_recovery=False)
+        await api.sessions[0].page.close()
+        health = await api.health_check()
+        assert [s["valid"] for s in health["session_details"]] == [False, True]
 
 
 def test_errors_inside_an_error_keep_their_type():

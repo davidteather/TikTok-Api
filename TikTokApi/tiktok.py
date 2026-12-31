@@ -402,12 +402,9 @@ class TikTokApi:
                     f"Failed to restart the browser: {type(e).__name__}"
                 )
                 continue
-            open_pages = list(getattr(self.browser, "pages", ()))
-            results = await asyncio.gather(
+            await asyncio.gather(
                 *(replace_session(session) for session in dead), return_exceptions=True
             )
-            if any(isinstance(result, Exception) for result in results):
-                await self.__close_unused_pages(open_pages)
 
         dropped = [s for s in waiting if any(s is other for other in self.sessions)]
         if dropped:
@@ -417,17 +414,6 @@ class TikTokApi:
             self.logger.warning(
                 f"Gave up replacing {len(dropped)} dead session(s) after {max_attempts} attempts"
             )
-
-    async def __close_unused_pages(self, open_pages: list):
-        used = open_pages + [session.page for session in self.sessions]
-        for page in list(getattr(self.browser, "pages", ())):
-            if not any(page is other for other in used):
-                try:
-                    await page.close()
-                except Exception as e:
-                    self.logger.debug(
-                        f"Error closing page: {_secrets.hide_secrets(e, *self._known_secrets())}"
-                    )
 
     async def __create_session(
         self,
@@ -750,7 +736,6 @@ class TikTokApi:
         # Create sessions concurrently
         # Use return_exceptions only if partial sessions are allowed
         if allow_partial_sessions:
-            open_pages = list(getattr(self.browser, "pages", ()))
             results = await asyncio.gather(
                 *(create_session() for _ in range(num_sessions)),
                 return_exceptions=True,
@@ -758,8 +743,6 @@ class TikTokApi:
 
             # Count failures and provide feedback
             failed_count = sum(1 for r in results if isinstance(r, Exception))
-            if failed_count > 0:
-                await self.__close_unused_pages(open_pages)
             success_count = len(self.sessions)
             minimum_required = min_sessions if min_sessions is not None else 1
 

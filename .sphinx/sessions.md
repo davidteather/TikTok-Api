@@ -49,7 +49,7 @@ await api.create_sessions(
 
 ## When a session dies
 
-If a session's page, context or browser closes or crashes, the library opens a replacement at the same `session_index`, using the settings from your last `create_sessions` call. It restarts the browser first if that died too. While other sessions still work, requests keep using them. After three failed attempts the session is dropped. Cookies you added yourself with `set_session_cookies` are not copied. If you pass both `browser_context_factory` and `page_factory`, and opening a page fails, any other page you open in that context at the same moment is closed too.
+If a session's page, context or browser closes or crashes, the library opens a replacement at the same `session_index`, using the settings from your last `create_sessions` call. It restarts the browser first if that died too. While other sessions still work, requests keep using them. After three failed attempts the session is dropped. Cookies you added yourself with `set_session_cookies` are not copied.
 
 A session is not replaced when TikTok blocks it, shows a captcha or sends an empty response. A request that fails for a reason such as a network error still closes its session for good, so use more than one session for long jobs. When none are left, clean up and start again:
 
@@ -58,7 +58,20 @@ await api.close_sessions()
 await api.create_sessions(num_sessions=5, sleep_after=3)
 ```
 
-To never open replacements, pass `enable_session_recovery=False`. Nothing is opened after `close_sessions`.
+If you pass `browser_context_factory`, a dead page is replaced in the same context, and your factory is called again only if the whole context closed. Before `close_sessions`, the library closes only its own pages and the ones your `page_factory` returned. If your `page_factory` can fail after it opens a page, close that page yourself:
+
+```python
+async def page_factory(context):
+    page = await context.new_page()
+    try:
+        await page.goto("https://www.tiktok.com")
+    except Exception:
+        await page.close()
+        raise
+    return page
+```
+
+To never open replacements, pass `enable_session_recovery=False`. You can then use `await api.health_check()` to see which sessions are still alive. Nothing is opened after `close_sessions`.
 
 Use one `TikTokApi()` at a time. A second one in the same process takes over the objects made by the first.
 

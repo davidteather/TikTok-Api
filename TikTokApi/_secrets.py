@@ -64,7 +64,6 @@ def _strings(values: Any) -> set[str]:
 
 
 def _forms(value: str) -> set[str]:
-    value = value.encode("utf-8", "replace").decode()
     parts = {
         value,
         value.strip(),
@@ -85,9 +84,9 @@ def _forms(value: str) -> set[str]:
             repr(part)[1:-1],
             ascii(part)[1:-1],
             json.dumps(part)[1:-1],
-            quote(part),
-            quote(part, safe=""),
-            quote_plus(part),
+            quote(part, errors="replace"),
+            quote(part, safe="", errors="replace"),
+            quote_plus(part, errors="replace"),
         )
         if len(form) > 3 and form not in HARMLESS
     }
