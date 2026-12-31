@@ -4,7 +4,7 @@ Rules for every coding agent working in this repository.
 
 ## What this is
 
-TikTok-Api is an unofficial Python wrapper for TikTok.com, published on PyPI as `TikTokApi`. It drives a Playwright browser and makes requests from inside the page. It supports Python 3.9 and later.
+TikTok-Api is an unofficial Python wrapper for TikTok.com, published on PyPI as `TikTokApi`. It drives a Playwright browser and makes requests from inside the page. It supports Python 3.10 and later.
 
 ## Boundaries
 

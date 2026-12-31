@@ -57,7 +57,7 @@ llms_txt_description = (
 )
 llms_txt_details = f"""
 - These docs describe TikTokApi {release}. In 7.3.8 and earlier, most requests come back empty.
-- Install with `pip install TikTokApi`, then `python -m playwright install chromium`. Python 3.9 or later.
+- Install with `pip install TikTokApi`, then `python -m playwright install chromium`. Python 3.10 or later.
 - Read-only. It cannot post, log in or read private data.
 - Everything is async. Call `await api.create_sessions(...)` inside `async with TikTokApi() as api:` before any request.
 - Methods that return many items are async generators. Use `async for`, never `await` or a plain `for`.
