@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from TikTokApi.exceptions import InvalidResponseException
+from TikTokApi.exceptions import EmptyResponseException, InvalidResponseException
 
 from .conftest import load
 
@@ -173,18 +173,40 @@ async def test_later_page_without_items_is_skipped(
 @pytest.mark.asyncio
 @pytest.mark.parametrize("endpoint", [e for e in ENDPOINTS if "related" not in e])
 @pytest.mark.parametrize("items", [None, [], "absent"])
-async def test_five_empty_pages_in_a_row_end_the_list(
-    api_with_fake_request, endpoint, items
-):
+async def test_five_empty_pages_in_a_row_raise(api_with_fake_request, endpoint, items):
     api, set_pages = api_with_fake_request
     call, items_key, make_item = ENDPOINTS[endpoint]
     more = {"hasMore": True, "has_more": True, "cursor": 5}
     full = {**more, items_key: [make_item(0)]}
     empty = more if items == "absent" else {**more, items_key: items}
-    fake = set_pages([full, *[empty] * 4, full, *[empty] * 5])
+    last = {**empty, "cursor": 6}
+    fake = set_pages([full, *[empty] * 4, full, *[empty] * 4, last])
 
-    assert len([item async for item in call(api, 7)]) == 2
+    results = []
+    with pytest.raises(
+        EmptyResponseException, match="5 empty pages.* 2 items"
+    ) as error:
+        async for item in call(api, 7):
+            results.append(item)
+
+    assert len(results) == 2
     assert fake.call_count == 11
+    assert error.value.raw_response is last
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("endpoint", [e for e in ENDPOINTS if "related" not in e])
+async def test_fifth_empty_page_that_says_no_more_ends_the_list(
+    api_with_fake_request, endpoint
+):
+    api, set_pages = api_with_fake_request
+    call, items_key, make_item = ENDPOINTS[endpoint]
+    more = {"hasMore": True, "has_more": True, "cursor": 5}
+    full = {**more, items_key: [make_item(0)]}
+    fake = set_pages([full, *[{**more, items_key: []}] * 4, {items_key: []}])
+
+    assert len([item async for item in call(api, 7)]) == 1
+    assert fake.call_count == 6
 
 
 @pytest.mark.asyncio

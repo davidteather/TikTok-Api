@@ -4,7 +4,7 @@ import random
 
 import requests
 
-from .exceptions import InvalidResponseException
+from .exceptions import EmptyResponseException, InvalidResponseException
 
 
 def extract_video_id_from_url(url, headers=None, proxy=None):
@@ -50,3 +50,12 @@ def _get_data(response, key, found=0):
             error_code=error_code,
         )
     return data
+
+
+def _count_empty_page(response, empty_pages, found):
+    if empty_pages == 4:
+        raise EmptyResponseException(
+            response,
+            f"TikTok sent 5 empty pages in a row but says there are more. You already got {found} items from this list.",
+        )
+    return empty_pages + 1
