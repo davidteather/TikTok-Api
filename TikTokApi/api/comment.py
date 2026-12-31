@@ -14,6 +14,12 @@ class Comment:
     """
     A TikTok Comment.
 
+    A comment that is a sticker arrives with ``text`` set to ``"[Sticker]"``,
+    sometimes followed by other text the commenter added. TikTok's web
+    comment endpoint does not include the sticker image or a URL for it, so
+    there is no sticker asset to retrieve from the comment data. Use
+    :attr:`is_sticker` to recognise these comments.
+
     Example:
         .. code-block:: python
 
@@ -42,6 +48,16 @@ class Comment:
         if data is not None:
             self.as_dict = data
             self.__extract_from_data()
+
+    @property
+    def is_sticker(self) -> bool:
+        """Whether this comment is a sticker.
+
+        TikTok reports a sticker comment with ``text`` starting with the
+        ``"[Sticker]"`` placeholder, and does not include the sticker image
+        or a URL for it in the comment data.
+        """
+        return (getattr(self, "text", "") or "").lstrip().startswith("[Sticker]")
 
     def __extract_from_data(self):
         self.id = self.as_dict["cid"]
