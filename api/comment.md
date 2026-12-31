@@ -14,6 +14,12 @@ Bases: `object`
 
 A TikTok Comment.
 
+A comment that is a sticker arrives with `text` set to `"[Sticker]"`,
+sometimes followed by other text the commenter added. TikTok's web
+comment endpoint does not include the sticker image or a URL for it, so
+there is no sticker asset to retrieve from the comment data. Use
+[`is_sticker`](#TikTokApi.api.comment.Comment.is_sticker) to recognise these comments.
+
 ### Example
 
 ```python
@@ -57,6 +63,16 @@ The ID of the video this comment is on. Needed by replies()
 #### as_dict *: dict*
 
 The raw data associated with this comment
+
+<a id="TikTokApi.api.comment.Comment.is_sticker"></a>
+
+#### *property* is_sticker *: bool*
+
+Whether this comment is a sticker.
+
+TikTok reports a sticker comment with `text` starting with the
+`"[Sticker]"` placeholder, and does not include the sticker image
+or a URL for it in the comment data.
 
 <a id="TikTokApi.api.comment.Comment.replies"></a>
 

@@ -175,119 +175,135 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="14"><span class="w">    </span><span class="sd">"""</span>
 </span><span data-line="15"><span class="sd">    A TikTok Comment.</span>
 </span><span data-line="16">
-</span><span data-line="17"><span class="sd">    Example:</span>
-</span><span data-line="18"><span class="sd">        .. code-block:: python</span>
-</span><span data-line="19">
-</span><span data-line="20"><span class="sd">            async for comment in video.comments():</span>
-</span><span data-line="21"><span class="sd">                print(comment.text)</span>
-</span><span data-line="22"><span class="sd">                print(comment.as_dict)</span>
-</span><span data-line="23"><span class="sd">    """</span>
-</span><span data-line="24">
-</span><span data-line="25">    <span class="n">parent</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="n">TikTokApi</span><span class="p">]</span>
-</span><span data-line="26">
-</span><span data-line="27">    <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span>
-</span><span data-line="28"><span class="w">    </span><span class="sd">"""The id of the comment"""</span>
-</span><span data-line="29">    <span class="n">author</span><span class="p">:</span> <span class="n">User</span>
-</span><span data-line="30"><span class="w">    </span><span class="sd">"""The author of the comment"""</span>
-</span><span data-line="31">    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
-</span><span data-line="32"><span class="w">    </span><span class="sd">"""The contents of the comment"""</span>
-</span><span data-line="33">    <span class="n">likes_count</span><span class="p">:</span> <span class="nb">int</span>
-</span><span data-line="34"><span class="w">    </span><span class="sd">"""The amount of likes of the comment"""</span>
-</span><span data-line="35">    <span class="n">video_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
-</span><span data-line="36"><span class="w">    </span><span class="sd">"""The ID of the video this comment is on. Needed by replies()"""</span>
-</span><span data-line="37">    <span class="n">as_dict</span><span class="p">:</span> <span class="nb">dict</span>
-</span><span data-line="38"><span class="w">    </span><span class="sd">"""The raw data associated with this comment"""</span>
-</span><span data-line="39">
-</span><span data-line="40">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">video_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
-</span><span data-line="41">        <span class="bp">self</span><span class="o">.</span><span class="n">video_id</span> <span class="o">=</span> <span class="n">video_id</span>
-</span><span data-line="42">        <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="43">            <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span> <span class="o">=</span> <span class="n">data</span>
-</span><span data-line="44">            <span class="bp">self</span><span class="o">.</span><span class="n">__extract_from_data</span><span class="p">()</span>
+</span><span data-line="17"><span class="sd">    A comment that is a sticker arrives with ``text`` set to ``"[Sticker]"``,</span>
+</span><span data-line="18"><span class="sd">    sometimes followed by other text the commenter added. TikTok's web</span>
+</span><span data-line="19"><span class="sd">    comment endpoint does not include the sticker image or a URL for it, so</span>
+</span><span data-line="20"><span class="sd">    there is no sticker asset to retrieve from the comment data. Use</span>
+</span><span data-line="21"><span class="sd">    :attr:`is_sticker` to recognise these comments.</span>
+</span><span data-line="22">
+</span><span data-line="23"><span class="sd">    Example:</span>
+</span><span data-line="24"><span class="sd">        .. code-block:: python</span>
+</span><span data-line="25">
+</span><span data-line="26"><span class="sd">            async for comment in video.comments():</span>
+</span><span data-line="27"><span class="sd">                print(comment.text)</span>
+</span><span data-line="28"><span class="sd">                print(comment.as_dict)</span>
+</span><span data-line="29"><span class="sd">    """</span>
+</span><span data-line="30">
+</span><span data-line="31">    <span class="n">parent</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="n">TikTokApi</span><span class="p">]</span>
+</span><span data-line="32">
+</span><span data-line="33">    <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span data-line="34"><span class="w">    </span><span class="sd">"""The id of the comment"""</span>
+</span><span data-line="35">    <span class="n">author</span><span class="p">:</span> <span class="n">User</span>
+</span><span data-line="36"><span class="w">    </span><span class="sd">"""The author of the comment"""</span>
+</span><span data-line="37">    <span class="n">text</span><span class="p">:</span> <span class="nb">str</span>
+</span><span data-line="38"><span class="w">    </span><span class="sd">"""The contents of the comment"""</span>
+</span><span data-line="39">    <span class="n">likes_count</span><span class="p">:</span> <span class="nb">int</span>
+</span><span data-line="40"><span class="w">    </span><span class="sd">"""The amount of likes of the comment"""</span>
+</span><span data-line="41">    <span class="n">video_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+</span><span data-line="42"><span class="w">    </span><span class="sd">"""The ID of the video this comment is on. Needed by replies()"""</span>
+</span><span data-line="43">    <span class="n">as_dict</span><span class="p">:</span> <span class="nb">dict</span>
+</span><span data-line="44"><span class="w">    </span><span class="sd">"""The raw data associated with this comment"""</span>
 </span><span data-line="45">
-</span><span data-line="46">    <span class="k">def</span><span class="w"> </span><span class="nf">__extract_from_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="47">        <span class="bp">self</span><span class="o">.</span><span class="n">id</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="p">[</span><span class="s2">"cid"</span><span class="p">]</span>
-</span><span data-line="48">        <span class="bp">self</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span>
-</span><span data-line="49">
-</span><span data-line="50">        <span class="n">usr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="p">[</span><span class="s2">"user"</span><span class="p">]</span>
-</span><span data-line="51">        <span class="bp">self</span><span class="o">.</span><span class="n">author</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">user</span><span class="p">(</span>
-</span><span data-line="52">            <span class="n">user_id</span><span class="o">=</span><span class="n">usr</span><span class="p">[</span><span class="s2">"uid"</span><span class="p">],</span>
-</span><span data-line="53">            <span class="n">username</span><span class="o">=</span><span class="n">usr</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unique_id"</span><span class="p">),</span>
-</span><span data-line="54">            <span class="n">sec_uid</span><span class="o">=</span><span class="n">usr</span><span class="p">[</span><span class="s2">"sec_uid"</span><span class="p">],</span>
-</span><span data-line="55">        <span class="p">)</span>
-</span><span data-line="56">        <span class="bp">self</span><span class="o">.</span><span class="n">likes_count</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="p">[</span><span class="s2">"digg_count"</span><span class="p">]</span>
-</span><span data-line="57">
+</span><span data-line="46">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">video_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">):</span>
+</span><span data-line="47">        <span class="bp">self</span><span class="o">.</span><span class="n">video_id</span> <span class="o">=</span> <span class="n">video_id</span>
+</span><span data-line="48">        <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="49">            <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span> <span class="o">=</span> <span class="n">data</span>
+</span><span data-line="50">            <span class="bp">self</span><span class="o">.</span><span class="n">__extract_from_data</span><span class="p">()</span>
+</span><span data-line="51">
+</span><span data-line="52">    <span class="nd">@property</span>
+</span><span data-line="53">    <span class="k">def</span><span class="w"> </span><span class="nf">is_sticker</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="54"><span class="w">        </span><span class="sd">"""Whether this comment is a sticker.</span>
+</span><span data-line="55">
+</span><span data-line="56"><span class="sd">        TikTok reports a sticker comment with ``text`` starting with the</span>
+</span><span data-line="57"><span class="sd">        ``"[Sticker]"`` placeholder, and does not include the sticker image</span>
+</span><span data-line="58"><span class="sd">        or a URL for it in the comment data.</span>
+</span><span data-line="59"><span class="sd">        """</span>
+</span><span data-line="60">        <span class="k">return</span> <span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">lstrip</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"[Sticker]"</span><span class="p">)</span>
+</span><span data-line="61">
+</span><span data-line="62">    <span class="k">def</span><span class="w"> </span><span class="nf">__extract_from_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="63">        <span class="bp">self</span><span class="o">.</span><span class="n">id</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="p">[</span><span class="s2">"cid"</span><span class="p">]</span>
+</span><span data-line="64">        <span class="bp">self</span><span class="o">.</span><span class="n">text</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="p">[</span><span class="s2">"text"</span><span class="p">]</span>
+</span><span data-line="65">
+</span><span data-line="66">        <span class="n">usr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="p">[</span><span class="s2">"user"</span><span class="p">]</span>
+</span><span data-line="67">        <span class="bp">self</span><span class="o">.</span><span class="n">author</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">user</span><span class="p">(</span>
+</span><span data-line="68">            <span class="n">user_id</span><span class="o">=</span><span class="n">usr</span><span class="p">[</span><span class="s2">"uid"</span><span class="p">],</span>
+</span><span data-line="69">            <span class="n">username</span><span class="o">=</span><span class="n">usr</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unique_id"</span><span class="p">),</span>
+</span><span data-line="70">            <span class="n">sec_uid</span><span class="o">=</span><span class="n">usr</span><span class="p">[</span><span class="s2">"sec_uid"</span><span class="p">],</span>
+</span><span data-line="71">        <span class="p">)</span>
+</span><span data-line="72">        <span class="bp">self</span><span class="o">.</span><span class="n">likes_count</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="p">[</span><span class="s2">"digg_count"</span><span class="p">]</span>
+</span><span data-line="73">
 <div class="viewcode-block" id="Comment.replies">
 <a class="viewcode-back" href="../../../api/comment.html#TikTokApi.api.comment.Comment.replies">[docs]</a>
-</span><span data-line="58">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">replies</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Comment</span><span class="p">]:</span>
-</span><span data-line="59"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="60"><span class="sd">        Returns the replies to a comment.</span>
-</span><span data-line="61">
-</span><span data-line="62"><span class="sd">        Args:</span>
-</span><span data-line="63"><span class="sd">            count (int): The amount of replies you want returned.</span>
-</span><span data-line="64"><span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
-</span><span data-line="65"><span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
-</span><span data-line="66">
-</span><span data-line="67"><span class="sd">        Returns:</span>
-</span><span data-line="68"><span class="sd">            async iterator/generator: Yields TikTokApi.comment objects.</span>
-</span><span data-line="69">
-</span><span data-line="70"><span class="sd">        Raises:</span>
-</span><span data-line="71"><span class="sd">            TypeError: If the comment was created without a video_id.</span>
-</span><span data-line="72"><span class="sd">            EmptyResponseException: If TikTok refuses the request.</span>
-</span><span data-line="73"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
-</span><span data-line="74">
-</span><span data-line="75"><span class="sd">        Example:</span>
-</span><span data-line="76"><span class="sd">            .. code-block:: python</span>
+</span><span data-line="74">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">replies</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Comment</span><span class="p">]:</span>
+</span><span data-line="75"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="76"><span class="sd">        Returns the replies to a comment.</span>
 </span><span data-line="77">
-</span><span data-line="78"><span class="sd">                async for comment in api.video(id='7041997751718137094').comments():</span>
-</span><span data-line="79"><span class="sd">                    async for reply in comment.replies(count=5):</span>
-</span><span data-line="80"><span class="sd">                        print(reply.text)</span>
-</span><span data-line="81"><span class="sd">        """</span>
-</span><span data-line="82">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">video_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="83">            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-</span><span data-line="84">                <span class="s2">"You must provide the video_id when creating this class to use this method."</span>
-</span><span data-line="85">            <span class="p">)</span>
-</span><span data-line="86">
-</span><span data-line="87">        <span class="n">found</span> <span class="o">=</span> <span class="mi">0</span>
-</span><span data-line="88">
-</span><span data-line="89">        <span class="k">while</span> <span class="n">found</span> <span class="o">&lt;</span> <span class="n">count</span><span class="p">:</span>
-</span><span data-line="90">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="91">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span>
-</span><span data-line="92">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">cursor</span><span class="p">,</span>
-</span><span data-line="93">                <span class="s2">"item_id"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">video_id</span><span class="p">,</span>
-</span><span data-line="94">                <span class="s2">"comment_id"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
-</span><span data-line="95">            <span class="p">}</span>
-</span><span data-line="96">
-</span><span data-line="97">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
-</span><span data-line="98">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/comment/list/reply/"</span><span class="p">,</span>
-</span><span data-line="99">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
-</span><span data-line="100">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
-</span><span data-line="101">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
-</span><span data-line="102">            <span class="p">)</span>
-</span><span data-line="103">
-</span><span data-line="104">            <span class="k">if</span> <span class="n">resp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="105">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
-</span><span data-line="106">                    <span class="n">resp</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span>
-</span><span data-line="107">                <span class="p">)</span>
-</span><span data-line="108">
-</span><span data-line="109">            <span class="k">for</span> <span class="n">comment</span> <span class="ow">in</span> <span class="n">_get_data</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"comments"</span><span class="p">,</span> <span class="n">found</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]:</span>
-</span><span data-line="110">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">comment</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">comment</span><span class="p">,</span> <span class="n">video_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">video_id</span><span class="p">)</span>
-</span><span data-line="111">                <span class="n">found</span> <span class="o">+=</span> <span class="mi">1</span>
-</span><span data-line="112">                <span class="k">if</span> <span class="n">found</span> <span class="o">&gt;=</span> <span class="n">count</span><span class="p">:</span>
-</span><span data-line="113">                    <span class="k">return</span>
-</span><span data-line="114">
-</span><span data-line="115">            <span class="k">if</span> <span class="ow">not</span> <span class="n">found</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"has_more"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-</span><span data-line="116">                <span class="k">return</span>
-</span><span data-line="117">
-</span><span data-line="118">            <span class="n">cursor</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cursor"</span><span class="p">)</span></div>
-
+</span><span data-line="78"><span class="sd">        Args:</span>
+</span><span data-line="79"><span class="sd">            count (int): The amount of replies you want returned.</span>
+</span><span data-line="80"><span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
+</span><span data-line="81"><span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
+</span><span data-line="82">
+</span><span data-line="83"><span class="sd">        Returns:</span>
+</span><span data-line="84"><span class="sd">            async iterator/generator: Yields TikTokApi.comment objects.</span>
+</span><span data-line="85">
+</span><span data-line="86"><span class="sd">        Raises:</span>
+</span><span data-line="87"><span class="sd">            TypeError: If the comment was created without a video_id.</span>
+</span><span data-line="88"><span class="sd">            EmptyResponseException: If TikTok refuses the request.</span>
+</span><span data-line="89"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
+</span><span data-line="90">
+</span><span data-line="91"><span class="sd">        Example:</span>
+</span><span data-line="92"><span class="sd">            .. code-block:: python</span>
+</span><span data-line="93">
+</span><span data-line="94"><span class="sd">                async for comment in api.video(id='7041997751718137094').comments():</span>
+</span><span data-line="95"><span class="sd">                    async for reply in comment.replies(count=5):</span>
+</span><span data-line="96"><span class="sd">                        print(reply.text)</span>
+</span><span data-line="97"><span class="sd">        """</span>
+</span><span data-line="98">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">video_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="99">            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+</span><span data-line="100">                <span class="s2">"You must provide the video_id when creating this class to use this method."</span>
+</span><span data-line="101">            <span class="p">)</span>
+</span><span data-line="102">
+</span><span data-line="103">        <span class="n">found</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span data-line="104">
+</span><span data-line="105">        <span class="k">while</span> <span class="n">found</span> <span class="o">&lt;</span> <span class="n">count</span><span class="p">:</span>
+</span><span data-line="106">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="107">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span>
+</span><span data-line="108">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">cursor</span><span class="p">,</span>
+</span><span data-line="109">                <span class="s2">"item_id"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">video_id</span><span class="p">,</span>
+</span><span data-line="110">                <span class="s2">"comment_id"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+</span><span data-line="111">            <span class="p">}</span>
+</span><span data-line="112">
+</span><span data-line="113">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
+</span><span data-line="114">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/comment/list/reply/"</span><span class="p">,</span>
+</span><span data-line="115">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
+</span><span data-line="116">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
+</span><span data-line="117">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
+</span><span data-line="118">            <span class="p">)</span>
 </span><span data-line="119">
-</span><span data-line="120">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="121">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__str__</span><span class="p">()</span>
-</span><span data-line="122">
-</span><span data-line="123">    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="124">        <span class="nb">id</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="125">        <span class="n">text</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="126">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"TikTokApi.comment(comment_id='</span><span class="si">{</span><span class="nb">id</span><span class="si">}</span><span class="s2">', text='</span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2">')"</span></div>
+</span><span data-line="120">            <span class="k">if</span> <span class="n">resp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="121">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
+</span><span data-line="122">                    <span class="n">resp</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span>
+</span><span data-line="123">                <span class="p">)</span>
+</span><span data-line="124">
+</span><span data-line="125">            <span class="k">for</span> <span class="n">comment</span> <span class="ow">in</span> <span class="n">_get_data</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"comments"</span><span class="p">,</span> <span class="n">found</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]:</span>
+</span><span data-line="126">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">comment</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">comment</span><span class="p">,</span> <span class="n">video_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">video_id</span><span class="p">)</span>
+</span><span data-line="127">                <span class="n">found</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span data-line="128">                <span class="k">if</span> <span class="n">found</span> <span class="o">&gt;=</span> <span class="n">count</span><span class="p">:</span>
+</span><span data-line="129">                    <span class="k">return</span>
+</span><span data-line="130">
+</span><span data-line="131">            <span class="k">if</span> <span class="ow">not</span> <span class="n">found</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"has_more"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+</span><span data-line="132">                <span class="k">return</span>
+</span><span data-line="133">
+</span><span data-line="134">            <span class="n">cursor</span> <span class="o">=</span> <span class="n">resp</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cursor"</span><span class="p">)</span></div>
+
+</span><span data-line="135">
+</span><span data-line="136">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="137">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__str__</span><span class="p">()</span>
+</span><span data-line="138">
+</span><span data-line="139">    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="140">        <span class="nb">id</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="141">        <span class="n">text</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"text"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="142">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"TikTokApi.comment(comment_id='</span><span class="si">{</span><span class="nb">id</span><span class="si">}</span><span class="s2">', text='</span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="s2">')"</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
