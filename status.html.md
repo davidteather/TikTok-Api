@@ -1,6 +1,26 @@
 # Is TikTokApi working today?
 
-No results are saved in this copy of the docs.
+Saved results from 2026-12-31 23:23 UTC, TikTokApi 7.5.0: 17 of 17 features working. Newer results may be at https://raw.githubusercontent.com/davidteather/TikTok-Api/status/latest.json
+
+| Feature | Status | Checked |
+| --- | --- | --- |
+| `comment.replies` | Working | 2026-12-31 23:23 UTC |
+| `hashtag.info` | Working | 2026-12-31 23:23 UTC |
+| `hashtag.videos` | Working | 2026-12-31 23:23 UTC |
+| `playlist.info` | Working | 2026-12-31 23:23 UTC |
+| `playlist.videos` | Working | 2026-12-31 23:23 UTC |
+| `search.users` | Working | 2026-12-31 23:23 UTC |
+| `sound.info` | Working | 2026-12-31 23:23 UTC |
+| `sound.videos` | Working | 2026-12-31 23:23 UTC |
+| `trending.videos` | Working | 2026-12-31 23:23 UTC |
+| `user.info` | Working | 2026-12-31 23:23 UTC |
+| `user.liked` | Working | 2026-12-31 23:23 UTC |
+| `user.playlists` | Working | 2026-12-31 23:23 UTC |
+| `user.videos` | Working | 2026-12-31 23:23 UTC |
+| `video.bytes` | Working | 2026-12-31 23:23 UTC |
+| `video.comments` | Working | 2026-12-31 23:23 UTC |
+| `video.info` | Working | 2026-12-31 23:23 UTC |
+| `video.related_videos` | Working | 2026-12-31 23:23 UTC |
 
 ## What each status means
 
