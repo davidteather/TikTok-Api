@@ -23,6 +23,7 @@ git worktree remove ../tiktok-api-release
 - Pass one `--code` to check a single version.
 - `--only video_comments comment_replies` limits the checks. Each run makes real requests, so use it while iterating.
 - `--transport library` or `--transport page` runs one path. The default runs both.
+- `--unattended RUNS` never waits for a person and adds a run file to the `RUNS` folder. See [Status page](#status-page).
 - Results go to a new temporary folder, or to `--out`, which must not exist yet. Keep them out of the repository.
 
 ## Read the result
@@ -61,6 +62,41 @@ Versions run at the same time, each in its own window. Compare them within one r
 3. The `.png` files show whatever TikTok displayed, including other people. Look at them before sharing and crop if needed.
 4. Upload images with `gh pr edit NUMBER --attach './image.png#What it shows'`, which needs `gh` 2.99.0 or later. Do not commit them.
 
+## Status page
+
+The docs page "Is TikTokApi working today?" shows results from the `status` branch. Until that branch exists it says "No results yet". Only a maintainer creates the branch, publishes to it or decides how often the check runs.
+
+`--unattended` takes one `--code` with no uncommitted library changes. It tries each check through the library, then sends failed checks through TikTok's page, then tries the library once more. A captcha stops the run. The run file has the commit, version, time and one status for each check. Errors stay in the terminal and the output folder.
+
+| Status | Meaning |
+| --- | --- |
+| `working` | `ok`, or `short` with at least one item |
+| `flaky` | Failed, then passed the second try |
+| `broken` | `over`, `runaway`, `leak`, a missing key field or an error in our code. Also when the library got nothing or was refused while TikTok's page got data |
+| `blocked` | A captcha, or both paths came back empty |
+| `unknown` | Everything else, such as a timeout, a browser error, both paths refused with an error, or any exception from `video.info()` or `video.bytes()`, which have no second path |
+
+TikTok's page signs both paths and the requests are nearly the same. A wrong parameter in the library can therefore look `blocked`, and one chance refusal can look `broken`. Read the output folder before acting on either.
+
+To publish, with `../tiktok-api-main` from above:
+
+```sh
+git fetch origin status
+git worktree add ../tiktok-api-status status
+git -C ../tiktok-api-status pull --ff-only
+uv run .agents/skills/verify-live/scripts/verify_live.py --code main=../tiktok-api-main --unattended ../tiktok-api-status/runs
+uv run .agents/skills/verify-live/scripts/build_status.py ../tiktok-api-status
+git -C ../tiktok-api-status add runs latest.json history.json
+git -C ../tiktok-api-status commit -m "status: add a run"
+git -C ../tiktok-api-status push -u origin status
+git worktree remove ../tiktok-api-status
+```
+
+- The first time, replace the first three lines with `git worktree add --orphan -b status ../tiktok-api-status`.
+- `build_status.py` rejects any field, check or status it does not know. A status changes only after two runs in a row agree, so one bad run does not change the page.
+- Never edit a run file or rerun for a better status.
+- The page loads new results by itself, about 5 minutes after the push. Results older than 48 hours show as out of date.
+
 ## Roadblocks
 
 The script handles these. When a new one appears, handle it in the script. If that is not possible, add a row here.
@@ -71,7 +107,7 @@ The script handles these. When a new one appears, handle it in the script. If th
 | Harmless popup | Closed with Skip, Not now, Maybe later, Decline optional cookies or Close |
 | Birthday prompt | Left open. It has no skip button and requests work behind it. Never enter a made-up date |
 | Login prompt | Closed with Skip. The library has no authenticated routes, so never log in |
-| Captcha | The script waits 15 minutes for the person to solve it. Never solve it automatically |
+| Captcha | The script waits 15 minutes for the person to solve it. With `--unattended` it stops at once. Never solve it automatically |
 | Rate limiting | Stop and try later with `--only`. Do not add retries or rotate addresses to get past it |
 
 This handling belongs in the script. Do not move it into `TikTokApi/`.

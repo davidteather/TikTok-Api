@@ -93,6 +93,11 @@ Report the version you used and the date you collected the data. ``pip show TikT
    }
 
 .. toctree::
+   :hidden:
+
+   status
+
+.. toctree::
    :caption: Get started
    :hidden:
 

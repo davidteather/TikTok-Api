@@ -24,7 +24,19 @@ jobs:
         python-version: "3.13"
         enable-cache: true
 
+    - name: Fetch Live Check Results
+      run: |
+        if git ls-remote --exit-code --heads origin status; then
+          git fetch --depth=1 origin status
+          mkdir "$STATUS_DIR"
+          git archive FETCH_HEAD | tar -x -C "$STATUS_DIR"
+        fi
+      env:
+        STATUS_DIR: ${{ runner.temp }}/status
+
     - name: Build Documentation
+      env:
+        STATUS_DIR: ${{ runner.temp }}/status
       run: |
         cd .sphinx
         uv run --locked --group docs make html

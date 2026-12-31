@@ -193,10 +193,17 @@ def run(monkeypatch, tmp_path, page):
     monkeypatch.setitem(sys.modules, "TikTokApi", package)
     monkeypatch.setattr(sys, "path", sys.path[:])
 
-    async def run(check, code=tmp_path):
-        monkeypatch.setattr(verify_live.Checks, "user_info", check)
+    async def run(
+        check,
+        code=tmp_path,
+        transports=("library", "page"),
+        only=("user_info",),
+        **options,
+    ):
+        for name in only:
+            monkeypatch.setattr(verify_live.Checks, name, check)
         await verify_live.run_version(
-            str(code), "profile", tmp_path, "x", ["library", "page"], ["user_info"]
+            str(code), "profile", tmp_path, "x", transports, only, **options
         )
         return json.loads((tmp_path / "x.json").read_text())["results"]
 
@@ -314,3 +321,189 @@ def test_labels_that_would_lose_results_are_refused(monkeypatch, labels):
     monkeypatch.setattr(sys, "argv", ["verify_live.py", *argv])
     with pytest.raises(SystemExit):
         verify_live.main()
+
+
+EMPTY = "empty: TikTok sent an empty body"
+FOUND = "ok: 3 of 3 in 1 request(s)"
+NONE = "short: 0 of 3 in 1 request(s)"
+NO_PAGES = "error: EmptyResponseException"
+REFUSED = "error: InvalidResponseException"
+
+
+@pytest.mark.parametrize(
+    "library, page, retry, status",
+    [
+        (FOUND, None, None, "working"),
+        ("ok", None, None, "working"),
+        ("short: 1 of 3 in 1 request(s)", None, None, "working"),
+        (EMPTY, EMPTY, FOUND, "flaky"),
+        ("timeout: no answer in 60s", None, "ok", "flaky"),
+        ("over: 30 of 3 in 1 request(s)", FOUND, "over: 30 of 3", "broken"),
+        ("runaway: 3 of 3, stopped at 10 requests", FOUND, "runaway: 3 of 3", "broken"),
+        ("runaway: stopped at 10 requests", NONE, "runaway: stopped", "broken"),
+        ("error: KeyError", "error: KeyError", "error: KeyError", "broken"),
+        ("error: missing sec_uid", "ok", "error: missing sec_uid", "broken"),
+        ("error: wrong item_id, " + FOUND, FOUND, "error: wrong item_id", "broken"),
+        (REFUSED, FOUND, REFUSED, "broken"),
+        ("error: InvalidJSONException", "ok", "error: InvalidJSONException", "broken"),
+        (NO_PAGES, FOUND, NO_PAGES, "broken"),
+        (EMPTY, FOUND, EMPTY, "broken"),
+        (EMPTY, "short: 2 of 3 in 1 request(s)", EMPTY, "broken"),
+        (NONE, FOUND, NONE, "broken"),
+        ("short: TikTok returned no comments", FOUND, NONE, "broken"),
+        (EMPTY, FOUND, "timeout: no answer in 60s", "broken"),
+        (EMPTY, EMPTY, EMPTY, "blocked"),
+        (NO_PAGES, NO_PAGES, NO_PAGES, "blocked"),
+        (EMPTY, NO_PAGES, NO_PAGES, "blocked"),
+        ("captcha", None, None, "blocked"),
+        (EMPTY, "captcha", None, "blocked"),
+        (EMPTY, EMPTY, "captcha", "blocked"),
+        (EMPTY, None, None, "unknown"),
+        (EMPTY, NONE, EMPTY, "unknown"),
+        (NONE, NONE, NONE, "unknown"),
+        (REFUSED, REFUSED, REFUSED, "unknown"),
+        ("error: InvalidJSONException", "error: JSONDecodeError", None, "unknown"),
+        ("error: Error", FOUND, "error: Error", "unknown"),
+        ("error: Exception", FOUND, "error: Exception", "unknown"),
+        ("error: TimeoutError", FOUND, "error: TargetClosedError", "unknown"),
+        ("timeout: no answer in 60s", FOUND, "timeout: no answer in 60s", "unknown"),
+        (None, None, None, "unknown"),
+    ],
+)
+def test_public_status(library, page, retry, status):
+    paths = {"library": library, "page": page, "retry": retry}
+    results = {f"{path}/user_videos": text for path, text in paths.items() if text}
+    assert verify_live.public_status("user_videos", results) == status
+
+
+@pytest.mark.parametrize("name", ["video_info", "video_bytes"])
+@pytest.mark.parametrize(
+    "result, status",
+    [
+        ("ok", "working"),
+        ("error: InvalidResponseException", "unknown"),
+        ("error: the response had no data", "broken"),
+        ("error: 13 bytes that are not an mp4", "broken"),
+        ("leak: mp4, but the session headers changed", "broken"),
+    ],
+)
+def test_public_status_without_a_page_path(name, result, status):
+    results = {f"library/{name}": result, f"retry/{name}": result}
+    assert verify_live.public_status(name, results) == status
+
+
+UNATTENDED = {"transports": ["library", "page", "retry"], "unattended": True}
+
+
+@pytest.mark.asyncio
+async def test_unattended_sends_nothing_more_after_success(run, page):
+    async def ok(checks):
+        await one_request(checks)
+        return "ok"
+
+    assert await run.check(ok, **UNATTENDED) == {"library/user_info": "ok"}
+    assert run.api.make_request.await_count == 1
+    assert page.evaluate.await_count == 0
+
+
+@pytest.mark.asyncio
+async def test_unattended_tries_the_page_then_retries_once_at_the_end(run):
+    async def fail(checks):
+        await one_request(checks)
+        return EMPTY
+
+    results = await run.check(fail, only=["user_info", "user_videos"], **UNATTENDED)
+    assert list(results) == [
+        "library/user_info",
+        "library/user_videos",
+        "page/user_info",
+        "page/user_videos",
+        "retry/user_info",
+        "retry/user_videos",
+    ]
+    assert run.api.make_request.await_count == 4
+
+
+@pytest.mark.asyncio
+async def test_unattended_skips_the_page_path_video_info_does_not_have(run):
+    async def fail(checks):
+        raise KeyError
+
+    results = await run.check(fail, only=["video_info"], **UNATTENDED)
+    assert list(results) == ["library/video_info", "retry/video_info"]
+
+
+@pytest.mark.asyncio
+async def test_unattended_stops_at_a_captcha_without_waiting(run, page, monkeypatch):
+    sleep = AsyncMock()
+    monkeypatch.setattr(asyncio, "sleep", sleep)
+    page.locator.return_value.locator.return_value.count.return_value = 1
+    results = await run.check(
+        one_request, only=["user_info", "user_videos"], **UNATTENDED
+    )
+    assert results == {"library/user_info": "captcha"}
+    assert verify_live.public_status("user_info", results) == "blocked"
+    assert verify_live.public_status("user_videos", results) == "unknown"
+    sleep.assert_not_awaited()
+    run.api.make_request.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_attended_captcha_still_ends_the_run(run, page, monkeypatch):
+    monkeypatch.setattr(asyncio, "sleep", AsyncMock())
+    page.locator.return_value.locator.return_value.count.return_value = 1
+    with pytest.raises(SystemExit, match="nobody solved the captcha"):
+        await run.check(one_request)
+
+
+@pytest.fixture
+def checkout(tmp_path):
+    code = tmp_path / "checkout"
+    (code / "TikTokApi").mkdir(parents=True)
+    (code / "TikTokApi" / "__init__.py").write_text("raise ValueError('ms_token=x')")
+    (code / "pyproject.toml").write_text('[project]\nversion = "1.2.3"\n')
+    git = ["git", "-C", str(code), "-c", "user.name=t", "-c", "user.email=t"]
+    for command in (["init", "-q"], ["add", "."], ["commit", "-qm", "x"]):
+        subprocess.run([*git, *command], check=True)
+    return code
+
+
+@pytest.fixture
+def unattended(monkeypatch, tmp_path, checkout):
+    def main(*extra):
+        monkeypatch.setattr(verify_live.signal, "signal", lambda *args: None)
+        argv = ["verify_live.py", "--code", f"now={checkout}", "--only", "user_info"]
+        argv += ["--out", str(tmp_path / "out"), "--unattended", str(tmp_path / "runs")]
+        monkeypatch.setattr(sys, "argv", [*argv, *extra])
+        verify_live.main()
+
+    return main
+
+
+def test_run_file_has_only_public_fields(unattended, tmp_path, checkout):
+    unattended()
+    [path] = (tmp_path / "runs").iterdir()
+    run = json.loads(path.read_text())
+    sha = subprocess.check_output(["git", "-C", str(checkout), "rev-parse", "HEAD"])
+    assert run == {
+        "run_id": path.stem,
+        "sha": sha.decode().strip(),
+        "version": "1.2.3",
+        "checked_at": run["checked_at"],
+        "connection": "home",
+        "results": {"user_info": "unknown"},
+    }
+    assert path.stem == run["checked_at"].replace(":", "-") + "-home"
+
+
+def test_uncommitted_library_changes_are_refused(unattended, tmp_path, checkout):
+    (checkout / "TikTokApi" / "__init__.py").write_text("changed")
+    with pytest.raises(SystemExit, match="commit the library changes first"):
+        unattended()
+    assert not (tmp_path / "runs").exists()
+
+
+@pytest.mark.parametrize("extra", [["--code", "b=."], ["--transport", "page"]])
+def test_unattended_takes_one_version_and_every_path(unattended, extra):
+    with pytest.raises(SystemExit):
+        unattended(*extra)
