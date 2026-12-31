@@ -34,7 +34,7 @@ async def test_video_fields(api_with_fake_request, caplog, fixture):
     videos = [v async for v in VIDEO_LISTS[fixture](api)]
 
     assert len(videos) == 2
-    for video, raw in zip(videos, load(fixture)["itemList"]):
+    for video, raw in zip(videos, load(fixture)["itemList"], strict=True):
         author = raw["author"]
         assert video.id == raw["id"]
         assert video.create_time == datetime.fromtimestamp(1700000000)
@@ -83,7 +83,7 @@ async def test_comment_fields(api_with_fake_request, fixture, call):
     comments = [c async for c in call(api)]
 
     assert len(comments) == 2
-    for comment, raw in zip(comments, load(fixture)["comments"]):
+    for comment, raw in zip(comments, load(fixture)["comments"], strict=True):
         user = raw["user"]
         assert (comment.id, comment.text) == (raw["cid"], raw["text"])
         assert comment.likes_count == raw["digg_count"]
@@ -125,7 +125,7 @@ async def test_playlist_fields(api_with_fake_request):
     await playlist.info()
 
     raw = [*load("user_playlists")["playList"], load("playlist_info")["mixInfo"]]
-    for found, expected in zip([*playlists, playlist], raw):
+    for found, expected in zip([*playlists, playlist], raw, strict=True):
         creator = expected["creator"]
         assert found.id == (expected.get("id") or expected["mixId"])
         assert found.name == (expected.get("name") or expected["mixName"])
