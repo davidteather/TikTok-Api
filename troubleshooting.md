@@ -109,7 +109,9 @@ Call `await video.info()` first. See [Download a video](reading-data.md#download
 
 There may be nothing to return, such as a user with no videos or with [private likes](reading-data.md#users). Check in your browser.
 
-TikTok also sometimes sends no items, or only one, and says there are no more. This happens most often with hashtag videos. Run it again, because the next try may return a full list.
+For some hashtags, TikTok only shows a few videos to people who aren't logged in. In December 2026, `#funny` and `#comedy` returned at most 3 videos, while `#cooking` returned all 100 we asked for. Open `https://www.tiktok.com/tag/<name>` in a private browser window. If the page is short too, the library can't get more, so try a related hashtag.
+
+If your browser shows more than the loop returned, wait a few minutes and run it again.
 
 If the first page has no items, the list ends even if TikTok says there are more. Five empty pages in a row later on raise [an error]() instead.
 

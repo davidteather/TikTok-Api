@@ -2,7 +2,7 @@
 
 # Hashtag
 
-Create one with `api.hashtag(name="funny")`, without the `#`.
+Create one with `api.hashtag(name="cooking")`, without the `#`.
 
 <a id="module-TikTokApi.api.hashtag"></a>
 
@@ -17,7 +17,7 @@ A TikTok Hashtag/Challenge.
 ### Example
 
 ```python
-hashtag = api.hashtag(name='funny')
+hashtag = api.hashtag(name='cooking')
 async for video in hashtag.videos():
     print(video.id)
 ```
@@ -49,7 +49,7 @@ Returns all information sent by TikTok related to this hashtag.
 ### Example
 
 ```python
-hashtag = api.hashtag(name='funny')
+hashtag = api.hashtag(name='cooking')
 hashtag_data = await hashtag.info()
 ```
 
@@ -57,7 +57,7 @@ hashtag_data = await hashtag.info()
 
 #### *async* videos(count=30, cursor=0, \*\*kwargs) → AsyncIterator[[Video](video.md#TikTokApi.api.video.Video)]
 
-Returns TikTok videos that have this hashtag in the caption.
+Returns the videos TikTok lists for this hashtag. Some don't have it in the caption.
 
 * **Parameters:**
   * **count** (*int*) -- The amount of videos you want returned.
@@ -75,6 +75,6 @@ Returns TikTok videos that have this hashtag in the caption.
 ### Example
 
 ```python
-async for video in api.hashtag(name='funny').videos():
+async for video in api.hashtag(name='cooking').videos():
     print(video.id)
 ```

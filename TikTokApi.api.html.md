@@ -9,7 +9,7 @@ Start with [`TikTokApi`](TikTokApi.html.md#TikTokApi.tiktok.TikTokApi), which op
 | [User](api/user.html.md)     | `api.user(username="therock")` | `info()`, `videos()`, `liked()`, `playlists()`        |
 | [Video](api/video.html.md)    | `api.video(url="...")`         | `info()`, `comments()`, `related_videos()`, `bytes()` |
 | [Comment](api/comment.html.md)  | `video.comments()`             | `replies()`                                           |
-| [Hashtag](api/hashtag.html.md)  | `api.hashtag(name="funny")`    | `info()`, `videos()`                                  |
+| [Hashtag](api/hashtag.html.md)  | `api.hashtag(name="cooking")`  | `info()`, `videos()`                                  |
 | [Sound](api/sound.html.md)    | `api.sound(id="...")`          | `info()`, `videos()`                                  |
 | [Playlist](api/playlist.html.md) | `api.playlist(id="...")`       | `info()`, `videos()`                                  |
 | [Search](api/search.html.md)   | `api.search`                   | `users()`                                             |

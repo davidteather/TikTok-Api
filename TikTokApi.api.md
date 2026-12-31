@@ -9,7 +9,7 @@ Start with [`TikTokApi`](TikTokApi.md#TikTokApi.tiktok.TikTokApi), which opens t
 | [User](api/user.md)     | `api.user(username="therock")` | `info()`, `videos()`, `liked()`, `playlists()`        |
 | [Video](api/video.md)    | `api.video(url="...")`         | `info()`, `comments()`, `related_videos()`, `bytes()` |
 | [Comment](api/comment.md)  | `video.comments()`             | `replies()`                                           |
-| [Hashtag](api/hashtag.md)  | `api.hashtag(name="funny")`    | `info()`, `videos()`                                  |
+| [Hashtag](api/hashtag.md)  | `api.hashtag(name="cooking")`  | `info()`, `videos()`                                  |
 | [Sound](api/sound.md)    | `api.sound(id="...")`          | `info()`, `videos()`                                  |
 | [Playlist](api/playlist.md) | `api.playlist(id="...")`       | `info()`, `videos()`                                  |
 | [Search](api/search.md)   | `api.search`                   | `users()`                                             |

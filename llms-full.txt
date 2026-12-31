@@ -316,7 +316,7 @@ with open("video.mp4", "wb") as f:
 ## Hashtags, sounds and playlists
 
 ```python
-async for video in api.hashtag(name="funny").videos(count=30):
+async for video in api.hashtag(name="cooking").videos(count=30):
     print(video.id)
 
 async for video in api.sound(id="7016547803243022337").videos(count=30):
@@ -346,7 +346,7 @@ This needs `pip install pandas`.
 import pandas as pd
 
 rows = []
-async for video in api.hashtag(name="funny").videos(count=100):
+async for video in api.hashtag(name="cooking").videos(count=100):
     rows.append({
         "id": video.id,
         "created": video.create_time,
@@ -365,6 +365,7 @@ pd.DataFrame(rows).to_csv("videos.csv", index=False)
 
 - **It is not a complete list or a random sample.** TikTok decides what to return and in what order.
 - **Two runs can differ**, even with the same code.
+- **Hashtag lists include related videos.** Many don't have the hashtag, so check `video.hashtags` if you need it.
 - **Counts such as plays and likes are from the moment you asked.** Save the date you collected them.
 
 ## Count and cursor
@@ -692,7 +693,7 @@ async def get_hashtag_videos():
             sleep_after=3,
             browser=os.getenv("TIKTOK_BROWSER", "chromium"),
         )
-        tag = api.hashtag(name="funny")
+        tag = api.hashtag(name="cooking")
         async for video in tag.videos(count=30):
             print(video)
             print(video.as_dict)
@@ -965,7 +966,9 @@ Call `await video.info()` first. See [Download a video](reading-data.html.md#dow
 
 There may be nothing to return, such as a user with no videos or with [private likes](reading-data.html.md#users). Check in your browser.
 
-TikTok also sometimes sends no items, or only one, and says there are no more. This happens most often with hashtag videos. Run it again, because the next try may return a full list.
+For some hashtags, TikTok only shows a few videos to people who aren't logged in. In December 2026, `#funny` and `#comedy` returned at most 3 videos, while `#cooking` returned all 100 we asked for. Open `https://www.tiktok.com/tag/<name>` in a private browser window. If the page is short too, the library can't get more, so try a related hashtag.
+
+If your browser shows more than the loop returned, wait a few minutes and run it again.
 
 If the first page has no items, the list ends even if TikTok says there are more. Five empty pages in a row later on raise [an error]() instead.
 
@@ -987,7 +990,7 @@ Start with [`TikTokApi`](TikTokApi.html.md#TikTokApi.tiktok.TikTokApi), which op
 | [User](api/user.html.md)     | `api.user(username="therock")` | `info()`, `videos()`, `liked()`, `playlists()`        |
 | [Video](api/video.html.md)    | `api.video(url="...")`         | `info()`, `comments()`, `related_videos()`, `bytes()` |
 | [Comment](api/comment.html.md)  | `video.comments()`             | `replies()`                                           |
-| [Hashtag](api/hashtag.html.md)  | `api.hashtag(name="funny")`    | `info()`, `videos()`                                  |
+| [Hashtag](api/hashtag.html.md)  | `api.hashtag(name="cooking")`  | `info()`, `videos()`                                  |
 | [Sound](api/sound.html.md)    | `api.sound(id="...")`          | `info()`, `videos()`                                  |
 | [Playlist](api/playlist.html.md) | `api.playlist(id="...")`       | `info()`, `videos()`                                  |
 | [Search](api/search.html.md)   | `api.search`                   | `users()`                                             |
@@ -1810,7 +1813,7 @@ async for comment in api.video(id='7041997751718137094').comments():
 
 # Hashtag
 
-Create one with `api.hashtag(name="funny")`, without the `#`.
+Create one with `api.hashtag(name="cooking")`, without the `#`.
 
 <a id="module-TikTokApi.api.hashtag"></a>
 
@@ -1825,7 +1828,7 @@ A TikTok Hashtag/Challenge.
 ### Example
 
 ```python
-hashtag = api.hashtag(name='funny')
+hashtag = api.hashtag(name='cooking')
 async for video in hashtag.videos():
     print(video.id)
 ```
@@ -1857,7 +1860,7 @@ Returns all information sent by TikTok related to this hashtag.
 ### Example
 
 ```python
-hashtag = api.hashtag(name='funny')
+hashtag = api.hashtag(name='cooking')
 hashtag_data = await hashtag.info()
 ```
 
@@ -1865,7 +1868,7 @@ hashtag_data = await hashtag.info()
 
 #### *async* videos(count=30, cursor=0, \*\*kwargs) → AsyncIterator[[Video](api/video.html.md#TikTokApi.api.video.Video)]
 
-Returns TikTok videos that have this hashtag in the caption.
+Returns the videos TikTok lists for this hashtag. Some don't have it in the caption.
 
 * **Parameters:**
   * **count** (*int*) -- The amount of videos you want returned.
@@ -1883,7 +1886,7 @@ Returns TikTok videos that have this hashtag in the caption.
 ### Example
 
 ```python
-async for video in api.hashtag(name='funny').videos():
+async for video in api.hashtag(name='cooking').videos():
     print(video.id)
 ```
 

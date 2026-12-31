@@ -178,7 +178,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="17"><span class="sd">    Example:</span>
 </span><span data-line="18"><span class="sd">        .. code-block:: python</span>
 </span><span data-line="19">
-</span><span data-line="20"><span class="sd">            hashtag = api.hashtag(name='funny')</span>
+</span><span data-line="20"><span class="sd">            hashtag = api.hashtag(name='cooking')</span>
 </span><span data-line="21"><span class="sd">            async for video in hashtag.videos():</span>
 </span><span data-line="22"><span class="sd">                print(video.id)</span>
 </span><span data-line="23"><span class="sd">    """</span>
@@ -220,7 +220,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="57"><span class="sd">        Example:</span>
 </span><span data-line="58"><span class="sd">            .. code-block:: python</span>
 </span><span data-line="59">
-</span><span data-line="60"><span class="sd">                hashtag = api.hashtag(name='funny')</span>
+</span><span data-line="60"><span class="sd">                hashtag = api.hashtag(name='cooking')</span>
 </span><span data-line="61"><span class="sd">                hashtag_data = await hashtag.info()</span>
 </span><span data-line="62"><span class="sd">        """</span>
 </span><span data-line="63">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
@@ -252,7 +252,7 @@ data-aria-dark="Switch to auto color mode">
 <a class="viewcode-back" href="../../../api/hashtag.html#TikTokApi.api.hashtag.Hashtag.videos">[docs]</a>
 </span><span data-line="87">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">videos</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Video</span><span class="p">]:</span>
 </span><span data-line="88"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="89"><span class="sd">        Returns TikTok videos that have this hashtag in the caption.</span>
+</span><span data-line="89"><span class="sd">        Returns the videos TikTok lists for this hashtag. Some don't have it in the caption.</span>
 </span><span data-line="90">
 </span><span data-line="91"><span class="sd">        Args:</span>
 </span><span data-line="92"><span class="sd">            count (int): The amount of videos you want returned.</span>
@@ -270,7 +270,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="104"><span class="sd">        Example:</span>
 </span><span data-line="105"><span class="sd">            .. code-block:: python</span>
 </span><span data-line="106">
-</span><span data-line="107"><span class="sd">                async for video in api.hashtag(name='funny').videos():</span>
+</span><span data-line="107"><span class="sd">                async for video in api.hashtag(name='cooking').videos():</span>
 </span><span data-line="108"><span class="sd">                    print(video.id)</span>
 </span><span data-line="109"><span class="sd">        """</span>
 </span><span data-line="110">

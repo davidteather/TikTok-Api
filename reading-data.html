@@ -263,7 +263,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 <section id="hashtags-sounds-and-playlists">
 <h2>Hashtags, sounds and playlists<a class="headerlink" href="#hashtags-sounds-and-playlists" title="Link to this heading">#</a></h2>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">async</span> <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">api</span><span class="o">.</span><span class="n">hashtag</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"funny"</span><span class="p">)</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="k">async</span> <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">api</span><span class="o">.</span><span class="n">hashtag</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"cooking"</span><span class="p">)</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
 </span><span data-line="2">    <span class="nb">print</span><span class="p">(</span><span class="n">video</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
 </span><span data-line="3">
 </span><span data-line="4"><span class="k">async</span> <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">api</span><span class="o">.</span><span class="n">sound</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"7016547803243022337"</span><span class="p">)</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">):</span>
@@ -289,7 +289,7 @@ data-aria-dark="Switch to auto color mode">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="4"><span class="k">async</span> <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">api</span><span class="o">.</span><span class="n">hashtag</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"funny"</span><span class="p">)</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
+</span><span data-line="4"><span class="k">async</span> <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">api</span><span class="o">.</span><span class="n">hashtag</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"cooking"</span><span class="p">)</span><span class="o">.</span><span class="n">videos</span><span class="p">(</span><span class="n">count</span><span class="o">=</span><span class="mi">100</span><span class="p">):</span>
 </span><span data-line="5">    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
 </span><span data-line="6">        <span class="s2">"id"</span><span class="p">:</span> <span class="n">video</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
 </span><span data-line="7">        <span class="s2">"created"</span><span class="p">:</span> <span class="n">video</span><span class="o">.</span><span class="n">create_time</span><span class="p">,</span>
@@ -309,6 +309,7 @@ data-aria-dark="Switch to auto color mode">
 <ul class="simple">
 <li><p><strong>It is not a complete list or a random sample.</strong> TikTok decides what to return and in what order.</p></li>
 <li><p><strong>Two runs can differ</strong>, even with the same code.</p></li>
+<li><p><strong>Hashtag lists include related videos.</strong> Many don't have the hashtag, so check <code class="docutils literal notranslate"><span class="pre">video.hashtags</span></code> if you need it.</p></li>
 <li><p><strong>Counts such as plays and likes are from the moment you asked.</strong> Save the date you collected them.</p></li>
 </ul>
 </section>

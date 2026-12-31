@@ -6,7 +6,7 @@
 Hashtag
 =======
 
-Create one with ``api.hashtag(name="funny")``, without the ``#``.
+Create one with ``api.hashtag(name="cooking")``, without the ``#``.
 
 .. automodule:: TikTokApi.api.hashtag
    :members:
