@@ -7,7 +7,9 @@ from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional, Union
 
 import httpx
 import requests
+from playwright.async_api import Error as PlaywrightError
 
+from .. import _secrets
 from ..exceptions import InvalidResponseException
 from ..helpers import (
     _get_data,
@@ -69,15 +71,15 @@ class Video:
             self.__extract_from_data()
         elif url is not None:
             i, session = self.parent._get_session(**kwargs)
-            self.id = extract_video_id_from_url(
-                url,
-                headers=session.headers,
-                proxy=(
-                    kwargs.get("proxy")
-                    if kwargs.get("proxy") is not None
-                    else session.proxy
-                ),
+            proxy = (
+                kwargs.get("proxy")
+                if kwargs.get("proxy") is not None
+                else session.proxy
             )
+            with _secrets.hiding_secrets(session.headers, proxy):
+                self.id = extract_video_id_from_url(
+                    url, headers=session.headers, proxy=proxy
+                )
 
         if getattr(self, "id", None) is None:
             raise TypeError("You must provide id or url parameter.")
@@ -103,13 +105,16 @@ class Video:
                 video_info = await api.video(url=url).info()
         """
         i, session = self.parent._get_session(**kwargs)
+        if getattr(session, "_died", False):
+            i, session = await self.parent._pick_session(**kwargs)
         proxy = (
             kwargs.get("proxy") if kwargs.get("proxy") is not None else session.proxy
         )
         if self.url is None:
             raise TypeError("To call video.info() you need to set the video's url.")
 
-        r = requests.get(self.url, headers=session.headers, proxies=proxy)
+        with _secrets.hiding_secrets(session.headers, proxy):
+            r = requests.get(self.url, headers=session.headers, proxies=proxy)
         if r.status_code != 200:
             raise InvalidResponseException(
                 r.text, "TikTok returned an invalid response.", error_code=r.status_code
@@ -185,7 +190,13 @@ class Video:
 
         cookies = [requests_cookie_to_playwright_cookie(c) for c in r.cookies]
 
-        await self.parent.set_session_cookies(session, cookies)
+        try:
+            await self.parent.set_session_cookies(session, cookies)
+        except PlaywrightError:
+            if self.parent._replace_session is None or not getattr(
+                session, "_died", False
+            ):
+                raise
         return video_info
 
     async def bytes(
@@ -221,6 +232,8 @@ class Video:
             raise TypeError("You must call video.info() before video.bytes().")
 
         i, session = self.parent._get_session(**kwargs)
+        if getattr(session, "_died", False):
+            i, session = await self.parent._pick_session(**kwargs)
         video_data = self.as_dict.get("video", {})
         downloadAddr = video_data.get("downloadAddr") or video_data.get("playAddr")
 
@@ -236,16 +249,18 @@ class Video:
         if stream:
 
             async def stream_bytes():
-                async with httpx.AsyncClient() as client:
-                    async with client.stream(
-                        "GET", downloadAddr, headers=h, cookies=cookies
-                    ) as response:
-                        async for chunk in response.aiter_bytes():
-                            yield chunk
+                with _secrets.hiding_secrets(h, cookies):
+                    async with httpx.AsyncClient() as client:
+                        async with client.stream(
+                            "GET", downloadAddr, headers=h, cookies=cookies
+                        ) as response:
+                            async for chunk in response.aiter_bytes():
+                                yield chunk
 
             return stream_bytes()
         else:
-            resp = requests.get(downloadAddr, headers=h, cookies=cookies)
+            with _secrets.hiding_secrets(h, cookies):
+                resp = requests.get(downloadAddr, headers=h, cookies=cookies)
             return resp.content
 
     def __extract_from_data(self) -> None:

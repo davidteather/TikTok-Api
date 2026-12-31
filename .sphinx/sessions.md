@@ -47,12 +47,33 @@ await api.create_sessions(
 )
 ```
 
-If a request breaks a session, the library closes it, uses another one and does not open a replacement. One failed request can be enough, so use more than one session for long jobs. When none are left, clean up and start again:
+## When a session dies
+
+If a session's page, context or browser closes or crashes, the library opens a replacement at the same `session_index`, using the settings from your last `create_sessions` call. It restarts the browser first if that died too. While other sessions still work, requests keep using them. After three failed attempts the session is dropped. Cookies you added yourself with `set_session_cookies` are not copied.
+
+A session is not replaced when TikTok blocks it, shows a captcha or sends an empty response. A request that fails for a reason such as a network error still closes its session for good, so use more than one session for long jobs. When none are left, clean up and start again:
 
 ```python
 await api.close_sessions()
 await api.create_sessions(num_sessions=5, sleep_after=3)
 ```
+
+If you pass `browser_context_factory`, a dead page is replaced in the same context, and your factory is called again only if the whole context closed. If the browser behind it is still running, reuse it in your factory, or each call starts one more. Before `close_sessions`, the library closes only its own pages and the ones your `page_factory` returned. If your `page_factory` can fail after it opens a page, close that page yourself:
+
+```python
+async def page_factory(context):
+    page = await context.new_page()
+    try:
+        await page.goto("https://www.tiktok.com")
+    except Exception:
+        await page.close()
+        raise
+    return page
+```
+
+If you close `session.page` yourself, give the session a new page before the next request and it stays in use. Otherwise it is replaced like any other dead session.
+
+To never open replacements, pass `enable_session_recovery=False`. You can then use `await api.health_check()` to see which sessions are still alive. Nothing is opened after `close_sessions`.
 
 Use one `TikTokApi()` at a time. A second one in the same process takes over the objects made by the first.
 
