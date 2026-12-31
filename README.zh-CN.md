@@ -8,7 +8,7 @@
 
 ## 赞助商
 
-以下赞助商为展示位付费，或为我个人的联盟推广链接（可能会获得佣金）。除此之外，我与他们没有任何其他关联。TikTokAPI 包将始终保持免费、开源。若你希望赞助本项目，请查看我的 [GitHub Sponsors 页面](https://github.com/sponsors/davidteather)。
+以下赞助商为展示位付费，或为我个人的联盟推广链接（可能会获得佣金）。除此之外，我与他们没有任何其他关联。TikTokAPI 包将始终保持免费、开源。若你希望赞助本项目，请查看我的 [GitHub Sponsors 页面](https://github.com/sponsors/davidteather)。价格和流程请见[赞助指南（英文）](https://github.com/davidteather/TikTok-Api/blob/main/.agents/skills/add-sponsor/SKILL.md)。
 
 <div align="center">
     <a href="https://tikapi.io/?ref=davidteather" target="_blank">

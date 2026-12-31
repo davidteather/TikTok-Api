@@ -8,7 +8,7 @@ This api is designed to **retrieve data** TikTok. It **can not be used post or u
 
 ## Sponsors
 
-These sponsors have paid to be placed here or are my own affiliate links which I may earn a commission from, and beyond that I do not have any affiliation with them. The TikTokAPI package will always be free and open-source. If you wish to be a sponsor of this project check out my [GitHub sponsors page](https://github.com/sponsors/davidteather).
+These sponsors have paid to be placed here or are my own affiliate links which I may earn a commission from, and beyond that I do not have any affiliation with them. The TikTokAPI package will always be free and open-source. If you wish to be a sponsor of this project check out my [GitHub sponsors page](https://github.com/sponsors/davidteather). The [sponsor guide](https://github.com/davidteather/TikTok-Api/blob/main/.agents/skills/add-sponsor/SKILL.md) explains the price and process.
 
 <div align="center">
     <a href="https://tikapi.io/?ref=davidteather" target="_blank">
