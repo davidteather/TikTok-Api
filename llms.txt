@@ -2,7 +2,7 @@
 
 > Unofficial Python library that reads public TikTok data: users, videos, comments, hashtags, sounds, playlists, user search and trending.
 
-- These docs describe TikTokApi v7.4.1. In 7.3.8 and earlier, most requests come back empty.
+- These docs describe TikTokApi v7.5.0. In 7.3.8 and earlier, most requests come back empty.
 - Install with `pip install TikTokApi`, then `python -m playwright install chromium`. Python 3.9 or later.
 - Read-only. It cannot post, log in or read private data.
 - Everything is async. Call `await api.create_sessions(...)` inside `async with TikTokApi() as api:` before any request.
