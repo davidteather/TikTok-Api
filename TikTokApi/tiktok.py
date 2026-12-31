@@ -825,7 +825,7 @@ class TikTokApi:
             ]
             try:
                 await asyncio.gather(*creations)
-            except BaseException:
+            except (Exception, asyncio.CancelledError):
                 await asyncio.gather(*creations, return_exceptions=True)
                 raise
 

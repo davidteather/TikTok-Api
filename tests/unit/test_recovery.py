@@ -940,6 +940,24 @@ async def test_a_failed_creation_waits_for_the_others(world, error):
 
 
 @pytest.mark.asyncio
+async def test_a_creation_can_be_dropped_while_sessions_open(world):
+    release = asyncio.Event()
+
+    async def open_page(context):
+        await release.wait()
+        return await context.new_page()
+
+    async with TikTokApi() as api:
+        creation = api.create_sessions(num_sessions=2, page_factory=open_page)
+        task = asyncio.ensure_future(creation)
+        await settle()
+        creation.close()
+        release.set()
+        with pytest.raises(RuntimeError, match="already awaited"):
+            await task
+
+
+@pytest.mark.asyncio
 async def test_every_session_method_hides_secrets(world, caplog):
     async def fail(*args, **kwargs):
         raise leaky_error()
@@ -1245,6 +1263,7 @@ async def test_a_session_lost_between_retries_does_not_end_the_request(
     [
         (2, True, {}, "{'status_code': 0}"),
         (2, False, {}, "{'status_code': 0}"),
+        (2, True, {"session_index": 0}, "{'status_code': 0}"),
         (2, True, {"session_index": 1}, "IndexError("),
         (1, True, {}, "Exception('No sessions created"),
     ],
@@ -1259,7 +1278,8 @@ async def test_a_session_another_request_removed_is_not_used_again(
         await api.create_sessions(
             num_sessions=num_sessions, enable_session_recovery=recovery
         )
-        healthy, lost = api.sessions[:-1], api.sessions[-1]
+        healthy = list(api.sessions)
+        lost = healthy.pop(kwargs.get("session_index", -1))
         monkeypatch.setattr(tiktok.random, "choice", lambda options: options[-1])
         world.answers = ["not json", blocked]
         sleep = asyncio.sleep
@@ -1276,7 +1296,7 @@ async def test_a_session_another_request_removed_is_not_used_again(
 
         async def sleep_and_lose(seconds):
             monkeypatch.setattr(asyncio, "sleep", sleep)
-            others.append(asyncio.ensure_future(request(api, retries=1)))
+            others.append(asyncio.ensure_future(request(api, retries=1, **kwargs)))
             await settle()
             assert others[0].done() is not still_closing
             assert not lost._died
