@@ -37,7 +37,7 @@ Each request picks a session at random. To choose one yourself, pass `session_in
 data = await api.user(username="therock").info(session_index=0)
 ```
 
-By default, `create_sessions` fails if any session fails. To keep going with the ones that worked:
+By default, `create_sessions` fails if any session fails. It raises the first error once the other sessions have finished opening or failed. To keep going with the ones that worked:
 
 ```python
 await api.create_sessions(
