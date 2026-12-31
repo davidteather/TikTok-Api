@@ -30,6 +30,8 @@ async for playlist in user.playlists(count=10):
     print(playlist.name)
 ```
 
+Pinned videos come first, even old ones. To get the newest videos, [ask for 3 extra and sort by date](examples.html.md#a-user-s-latest-videos-and-comments).
+
 `user.liked()` needs an account with public likes. Most accounts keep them private, which gives no videos. They are public when `data["userInfo"]["user"]["openFavorite"]` is true.
 
 ## Videos and comments
@@ -82,7 +84,7 @@ print(video.as_dict["desc"])
 
 Here is [an example of a full video](https://gist.github.com/davidteather/7c30780bbc30772ba11ec9e0b909e99d). TikTok changes these fields without notice, so use `.get()` for fields that might be missing.
 
-`video.stats` has `playCount`, `diggCount` (likes), `commentCount` and `shareCount`. The values can be text, so convert them with `int()`.
+`video.stats` has `playCount`, `diggCount` (likes), `commentCount`, `shareCount` and `collectCount` (saves). The values can be text, so convert them with `int()`.
 
 ## Save to a table
 

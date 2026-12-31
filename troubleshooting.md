@@ -90,7 +90,7 @@ To catch it in your code, use `from playwright.async_api import TimeoutError`.
 
 > TikTok returned an error. This may not exist or may not be public.
 
-The user, video, hashtag, sound or playlist probably doesn't exist, was removed or is private. Check it in your browser. Version 7.3.8 and earlier raise a `KeyError` or return nothing instead.
+The user, video, hashtag, sound or playlist probably doesn't exist, was removed or is private. Check it in your browser. If it's there, try again, because TikTok can send this for one that exists too. Version 7.3.8 and earlier raise a `KeyError` or return nothing instead.
 
 ```python
 from TikTokApi.exceptions import InvalidResponseException

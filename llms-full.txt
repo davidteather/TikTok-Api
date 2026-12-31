@@ -329,6 +329,8 @@ async for playlist in user.playlists(count=10):
     print(playlist.name)
 ```
 
+Pinned videos come first, even old ones. To get the newest videos, [ask for 3 extra and sort by date](examples.html.md#a-user-s-latest-videos-and-comments).
+
 `user.liked()` needs an account with public likes. Most accounts keep them private, which gives no videos. They are public when `data["userInfo"]["user"]["openFavorite"]` is true.
 
 ## Videos and comments
@@ -381,7 +383,7 @@ print(video.as_dict["desc"])
 
 Here is [an example of a full video](https://gist.github.com/davidteather/7c30780bbc30772ba11ec9e0b909e99d). TikTok changes these fields without notice, so use `.get()` for fields that might be missing.
 
-`video.stats` has `playCount`, `diggCount` (likes), `commentCount` and `shareCount`. The values can be text, so convert them with `int()`.
+`video.stats` has `playCount`, `diggCount` (likes), `commentCount`, `shareCount` and `collectCount` (saves). The values can be text, so convert them with `int()`.
 
 ## Save to a table
 
@@ -479,7 +481,7 @@ await api.close_sessions()
 await api.create_sessions(num_sessions=5, sleep_after=3)
 ```
 
-If you pass `browser_context_factory`, a dead page is replaced in the same context, and your factory is called again only if the whole context closed. If the browser behind it is still running, reuse it in your factory, or each call starts one more. Before `close_sessions`, the library closes only its own pages and the ones your `page_factory` returned. If your `page_factory` can fail after it opens a page, close that page yourself:
+If you pass `browser_context_factory`, all sessions share one context and its cookies, so they all send the last `ms_token` added. A dead page is replaced in the same context, and your factory is called again only if the whole context closed. If the browser behind it is still running, reuse it in your factory, or each call starts one more. Before `close_sessions`, the library closes only its own pages and the ones your `page_factory` returned. If your `page_factory` can fail after it opens a page, close that page yourself:
 
 ```python
 async def page_factory(context):
@@ -621,6 +623,50 @@ async def trending_videos():
 
 if __name__ == "__main__":
     asyncio.run(trending_videos())
+```
+
+## A user's latest videos and comments
+
+TikTok lists up to 3 pinned videos first, even old ones. This asks for 13 videos, sorts them by date and keeps 10.
+
+```python
+import asyncio
+import os
+
+from TikTokApi import TikTokApi
+from TikTokApi.exceptions import TikTokException
+
+
+async def latest_videos(username):
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[os.environ.get("ms_token")], num_sessions=1, sleep_after=3
+        )
+
+        videos = []
+        try:
+            async for video in api.user(username=username).videos(count=13):
+                videos.append(video)
+        except TikTokException as error:
+            print(error)
+
+        videos.sort(key=lambda video: video.create_time, reverse=True)
+        for video in videos[:10]:
+            print(video.id, video.create_time, int(video.stats["playCount"]))
+
+        if not videos:
+            print("TikTok returned no videos")
+            return
+
+        try:
+            async for comment in videos[0].comments(count=20):
+                print(comment.author.username, comment.likes_count, comment.text)
+        except TikTokException as error:
+            print(error)
+
+
+if __name__ == "__main__":
+    asyncio.run(latest_videos("therock"))
 ```
 
 ## User profile, videos and playlists
@@ -1000,7 +1046,7 @@ To catch it in your code, use `from playwright.async_api import TimeoutError`.
 
 > TikTok returned an error. This may not exist or may not be public.
 
-The user, video, hashtag, sound or playlist probably doesn't exist, was removed or is private. Check it in your browser. Version 7.3.8 and earlier raise a `KeyError` or return nothing instead.
+The user, video, hashtag, sound or playlist probably doesn't exist, was removed or is private. Check it in your browser. If it's there, try again, because TikTok can send this for one that exists too. Version 7.3.8 and earlier raise a `KeyError` or return nothing instead.
 
 ```python
 from TikTokApi.exceptions import InvalidResponseException

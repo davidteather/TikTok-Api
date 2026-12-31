@@ -237,6 +237,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="8">    <span class="nb">print</span><span class="p">(</span><span class="n">playlist</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
 </span></pre></div>
 </div>
+<p>Pinned videos come first, even old ones. To get the newest videos, <a class="reference internal" href="examples.html#a-user-s-latest-videos-and-comments"><span class="std std-ref">ask for 3 extra and sort by date</span></a>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">user.liked()</span></code> needs an account with public likes. Most accounts keep them private, which gives no videos. They are public when <code class="docutils literal notranslate"><span class="pre">data[&quot;userInfo&quot;][&quot;user&quot;][&quot;openFavorite&quot;]</span></code> is true.</p>
 </section>
 <section id="videos-and-comments">
@@ -284,7 +285,7 @@ data-aria-dark="Switch to auto color mode">
 </span></pre></div>
 </div>
 <p>Here is <a class="reference external" href="https://gist.github.com/davidteather/7c30780bbc30772ba11ec9e0b909e99d">an example of a full video</a>. TikTok changes these fields without notice, so use <code class="docutils literal notranslate"><span class="pre">.get()</span></code> for fields that might be missing.</p>
-<p><code class="docutils literal notranslate"><span class="pre">video.stats</span></code> has <code class="docutils literal notranslate"><span class="pre">playCount</span></code>, <code class="docutils literal notranslate"><span class="pre">diggCount</span></code> (likes), <code class="docutils literal notranslate"><span class="pre">commentCount</span></code> and <code class="docutils literal notranslate"><span class="pre">shareCount</span></code>. The values can be text, so convert them with <code class="docutils literal notranslate"><span class="pre">int()</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">video.stats</span></code> has <code class="docutils literal notranslate"><span class="pre">playCount</span></code>, <code class="docutils literal notranslate"><span class="pre">diggCount</span></code> (likes), <code class="docutils literal notranslate"><span class="pre">commentCount</span></code>, <code class="docutils literal notranslate"><span class="pre">shareCount</span></code> and <code class="docutils literal notranslate"><span class="pre">collectCount</span></code> (saves). The values can be text, so convert them with <code class="docutils literal notranslate"><span class="pre">int()</span></code>.</p>
 </section>
 <section id="save-to-a-table">
 <h2>Save to a table<a class="headerlink" href="#save-to-a-table" title="Link to this heading">#</a></h2>
