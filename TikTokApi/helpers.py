@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import random
+from typing import Any, Iterator
 
 import httpx
 from requests.utils import get_environ_proxies, select_proxy
@@ -72,10 +74,40 @@ def _get_data(response, key, found=0):
     return data
 
 
-def _count_empty_page(response, empty_pages, found):
-    if empty_pages == 4:
-        raise EmptyResponseException(
-            response,
-            f"TikTok sent 5 empty pages in a row but says there are more. You already got {found} items from this list.",
-        )
-    return empty_pages + 1
+@dataclasses.dataclass
+class _Pages:
+    count: int
+    cursor: Any = None
+    found: int = 0
+    empty_pages: int = 0
+    has_more: bool = True
+
+    def wants_more(self) -> bool:
+        return self.has_more and self.found < self.count
+
+    def read(
+        self, response: dict[str, Any] | None, items_key: str, has_more_key: str
+    ) -> Iterator[Any]:
+        if response is None:
+            raise InvalidResponseException(
+                response, "TikTok returned an invalid response."
+            )
+
+        items = _get_data(response, items_key, self.found) or []
+        for item in items:
+            yield item
+            self.found += 1
+            if self.found >= self.count:
+                return
+
+        self.has_more = bool(self.found and response.get(has_more_key))
+        if not self.has_more:
+            return
+
+        self.empty_pages = 0 if items else self.empty_pages + 1
+        if self.empty_pages == 5:
+            raise EmptyResponseException(
+                response,
+                f"TikTok sent 5 empty pages in a row but says there are more. You already got {self.found} items from this list.",
+            )
+        self.cursor = response.get("cursor")

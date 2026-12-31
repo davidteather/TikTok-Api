@@ -11,9 +11,9 @@ from playwright.async_api import Error as PlaywrightError
 from .. import _secrets
 from ..exceptions import InvalidResponseException
 from ..helpers import (
-    _count_empty_page,
     _get_data,
     _httpx_proxy,
+    _Pages,
     extract_video_id_from_url,
     requests_cookie_to_playwright_cookie,
 )
@@ -341,13 +341,12 @@ class Video:
                 async for comment in api.video(id='7041997751718137094').comments():
                     print(comment.text)
         """
-        found = 0
-        empty_pages = 0
-        while found < count:
+        pages = _Pages(count, cursor)
+        while pages.wants_more():
             params = {
                 "aweme_id": self.id,
                 "count": 20,
-                "cursor": cursor,
+                "cursor": pages.cursor,
             }
 
             resp = await self.parent.make_request(
@@ -357,24 +356,8 @@ class Video:
                 session_index=kwargs.get("session_index"),
             )
 
-            if resp is None:
-                raise InvalidResponseException(
-                    resp, "TikTok returned an invalid response."
-                )
-
-            items = _get_data(resp, "comments", found) or []
-            for video in items:
+            for video in pages.read(resp, "comments", "has_more"):
                 yield self.parent.comment(data=video, video_id=self.id)
-                found += 1
-                if found >= count:
-                    return
-
-            if not found or not resp.get("has_more", False):
-                return
-
-            empty_pages = 0 if items else _count_empty_page(resp, empty_pages, found)
-
-            cursor = resp.get("cursor")
 
     async def related_videos(
         self, count: int = 30, cursor: int = 0, **kwargs
