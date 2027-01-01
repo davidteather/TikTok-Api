@@ -15,12 +15,36 @@ from TikTokApi.models import SoundDetails, SoundStats, UserDetails, UserStats
 
 from .conftest import load
 
-EMPTY_DETAILS = {User: UserDetails(), Sound: SoundDetails()}
+ITEMS = {
+    User: (
+        UserDetails,
+        "user_info",
+        {"user_id": "id", "sec_uid": "sec_uid", "username": "unique_id"},
+    ),
+    Sound: (
+        SoundDetails,
+        "sound_info",
+        {
+            "id": "id",
+            "title": "title",
+            "duration": "duration",
+            "original": "original",
+            "play_url": "play_url",
+            "cover_large": "cover_large",
+        },
+    ),
+}
 
 
-@pytest.fixture(params=EMPTY_DETAILS, ids=lambda item_class: item_class.__name__)
+@pytest.fixture(params=ITEMS, ids=lambda item_class: item_class.__name__)
 def item_class(request):
     return request.param
+
+
+@pytest.fixture
+def item(item_class):
+    create = getattr(TikTokApi(), item_class.__name__.lower())
+    return create(data=load(ITEMS[item_class][1]))
 
 
 @pytest.mark.asyncio
@@ -132,21 +156,23 @@ def test_one_bad_field_does_not_lose_the_others():
     assert details == UserDetails(id="5", verified=True)
 
 
-def test_details_do_not_change_the_user():
-    raw = {"id": 5, "secUid": "s", "uniqueId": "u", "verified": True}
-    user = TikTokApi().user(data=raw)
+def test_details_agree_with_the_older_attributes(item_class, item):
+    _, _, names = ITEMS[item_class]
+    older = {name: getattr(item, name) for name in names}
 
-    assert user.details.verified
+    assert None not in older.values()
+    assert older == {name: getattr(item.details, names[name]) for name in names}
 
-    assert vars(user) == {
-        "user_id": 5,
-        "sec_uid": "s",
-        "username": "u",
-        "as_dict": raw,
-    }
-    assert user.as_dict is raw
-    for copied in (copy.deepcopy(user), pickle.loads(pickle.dumps(user))):
-        assert copied.details == user.details
+
+def test_details_do_not_change_the_item(item_class, item):
+    attributes = dict(vars(item))
+
+    details = item.details
+
+    assert vars(item) == attributes
+    assert item.as_dict == load(ITEMS[item_class][1])
+    for copied in (copy.deepcopy(item), pickle.loads(pickle.dumps(item))):
+        assert copied.details == details
 
 
 @pytest.mark.parametrize("missing", ["id", "secUid", "uniqueId"])
@@ -159,7 +185,7 @@ def test_incomplete_data_still_raises_key_error(missing):
 
 
 def test_details_cannot_be_changed(item_class):
-    details = EMPTY_DETAILS[item_class]
+    details = ITEMS[item_class][0]()
 
     with pytest.raises(ValueError, match="frozen"):
         details.id = "1"
@@ -278,7 +304,7 @@ def test_a_script_that_blocks_special_names_still_works(error, item_class):
     item = MyItem("1")
 
     assert getattr(item, "as_dict", None) is None
-    assert item.details == EMPTY_DETAILS[item_class]
+    assert item.details == ITEMS[item_class][0]()
     with pytest.raises(error, match="__other__ is private"):
         _ = item.__other__
 
@@ -296,7 +322,7 @@ def test_a_script_that_hides_attributes_keeps_them_hidden(item_class):
 
     with pytest.raises(AttributeError, match="sec_uid is private"):
         _ = item.sec_uid
-    assert item.details == EMPTY_DETAILS[item_class]
+    assert item.details == ITEMS[item_class][0]()
 
 
 def test_details_without_pydantic(monkeypatch, item_class):

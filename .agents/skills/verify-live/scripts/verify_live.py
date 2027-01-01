@@ -121,6 +121,11 @@ class Checks:
         self._record(item)
         if getattr(item, filled_by_tiktok, None) is None:
             return "error: the response had no data"
+        if details := getattr(item, "details", None):
+            fields = details.model_dump()
+            fields.update(fields.pop("stats", {}))
+            if empty := [name for name, value in fields.items() if value is None]:
+                return f"ok: but details has no {', '.join(empty)}"
         return "ok"
 
     async def trending_videos(self):

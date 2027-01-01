@@ -5,7 +5,7 @@ import dataclasses
 import random
 import re
 import warnings
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator, TypeVar
 from urllib.parse import quote
 from urllib.request import getproxies
 
@@ -138,12 +138,6 @@ def _get_data(response, key, found=0):
     return data
 
 
-def _can_read_details(item, name: str) -> bool:
-    return name == "details" and not any(
-        vars(c).keys() & {"details", "__getattr__"} for c in type(item).__mro__
-    )
-
-
 def _read_details(item, model: str) -> Any:
     try:
         import pydantic
@@ -156,6 +150,28 @@ def _read_details(item, model: str) -> Any:
             "details needs Pydantic 2.5 or later. Install it with: pip install 'TikTokApi[models]'"
         ) from error
     return getattr(models, model).from_raw_data(getattr(item, "as_dict", None))
+
+
+_Item = TypeVar("_Item")
+
+
+def _with_details(model: str) -> Callable[[type[_Item]], type[_Item]]:
+    def add_details(cls: Any) -> Any:
+        def __getattribute__(self, name):
+            try:
+                return super(cls, self).__getattribute__(name)
+            except AttributeError:
+                if name != "details" or any(
+                    vars(c).keys() & {"details", "__getattr__"}
+                    for c in type(self).__mro__
+                ):
+                    raise
+            return _read_details(self, model)
+
+        cls.__getattribute__ = __getattribute__
+        return cls
+
+    return add_details
 
 
 @dataclasses.dataclass

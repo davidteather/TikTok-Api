@@ -68,6 +68,21 @@ async def test_info_needs_data_from_tiktok(checks, value, result):
 
 
 @pytest.mark.asyncio
+async def test_info_names_typed_fields_tiktok_no_longer_fills(checks):
+    async def info():
+        pass
+
+    fields = {"title": "x", "album": None, "stats": {"video_count": None}}
+    details = SimpleNamespace(model_dump=lambda: fields)
+    item = SimpleNamespace(info=info, title="x", as_dict={}, details=details)
+
+    result = await checks._info(item, "title")
+
+    assert result == "ok: but details has no album, video_count"
+    assert verify_live.is_working(result)
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize(
     "item_id, prefix",
     [(verify_live.BUSY_VIDEO_ID, ""), ("1", "error: wrong item_id, ")],
