@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional
 
 from ..exceptions import InvalidResponseException
-from ..helpers import _get_data, _Pages, _read_details
+from ..helpers import _get_data, _Pages, _with_details
 
 if TYPE_CHECKING:
     from ..models import UserDetails
@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from .video import Video
 
 
+@_with_details("UserDetails")
 class User:
     """
     A TikTok User.
@@ -37,18 +38,6 @@ class User:
         details: UserDetails
         """The user's profile as typed fields, read from as_dict each time. Call info() first,
         because most or all of them are None before that. Needs ``pip install "TikTokApi[models]"``."""
-    else:
-
-        def __getattribute__(self, name):
-            try:
-                return super().__getattribute__(name)
-            except AttributeError:
-                if name != "details" or any(
-                    vars(c).keys() & {"details", "__getattr__"}
-                    for c in type(self).__mro__
-                ):
-                    raise
-            return _read_details(self, "UserDetails")
 
     def __init__(
         self,

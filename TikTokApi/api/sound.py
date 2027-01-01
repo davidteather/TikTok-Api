@@ -3,14 +3,16 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional
 
 from ..exceptions import InvalidResponseException
-from ..helpers import _get_data, _Pages
+from ..helpers import _get_data, _Pages, _with_details
 
 if TYPE_CHECKING:
+    from ..models import SoundDetails
     from ..tiktok import TikTokApi
     from .user import User
     from .video import Video
 
 
+@_with_details("SoundDetails")
 class Sound:
     """
     A TikTok Sound/Music/Song.
@@ -33,6 +35,11 @@ class Sound:
     """The duration of the song in seconds."""
     original: Optional[bool]
     """Whether the song is original or not."""
+
+    if TYPE_CHECKING:
+        details: SoundDetails
+        """The sound as typed fields, read from as_dict each time. Nothing is filled in for
+        a sound from api.sound() until info() is called. Needs ``pip install "TikTokApi[models]"``."""
 
     def __init__(self, id: Optional[str] = None, data: Optional[dict] = None):
         """

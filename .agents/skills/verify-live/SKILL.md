@@ -37,7 +37,7 @@ git worktree remove ../tiktok-api-release
 
 | Result | Meaning |
 | --- | --- |
-| `ok` | Exactly the number of items asked for |
+| `ok` | Exactly the number of items asked for. `but details has no` lists typed fields TikTok no longer fills, often because it renamed them. Fix the model |
 | `over` | More items than `count`, a bug in the library |
 | `short` | Fewer items than `count`. It can mean TikTok has no more, or refused with an error code. No items on one path only is a failure |
 | `empty` | TikTok sent an empty body. If only the library path is empty, the problem is signing. If both are, TikTok is refusing this request, this browser or this network |
