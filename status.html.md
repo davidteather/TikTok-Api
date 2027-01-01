@@ -1,4 +1,4 @@
-# Is TikTokApi working today?
+# Is TikTokApi working?
 
 Saved results from 2026-12-31 23:23 UTC, TikTokApi 7.5.0: 17 of 17 features working. Newer results may be at https://raw.githubusercontent.com/davidteather/TikTok-Api/status/latest.json
 

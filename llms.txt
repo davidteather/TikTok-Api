@@ -22,7 +22,7 @@
 ## Pages
 
 - [TikTokApi](index.html.md): TikTokApi is an unofficial Python library for reading public TikTok data. Install it and run your first script.
-- [Is TikTokApi working today?](status.html.md): Which TikTokApi features are working or not working in recent live checks, and what to do next.
+- [Is TikTokApi working?](status.html.md): Which TikTokApi features are working or not working in recent live checks, and what to do next.
 - [Install](install.html.md): Install TikTokApi and the browser it needs, with pip or Docker.
 - [Quick start](quickstart.html.md): Run your first TikTokApi script and understand each line.
 - [Get an ms_token](ms-token.html.md): What ms_token is, how to copy it from your browser and how to pass it to TikTokApi.

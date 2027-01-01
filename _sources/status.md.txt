@@ -4,7 +4,7 @@ myst:
     description: Which TikTokApi features are working or not working in recent live checks, and what to do next.
 ---
 
-# Is TikTokApi working today?
+# Is TikTokApi working?
 
 ```{status-page}
 ```
