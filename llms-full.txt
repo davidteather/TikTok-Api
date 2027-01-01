@@ -389,7 +389,7 @@ Here is [an example of a full video](https://gist.github.com/davidteather/7c3078
 
 ## Typed fields
 
-`user.details` and `sound.details` have the main fields with fixed names and types. Version 7.6.0 and earlier do not have them. They need Pydantic 2.5 or later, which this adds:
+`user.details`, `sound.details` and `hashtag.details` have the main fields with fixed names and types. Version 7.6.0 and earlier do not have them. They need Pydantic 2.5 or later, which this adds:
 
 ```sh
 pip install "TikTokApi[models]"
@@ -403,9 +403,9 @@ details = user.details
 print(details.nickname, details.verified, details.stats.follower_count)
 ```
 
-Call `info()` first. Before that, a video's author and sound have no counts, and nothing is filled in for a sound from `api.sound()` or a user from `api.user()`, a search or a comment.
+Call `info()` first. Before that, a video's author, sound and hashtags have no counts, and nothing is filled in for what you create with `api.user()`, `api.sound()` or `api.hashtag()`, or for a user from a search or a comment.
 
-Counts are numbers, so you don't need `int()`. A field is `None` if TikTok did not send it or changed it, and the rest still work. `details.stats` is always there, so reading a count from it is safe. `details.model_dump()` gives a plain dictionary. Only users and sounds have `details` so far.
+Counts are numbers, so you don't need `int()`. A field is `None` if TikTok did not send it or changed it, and the rest still work. `details.stats` is always there, so reading a count from it is safe. `details.model_dump()` gives a plain dictionary. Only users, sounds and hashtags have `details` so far.
 
 ## Save to a table
 
@@ -2049,6 +2049,13 @@ async for video in hashtag.videos():
     print(video.id)
 ```
 
+<a id="TikTokApi.api.hashtag.Hashtag.details"></a>
+
+#### details *: [HashtagDetails](api/hashtag.html.md#TikTokApi.models.HashtagDetails)*
+
+The hashtag as typed fields, read from as_dict each time. Nothing is filled in for
+a hashtag from api.hashtag() until info() is called. Needs `pip install "TikTokApi[models]"`.
+
 <a id="TikTokApi.api.hashtag.Hashtag.name"></a>
 
 #### name *: str | None*
@@ -2105,6 +2112,56 @@ Returns the videos TikTok lists for this hashtag. Some don't have it in the capt
 async for video in api.hashtag(name='cooking').videos():
     print(video.id)
 ```
+
+## Details
+
+[`Hashtag.details`](api/hashtag.html.md#TikTokApi.api.hashtag.Hashtag.details) gives you these. [Typed fields](reading-data.html.md#typed-fields) shows how to use them.
+
+<a id="TikTokApi.models.HashtagDetails"></a>
+
+### *class* HashtagDetails
+
+The fields of a hashtag.
+
+<a id="TikTokApi.models.HashtagDetails.id"></a>
+
+#### id *: str | None*
+
+<a id="TikTokApi.models.HashtagDetails.title"></a>
+
+#### title *: str | None*
+
+The name, without the #.
+
+<a id="TikTokApi.models.HashtagDetails.desc"></a>
+
+#### desc *: str | None*
+
+<a id="TikTokApi.models.HashtagDetails.stats"></a>
+
+#### stats *: [HashtagStats](api/hashtag.html.md#TikTokApi.models.HashtagStats)*
+
+Only filled after [`Hashtag.info()`](api/hashtag.html.md#TikTokApi.api.hashtag.Hashtag.info).
+
+<a id="TikTokApi.models.HashtagDetails.from_raw_data"></a>
+
+#### *classmethod* from_raw_data(data: Any) → Self
+
+Reads the data of an `as_dict`. It never raises for missing or unexpected fields.
+
+<a id="TikTokApi.models.HashtagStats"></a>
+
+### *class* HashtagStats
+
+The counts on a hashtag's page.
+
+<a id="TikTokApi.models.HashtagStats.video_count"></a>
+
+#### video_count *: int | None*
+
+<a id="TikTokApi.models.HashtagStats.view_count"></a>
+
+#### view_count *: int | None*
 
 
 # api/sound.html.md

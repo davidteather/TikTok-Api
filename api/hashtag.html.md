@@ -22,6 +22,13 @@ async for video in hashtag.videos():
     print(video.id)
 ```
 
+<a id="TikTokApi.api.hashtag.Hashtag.details"></a>
+
+#### details *: [HashtagDetails](#TikTokApi.models.HashtagDetails)*
+
+The hashtag as typed fields, read from as_dict each time. Nothing is filled in for
+a hashtag from api.hashtag() until info() is called. Needs `pip install "TikTokApi[models]"`.
+
 <a id="TikTokApi.api.hashtag.Hashtag.name"></a>
 
 #### name *: str | None*
@@ -78,3 +85,53 @@ Returns the videos TikTok lists for this hashtag. Some don't have it in the capt
 async for video in api.hashtag(name='cooking').videos():
     print(video.id)
 ```
+
+## Details
+
+[`Hashtag.details`](#TikTokApi.api.hashtag.Hashtag.details) gives you these. [Typed fields](../reading-data.html.md#typed-fields) shows how to use them.
+
+<a id="TikTokApi.models.HashtagDetails"></a>
+
+### *class* HashtagDetails
+
+The fields of a hashtag.
+
+<a id="TikTokApi.models.HashtagDetails.id"></a>
+
+#### id *: str | None*
+
+<a id="TikTokApi.models.HashtagDetails.title"></a>
+
+#### title *: str | None*
+
+The name, without the #.
+
+<a id="TikTokApi.models.HashtagDetails.desc"></a>
+
+#### desc *: str | None*
+
+<a id="TikTokApi.models.HashtagDetails.stats"></a>
+
+#### stats *: [HashtagStats](#TikTokApi.models.HashtagStats)*
+
+Only filled after [`Hashtag.info()`](#TikTokApi.api.hashtag.Hashtag.info).
+
+<a id="TikTokApi.models.HashtagDetails.from_raw_data"></a>
+
+#### *classmethod* from_raw_data(data: Any) → Self
+
+Reads the data of an `as_dict`. It never raises for missing or unexpected fields.
+
+<a id="TikTokApi.models.HashtagStats"></a>
+
+### *class* HashtagStats
+
+The counts on a hashtag's page.
+
+<a id="TikTokApi.models.HashtagStats.video_count"></a>
+
+#### video_count *: int | None*
+
+<a id="TikTokApi.models.HashtagStats.view_count"></a>
+
+#### view_count *: int | None*
