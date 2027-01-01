@@ -13,6 +13,7 @@ from requests.utils import select_proxy
 from .. import _secrets
 from ..exceptions import InvalidResponseException
 from ..helpers import (
+    _clean_proxy,
     _get_data,
     _httpx_proxy,
     _in_thread,
@@ -32,8 +33,9 @@ if TYPE_CHECKING:
 
 def _proxy_and_verify(session, kwargs):
     if kwargs.get("proxy") is not None:
-        return kwargs["proxy"], True
-    return getattr(session, "proxy", None), getattr(session, "_verify", True)
+        return _clean_proxy(kwargs["proxy"]), True
+    proxy = _clean_proxy(getattr(session, "proxy", None))
+    return proxy, getattr(session, "_verify", True)
 
 
 class Video:
@@ -123,7 +125,7 @@ class Video:
                 requests.get,
                 self.url,
                 headers=session.headers,
-                proxies=_requests_proxies(self.url, proxy),
+                proxies=_requests_proxies(proxy),
                 verify=verify,
             )
         if r.status_code != 200:
@@ -262,7 +264,7 @@ class Video:
 
             async def stream_bytes():
                 with _secrets.hiding_secrets(h, cookies, proxy):
-                    proxies = _requests_proxies(downloadAddr, proxy)
+                    proxies = _requests_proxies(proxy)
                     if (select_proxy(downloadAddr, proxies) or "").startswith("socks4"):
                         yield await self.bytes(
                             session_index=i, proxy=kwargs.get("proxy")
@@ -290,7 +292,7 @@ class Video:
                     downloadAddr,
                     headers=h,
                     cookies=cookies,
-                    proxies=_requests_proxies(downloadAddr, proxy),
+                    proxies=_requests_proxies(proxy),
                     verify=verify,
                 )
             return resp.content

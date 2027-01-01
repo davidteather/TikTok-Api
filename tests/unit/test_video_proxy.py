@@ -261,13 +261,36 @@ async def test_requests_in_a_thread_run_one_at_a_time_and_in_order(monkeypatch):
 @pytest.mark.parametrize("call", ["info", "bytes"])
 async def test_a_stuck_request_can_be_cancelled(proxy, call):
     proxy.release.clear()
+    too_late = threading.Timer(5, proxy.release.set)
+    too_late.start()
     api = make_api({"server": f"http://{proxy.address}"})
 
     with pytest.raises(asyncio.TimeoutError):
         await asyncio.wait_for(run(api, call), 0.3)
 
+    assert not proxy.release.is_set()
+    too_late.cancel()
     proxy.release.set()
     assert await run(api, call) in (VIDEO, PAGE)
+
+
+def test_a_stuck_request_does_not_keep_python_running(proxy):
+    proxy.release.clear()
+    script = f"""
+import asyncio
+from tests.unit.test_video_proxy import make_api, run
+
+work = run(make_api({{"server": "http://{proxy.address}"}}), "info")
+try:
+    asyncio.run(asyncio.wait_for(work, 0.3))
+except asyncio.TimeoutError:
+    print("stopped")
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script], capture_output=True, text=True, timeout=30
+    )
+
+    assert result.stdout.strip() == "stopped", result.stderr
 
 
 def test_video_requests_work_after_the_main_thread_finished(proxy):
@@ -403,10 +426,23 @@ async def test_proxy_errors_and_logs_hide_the_login(caplog, call, session_proxy)
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("call", CALLS)
-@pytest.mark.parametrize("login", ["", "made-up-user:made-up-password@"])
-async def test_a_socks_proxy_is_used(proxy, caplog, call, login):
+@pytest.mark.parametrize("scheme", ["http://", ""])
+async def test_proxy_errors_hide_the_proxy_address(call, scheme):
+    with pytest.raises(Exception) as error:  # noqa: B017
+        await run(make_api({"server": f"{scheme}made-up-host.invalid:1"}), call)
+
+    shown = "".join(traceback.format_exception(None, error.value, None))
+    assert "made-up" not in f"{shown} {error.value!r}"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", CALLS)
+@pytest.mark.parametrize(
+    "server", ["socks5://{}", "socks://{}", "socks5://made-up-user:made-up-password@{}"]
+)
+async def test_a_socks_proxy_is_used(proxy, caplog, call, server):
     caplog.set_level(logging.DEBUG)
-    api = make_api({"server": f"socks5://{login}{proxy.address}"})
+    api = make_api({"server": server.format(proxy.address)})
 
     assert await run(api, call) == {"url": "1", "info": VIDEO}.get(call, PAGE)
 
@@ -416,36 +452,13 @@ async def test_a_socks_proxy_is_used(proxy, caplog, call, login):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("call", CALLS)
-async def test_a_socks4_proxy_is_used(proxy, call):
-    api = make_api({"server": f"socks4://{proxy.address}"})
+@pytest.mark.parametrize("scheme, passed", [("socks4", False), ("SOCKS4", True)])
+async def test_a_socks4_proxy_is_used(proxy, call, scheme, passed):
+    socks4 = {"server": f"{scheme}://{proxy.address}"}
+    api = make_api(None if passed else socks4)
+    kwargs = {"proxy": socks4} if passed else {}
 
-    result = await run(api, call, url="http://127.0.0.1:9/@me/video/1")
+    result = await run(api, call, url="http://127.0.0.1:9/@me/video/1", **kwargs)
 
     assert result == {"url": "1", "info": VIDEO}.get(call, PAGE)
     assert len(proxy.requests) == 1
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("call", CALLS)
-@pytest.mark.parametrize(
-    "bypass, skips",
-    [
-        ("tiktok.invalid, 127.0.0.1", True),
-        (".0.0.1", True),
-        ("127.*", True),
-        ("0.0.1", False),
-        ("", False),
-        (None, False),
-    ],
-)
-async def test_bypassed_hosts_skip_the_session_proxy(proxy, call, bypass, skips):
-    api = make_api({"server": "http://127.0.0.1:9", "bypass": bypass})
-    work = run(api, call, url=f"http://{proxy.address}/@me/video/1")
-
-    if skips:
-        await work
-    else:
-        with pytest.raises((requests.exceptions.ProxyError, httpx.ConnectError)):
-            await work
-
-    assert len(proxy.requests) == skips

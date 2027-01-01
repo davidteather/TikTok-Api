@@ -7,9 +7,8 @@ import contextvars
 import dataclasses
 import random
 import threading
-from fnmatch import fnmatch
 from typing import Any, Iterator
-from urllib.parse import quote, urlparse
+from urllib.parse import quote
 from weakref import WeakValueDictionary
 
 import httpx
@@ -28,7 +27,7 @@ def extract_video_id_from_url(url, headers=None, proxy=None, verify=True):
         url=url,
         allow_redirects=True,
         headers=headers,
-        proxies=_requests_proxies(url, proxy),
+        proxies=_requests_proxies(proxy),
         timeout=10,
         verify=verify,
     ).url
@@ -57,33 +56,32 @@ async def _in_thread(function, *args, **kwargs):
         return await asyncio.wrap_future(future)
 
 
-def _proxy_for(url, proxy) -> dict[str, Any]:
+def _clean_proxy(proxy) -> dict[str, Any]:
     if isinstance(proxy, str):
-        return {"server": proxy}
-    for rule in ((proxy or {}).get("bypass") or "").lower().split(","):
-        rule = rule.strip()
-        pattern = f"*{rule}" if rule.startswith(".") else rule
-        if rule and fnmatch(urlparse(url).hostname or "", pattern):
-            return {}
-    return proxy or {}
-
-
-def _requests_proxies(url, proxy) -> dict[str, Any]:
-    proxy = _proxy_for(url, proxy)
-    server = (proxy.get("server") or "").strip()
+        proxy = {"server": proxy}
+    server = ((proxy or {}).get("server") or "").strip()
     if not server:
-        return proxy
+        return proxy or {}
     scheme, _, address = server.rpartition("://")
+    scheme = {"": "http", "socks": "socks5"}.get(scheme.lower(), scheme.lower())
+    return {**proxy, "server": f"{scheme}://{address}"}
+
+
+def _requests_proxies(proxy) -> dict[str, Any]:
+    proxy = _clean_proxy(proxy)
+    if not proxy.get("server"):
+        return proxy
+    scheme, _, address = proxy["server"].partition("://")
     login = [proxy.get("username") or "", proxy.get("password") or ""]
     if any(login):
         user, password = (quote(x.encode().decode("latin-1"), safe="") for x in login)
         address = f"{user}:{password}@{address.rpartition('@')[2]}"
-    scheme = {"": "http", "socks5": "socks5h"}.get(scheme.lower(), scheme)
-    return {"http": f"{scheme}://{address}", "https": f"{scheme}://{address}", **proxy}
+    server = f"{'socks5h' if scheme == 'socks5' else scheme}://{address}"
+    return {"http": server, "https": server}
 
 
 def _httpx_proxy(url, proxy):
-    proxy = {**get_environ_proxies(url), **_proxy_for(url, proxy)}
+    proxy = {**get_environ_proxies(url), **_clean_proxy(proxy)}
     server = (proxy.get("server") or select_proxy(url, proxy) or "").strip()
     if not server:
         return None
