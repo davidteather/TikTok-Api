@@ -29,7 +29,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-models = ["pydantic>=2.4.0,<3"]
+models = ["pydantic>=2.5.0,<3"]
 
 [project.urls]
 Homepage = "https://github.com/davidteather/TikTok-Api"
@@ -37,7 +37,7 @@ Documentation = "https://davidteather.github.io/TikTok-Api/"
 Issues = "https://github.com/davidteather/TikTok-Api/issues"
 
 [dependency-groups]
-dev = ["pydantic>=2.4.0,<3", "pytest", "pytest-asyncio", "ruff>=0.17.8", "ty>=1.5.0"]
+dev = ["pydantic>=2.5.0,<3", "pytest", "pytest-asyncio", "ruff>=0.17.8", "ty>=1.5.0"]
 docs = ["myst-parser", "shibuya", "sphinx", "sphinx-copybutton", "sphinx-llm", "sphinx-sitemap"]
 
 [tool.uv]

@@ -1,4 +1,4 @@
-"""Typed, read-only views of the data TikTok sent. They need Pydantic 2.4 or later, which ``pip install "TikTokApi[models]"`` adds."""
+"""Typed, read-only views of the data TikTok sent. They need Pydantic 2.5 or later, which ``pip install "TikTokApi[models]"`` adds."""
 
 from __future__ import annotations
 

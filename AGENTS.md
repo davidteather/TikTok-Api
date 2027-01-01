@@ -22,7 +22,7 @@ TikTok-Api is an unofficial Python wrapper for TikTok.com, published on PyPI as 
 | `TikTokApi/tiktok.py` | Sessions, request signing and `make_request` |
 | `TikTokApi/api/` | One class for each kind of object. They call `make_request`, except for video URLs, `Video.info()` and `Video.bytes()`, which connect outside the browser |
 | `TikTokApi/helpers.py` | URL, cookie and paging helpers |
-| `TikTokApi/models.py` | Pydantic models behind `details`. Pydantic is optional, so nothing else may import this file when `TikTokApi` is imported |
+| `TikTokApi/models.py` | Pydantic models behind `details`. Fields keep TikTok's names, in snake_case. Pydantic is optional, so nothing else may import this file when `TikTokApi` is imported |
 | `TikTokApi/_secrets.py` | Hides tokens, proxies, cookies and settings in errors and logs |
 | `TikTokApi/_bound.py` | Lets the classes each `TikTokApi()` makes for itself be copied and pickled. It must not import `tiktok.py`, or unclosed instances are never reported at exit |
 | `tests/unit/` | Offline tests that use canned responses |

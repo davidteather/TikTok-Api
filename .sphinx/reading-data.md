@@ -95,7 +95,7 @@ Here is [an example of a full video](https://gist.github.com/davidteather/7c3078
 (typed-fields)=
 ## Typed fields
 
-`user.details` has the main profile fields with fixed names and types. It needs Pydantic 2.4 or later, which this adds:
+`user.details` has the main profile fields with fixed names and types. Version 7.6.0 and earlier do not have it. It needs Pydantic 2.5 or later, which this adds:
 
 ```sh
 pip install "TikTokApi[models]"
@@ -108,6 +108,8 @@ await user.info()
 details = user.details
 print(details.nickname, details.verified, details.stats.follower_count)
 ```
+
+Call `info()` first. Before that, a video's author has no counts, and every field is `None` for a user from `api.user()`, a search or a comment.
 
 Counts are numbers, so you don't need `int()`. A field is `None` if TikTok did not send it or changed it, and the rest still work. `details.model_dump()` gives a plain dictionary. Only users have `details` so far.
 

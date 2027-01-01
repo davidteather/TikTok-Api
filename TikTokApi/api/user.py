@@ -35,8 +35,8 @@ class User:
 
     if TYPE_CHECKING:
         details: UserDetails
-        """The user's profile as typed fields, read from as_dict each time. Call info() first to
-        get all of them. Needs ``pip install "TikTokApi[models]"``."""
+        """The user's profile as typed fields, read from as_dict each time. Call info() first,
+        because most or all of them are None before that. Needs ``pip install "TikTokApi[models]"``."""
     else:
 
         def __getattr__(self, name):
@@ -44,7 +44,10 @@ class User:
             try:
                 if inherited:
                     return inherited(name)
-                return type(self).__getattribute__(self, name)
+                type(self).__getattribute__(self, name)
+                raise AttributeError(
+                    f"{type(self).__name__!r} object has no attribute {name!r}"
+                )
             except AttributeError:
                 if name != "details" or any(
                     name in vars(c) for c in type(self).__mro__

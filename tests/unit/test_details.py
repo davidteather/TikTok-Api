@@ -112,6 +112,8 @@ def test_incomplete_data_still_raises_key_error(missing):
 def test_details_cannot_be_changed():
     with pytest.raises(ValueError, match="frozen"):
         UserDetails().id = "1"
+    with pytest.raises(ValueError, match="frozen"):
+        del UserDetails().id
 
 
 def test_a_script_can_use_the_name_details_for_itself():
@@ -140,13 +142,20 @@ class LazyProperty:
 
 
 @pytest.mark.parametrize("decorator", [property, LazyProperty])
-def test_an_error_in_a_scripts_own_details_is_not_hidden(decorator):
-    class MyUser(User):
+@pytest.mark.parametrize("from_a_mixin", [False, True])
+def test_an_error_in_a_scripts_own_details_is_not_hidden(decorator, from_a_mixin):
+    class Mine:
         @decorator
         def details(self):
             return self.as_dict["userInfo"]
 
-    user = MyUser("therock")
+    class Inherits(User, Mine):
+        pass
+
+    class Defines(User):
+        details = vars(Mine)["details"]
+
+    user = (Inherits if from_a_mixin else Defines)("therock")
 
     with pytest.raises(AttributeError, match="'as_dict'"):
         _ = user.details
@@ -180,6 +189,19 @@ def test_other_missing_attributes_behave_as_before():
         _ = Broken("therock").broken
     assert MyUser("therock").nope == "fallback nope"
     assert MyUser("therock").details == "fallback details"
+
+
+def test_a_property_that_only_fails_once_still_fails():
+    class MyUser(User):
+        tried = False
+
+        @property
+        def followers(self):
+            if not self.tried:
+                self.tried = True
+                return self.as_dict["followers"]
+
+    assert getattr(MyUser("therock"), "followers", "missing") == "missing"
 
 
 @pytest.mark.parametrize("error", [AttributeError, PermissionError])
@@ -221,11 +243,11 @@ def test_details_without_pydantic(monkeypatch):
         _ = user.details
 
 
-@pytest.mark.parametrize("version", ["1.10.26", "2.0b3", "2.3.0"])
+@pytest.mark.parametrize("version", ["1.10.26", "2.0b3", "2.4.2"])
 def test_details_with_an_old_pydantic(monkeypatch, version):
     monkeypatch.setattr("pydantic.VERSION", version)
 
-    with pytest.raises(AttributeError, match="needs Pydantic 2.4 or later"):
+    with pytest.raises(AttributeError, match="needs Pydantic 2.5 or later"):
         _ = TikTokApi().user("therock").details
 
 
