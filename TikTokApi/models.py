@@ -69,3 +69,39 @@ class UserDetails(TikTokModel):
                 "stats": info.get("statsV2") or info.get("stats"),
             }
         return super().from_raw_data(data)
+
+
+class SoundStats(TikTokModel):
+    """The counts on a sound's page."""
+
+    video_count: Optional[int] = None
+
+
+class SoundDetails(TikTokModel):
+    """The fields of a sound."""
+
+    id: Optional[str] = None
+    title: Optional[str] = None
+    author_name: Optional[str] = None
+    album: Optional[str] = None
+    duration: Optional[int] = None
+    """The length in seconds."""
+    original: Optional[bool] = None
+    play_url: Optional[str] = None
+    cover_large: Optional[str] = None
+    stats: SoundStats = SoundStats()
+    """Only filled after :meth:`Sound.info() <TikTokApi.api.sound.Sound.info>`."""
+
+    @classmethod
+    def from_raw_data(cls, data: Any) -> Self:
+        data = data if isinstance(data, dict) else {}
+        info = data.get("musicInfo")
+        if not isinstance(info, dict):
+            info = {"music": data.get("music")}
+        music = info.get("music")
+        return super().from_raw_data(
+            {
+                **(music if isinstance(music, dict) else {}),
+                "stats": info.get("stats"),
+            }
+        )

@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional
 
 from ..exceptions import InvalidResponseException
-from ..helpers import _get_data, _Pages, _read_details
+from ..helpers import _can_read_details, _get_data, _Pages, _read_details
 
 if TYPE_CHECKING:
     from ..models import UserDetails
@@ -43,10 +43,7 @@ class User:
             try:
                 return super().__getattribute__(name)
             except AttributeError:
-                if name != "details" or any(
-                    vars(c).keys() & {"details", "__getattr__"}
-                    for c in type(self).__mro__
-                ):
+                if not _can_read_details(self, name):
                     raise
             return _read_details(self, "UserDetails")
 

@@ -138,6 +138,12 @@ def _get_data(response, key, found=0):
     return data
 
 
+def _can_read_details(item, name: str) -> bool:
+    return name == "details" and not any(
+        vars(c).keys() & {"details", "__getattr__"} for c in type(item).__mro__
+    )
+
+
 def _read_details(item, model: str) -> Any:
     try:
         import pydantic

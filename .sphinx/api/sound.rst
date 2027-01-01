@@ -12,3 +12,18 @@ Create one with ``api.sound(id="7016547803243022337")``. The ID is the number at
    :members:
    :undoc-members:
    :show-inheritance:
+
+Details
+-------
+
+:attr:`Sound.details <TikTokApi.api.sound.Sound.details>` gives you these. :ref:`typed-fields` shows how to use them.
+
+.. autoclass:: TikTokApi.models.SoundDetails()
+   :members:
+   :undoc-members:
+   :exclude-members: model_config
+
+.. autoclass:: TikTokApi.models.SoundStats()
+   :members:
+   :undoc-members:
+   :exclude-members: model_config
