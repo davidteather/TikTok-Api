@@ -123,7 +123,8 @@ class Checks:
             return "error: the response had no data"
         if details := getattr(item, "details", None):
             fields = details.model_dump()
-            fields.update(fields.pop("stats", {}))
+            stats = fields.pop("stats", {})
+            fields.update({f"stats.{name}": stats[name] for name in stats})
             if empty := [name for name, value in fields.items() if value is None]:
                 return f"ok: but details has no {', '.join(empty)}"
         return "ok"

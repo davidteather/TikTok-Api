@@ -33,6 +33,15 @@ class TikTokModel(BaseModel):
         return cls.model_validate(data if isinstance(data, dict) else {})
 
 
+def _flatten(info: Any, item: str) -> dict:
+    info = info if isinstance(info, dict) else {}
+    fields = info.get(item)
+    return {
+        **(fields if isinstance(fields, dict) else {}),
+        "stats": info.get("statsV2") or info.get("stats"),
+    }
+
+
 class UserStats(TikTokModel):
     """The counts on a user's profile."""
 
@@ -61,13 +70,8 @@ class UserDetails(TikTokModel):
 
     @classmethod
     def from_raw_data(cls, data: Any) -> Self:
-        info = data.get("userInfo") if isinstance(data, dict) else None
-        if isinstance(info, dict):
-            user = info.get("user")
-            data = {
-                **(user if isinstance(user, dict) else {}),
-                "stats": info.get("statsV2") or info.get("stats"),
-            }
+        if isinstance(data, dict) and "userInfo" in data:
+            data = _flatten(data["userInfo"], "user")
         return super().from_raw_data(data)
 
 
@@ -94,14 +98,33 @@ class SoundDetails(TikTokModel):
 
     @classmethod
     def from_raw_data(cls, data: Any) -> Self:
-        data = data if isinstance(data, dict) else {}
-        info = data.get("musicInfo")
-        if not isinstance(info, dict):
-            info = {"music": data.get("music")}
-        music = info.get("music")
-        return super().from_raw_data(
-            {
-                **(music if isinstance(music, dict) else {}),
-                "stats": info.get("stats"),
-            }
-        )
+        if isinstance(data, dict):
+            music = data.get("music")
+            data = _flatten(
+                {"music": music} if music else data.get("musicInfo"), "music"
+            )
+        return super().from_raw_data(data)
+
+
+class HashtagStats(TikTokModel):
+    """The counts on a hashtag's page."""
+
+    video_count: Optional[int] = None
+    view_count: Optional[int] = None
+
+
+class HashtagDetails(TikTokModel):
+    """The fields of a hashtag."""
+
+    id: Optional[str] = None
+    title: Optional[str] = None
+    """The name, without the #."""
+    desc: Optional[str] = None
+    stats: HashtagStats = HashtagStats()
+    """Only filled after :meth:`Hashtag.info() <TikTokApi.api.hashtag.Hashtag.info>`."""
+
+    @classmethod
+    def from_raw_data(cls, data: Any) -> Self:
+        if isinstance(data, dict) and "challengeInfo" in data:
+            data = _flatten(data["challengeInfo"], "challenge")
+        return super().from_raw_data(data)

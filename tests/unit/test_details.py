@@ -5,25 +5,69 @@ import dataclasses
 import pickle
 import subprocess
 import sys
+from typing import NamedTuple
 
 import pytest
 
 from TikTokApi import TikTokApi
+from TikTokApi.api.hashtag import Hashtag
 from TikTokApi.api.sound import Sound
 from TikTokApi.api.user import User
-from TikTokApi.models import SoundDetails, SoundStats, UserDetails, UserStats
+from TikTokApi.models import (
+    HashtagDetails,
+    HashtagStats,
+    SoundDetails,
+    SoundStats,
+    TikTokModel,
+    UserDetails,
+    UserStats,
+)
 
 from .conftest import load
 
+
+class Case(NamedTuple):
+    model: type[TikTokModel]
+    fixture: str
+    details: dict
+    older_names: dict
+
+
 ITEMS = {
-    User: (
+    User: Case(
         UserDetails,
         "user_info",
+        {
+            "id": "1015",
+            "sec_uid": "text17",
+            "unique_id": "text19",
+            "nickname": "text16",
+            "signature": "text18",
+            "verified": True,
+            "private_account": False,
+            "stats": {
+                "follower_count": 1005,
+                "following_count": 1006,
+                "heart_count": 1007,
+                "video_count": 1008,
+            },
+        },
         {"user_id": "id", "sec_uid": "sec_uid", "username": "unique_id"},
     ),
-    Sound: (
+    Sound: Case(
         SoundDetails,
         "sound_info",
+        {
+            "id": "1376",
+            "title": "text371",
+            "author_name": "text372",
+            "album": "text999",
+            "duration": 30,
+            "original": False,
+            "play_url": "https://example.com/377",
+            "cover_large": "https://example.com/373",
+            "stats": {"video_count": 7},
+        },
         {
             "id": "id",
             "title": "title",
@@ -32,6 +76,17 @@ ITEMS = {
             "play_url": "play_url",
             "cover_large": "cover_large",
         },
+    ),
+    Hashtag: Case(
+        HashtagDetails,
+        "hashtag_info",
+        {
+            "id": "1237",
+            "title": "text239",
+            "desc": "text236",
+            "stats": {"video_count": 1240, "view_count": 1241},
+        },
+        {"id": "id", "name": "title"},
     ),
 }
 
@@ -44,33 +99,20 @@ def item_class(request):
 @pytest.fixture
 def item(item_class):
     create = getattr(TikTokApi(), item_class.__name__.lower())
-    return create(data=load(ITEMS[item_class][1]))
+    return create(data=load(ITEMS[item_class].fixture))
 
 
 @pytest.mark.asyncio
-async def test_user_details_are_filled_by_info(api_with_fake_request):
+async def test_details_are_filled_by_info(api_with_fake_request, item_class):
     api, set_pages = api_with_fake_request
-    set_pages([load("user_info")])
-    user = api.user("therock")
-    assert user.details == UserDetails()
+    case = ITEMS[item_class]
+    set_pages([load(case.fixture)])
+    item = getattr(api, item_class.__name__.lower())("1")
+    assert item.details == case.model()
 
-    await user.info()
+    await item.info()
 
-    assert user.details.model_dump() == {
-        "id": "1015",
-        "sec_uid": "text17",
-        "unique_id": "text19",
-        "nickname": "text16",
-        "signature": "text18",
-        "verified": True,
-        "private_account": False,
-        "stats": {
-            "follower_count": 1005,
-            "following_count": 1006,
-            "heart_count": 1007,
-            "video_count": 1008,
-        },
-    }
+    assert item.details.model_dump() == case.details
 
 
 def test_user_details_from_a_video():
@@ -83,33 +125,9 @@ def test_user_details_from_a_video():
     assert details.stats == UserStats()
 
 
-@pytest.mark.asyncio
-async def test_sound_details_are_filled_by_info(api_with_fake_request):
-    api, set_pages = api_with_fake_request
-    raw = load("sound_info")
-    raw["musicInfo"]["music"].update(album="album", duration=30)
-    set_pages([raw])
-    sound = api.sound("1376")
-    assert sound.details == SoundDetails()
-
-    await sound.info()
-
-    assert sound.details.model_dump() == {
-        "id": "1376",
-        "title": "text371",
-        "author_name": "text372",
-        "album": "album",
-        "duration": 30,
-        "original": False,
-        "play_url": "https://example.com/377",
-        "cover_large": "https://example.com/373",
-        "stats": {"video_count": 7},
-    }
-
-
 def test_sound_details_from_a_video_leave_out_the_videos_stats():
     raw = load("user_videos")["itemList"][0]
-    raw["stats"] = {"videoCount": 5}
+    raw["stats"] = raw["statsV2"] = {"videoCount": 5}
 
     sound = TikTokApi().video(data=raw).sound
     details = sound.details
@@ -120,11 +138,31 @@ def test_sound_details_from_a_video_leave_out_the_videos_stats():
     assert details.stats == SoundStats()
 
 
-def test_stats_are_used_when_there_is_no_stats_v2():
-    raw = load("user_info")
-    del raw["userInfo"]["statsV2"]
+def test_hashtag_details_from_a_video():
+    raw = load("hashtag_videos")["itemList"][0]
 
-    assert UserDetails.from_raw_data(raw).stats.follower_count == 7
+    details = TikTokApi().video(data=raw).hashtags[0].details
+
+    assert details.title == raw["challenges"][0]["title"]
+    assert details.desc == raw["challenges"][0]["desc"]
+    assert details.stats == HashtagStats()
+
+
+def test_sound_details_and_older_attributes_prefer_the_same_music():
+    raw = load("sound_info")
+    raw["music"] = {"id": "2", "title": "other"}
+
+    sound = TikTokApi().sound(data=raw)
+
+    assert sound.details.id == sound.id == "2"
+
+
+def test_stats_are_used_when_there_is_no_stats_v2():
+    user, hashtag = load("user_info"), load("hashtag_info")
+    del user["userInfo"]["statsV2"], hashtag["challengeInfo"]["statsV2"]
+
+    assert UserDetails.from_raw_data(user).stats.follower_count == 7
+    assert HashtagDetails.from_raw_data(hashtag).stats.view_count == 7
 
 
 @pytest.mark.parametrize(
@@ -142,12 +180,15 @@ def test_stats_are_used_when_there_is_no_stats_v2():
         {"id": 10**5000},
         {"musicInfo": "text", "music": "text"},
         {"musicInfo": {"music": "text", "stats": 3}},
+        {"challengeInfo": "text"},
+        {"challengeInfo": {"challenge": "text", "statsV2": 3}},
         {"music": {"id": None, "title": ["text"], "duration": "text"}},
     ],
 )
 def test_unexpected_data_gives_none(raw):
     assert UserDetails.from_raw_data(raw) == UserDetails()
     assert SoundDetails.from_raw_data(raw) == SoundDetails()
+    assert HashtagDetails.from_raw_data(raw) == HashtagDetails()
 
 
 def test_one_bad_field_does_not_lose_the_others():
@@ -157,7 +198,7 @@ def test_one_bad_field_does_not_lose_the_others():
 
 
 def test_details_agree_with_the_older_attributes(item_class, item):
-    _, _, names = ITEMS[item_class]
+    names = ITEMS[item_class].older_names
     older = {name: getattr(item, name) for name in names}
 
     assert None not in older.values()
@@ -170,7 +211,7 @@ def test_details_do_not_change_the_item(item_class, item):
     details = item.details
 
     assert vars(item) == attributes
-    assert item.as_dict == load(ITEMS[item_class][1])
+    assert item.as_dict == load(ITEMS[item_class].fixture)
     for copied in (copy.deepcopy(item), pickle.loads(pickle.dumps(item))):
         assert copied.details == details
 
@@ -185,7 +226,7 @@ def test_incomplete_data_still_raises_key_error(missing):
 
 
 def test_details_cannot_be_changed(item_class):
-    details = ITEMS[item_class][0]()
+    details = ITEMS[item_class].model()
 
     with pytest.raises(ValueError, match="frozen"):
         details.id = "1"
@@ -278,6 +319,18 @@ def test_other_missing_attributes_behave_as_before(item_class):
     assert MyItem("1").details == "fallback details"
 
 
+def test_a_mixin_with_its_own_lookup_is_still_used(item_class):
+    class Mixin:
+        def __getattribute__(self, name):
+            return "mixed" if name == "extra" else super().__getattribute__(name)
+
+    class MyItem(item_class, Mixin):
+        pass
+
+    assert MyItem("1").extra == "mixed"
+    assert MyItem("1").details == ITEMS[item_class].model()
+
+
 def test_a_failing_property_runs_only_once(item_class):
     class MyItem(item_class):
         runs = 0
@@ -304,7 +357,7 @@ def test_a_script_that_blocks_special_names_still_works(error, item_class):
     item = MyItem("1")
 
     assert getattr(item, "as_dict", None) is None
-    assert item.details == ITEMS[item_class][0]()
+    assert item.details == ITEMS[item_class].model()
     with pytest.raises(error, match="__other__ is private"):
         _ = item.__other__
 
@@ -322,7 +375,7 @@ def test_a_script_that_hides_attributes_keeps_them_hidden(item_class):
 
     with pytest.raises(AttributeError, match="sec_uid is private"):
         _ = item.sec_uid
-    assert item.details == ITEMS[item_class][0]()
+    assert item.details == ITEMS[item_class].model()
 
 
 def test_details_without_pydantic(monkeypatch, item_class):
