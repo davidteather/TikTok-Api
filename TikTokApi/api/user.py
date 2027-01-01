@@ -40,9 +40,11 @@ class User:
     else:
 
         def __getattr__(self, name):
-            look_up = getattr(super(), "__getattr__", self.__getattribute__)
+            inherited = getattr(super(), "__getattr__", None)
             try:
-                return look_up(name)
+                if inherited:
+                    return inherited(name)
+                return type(self).__getattribute__(self, name)
             except AttributeError:
                 if name != "details" or hasattr(type(self), name):
                     raise

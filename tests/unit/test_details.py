@@ -173,6 +173,22 @@ def test_other_missing_attributes_behave_as_before():
     assert MyUser("therock").details == "fallback details"
 
 
+@pytest.mark.parametrize("error", [AttributeError, PermissionError])
+def test_a_script_that_blocks_special_names_still_works(error):
+    class MyUser(User):
+        def __getattribute__(self, name):
+            if name.startswith("__"):
+                raise error(f"{name} is private")
+            return super().__getattribute__(name)
+
+    user = MyUser("therock")
+
+    assert getattr(user, "as_dict", None) is None
+    assert user.details == UserDetails()
+    with pytest.raises(error, match="__other__ is private"):
+        _ = user.__other__
+
+
 def test_a_script_that_hides_attributes_keeps_them_hidden():
     class MyUser(User):
         def __getattribute__(self, name):
