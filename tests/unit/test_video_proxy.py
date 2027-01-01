@@ -6,10 +6,14 @@ import json
 import logging
 import threading
 import traceback
+import warnings
 from types import SimpleNamespace
+from unittest.mock import MagicMock, Mock
 
 import httpx
 import pytest
+import requests
+from urllib3.exceptions import InsecureRequestWarning
 
 from TikTokApi import TikTokApi
 
@@ -26,6 +30,7 @@ CALLS = ["url", "info", "bytes", "stream"]
 class LocalProxy:
     def __init__(self):
         self.requests: list[str] = []
+        self.logins: list[str] = []
         self.release = threading.Event()
         self.release.set()
         self.loop = asyncio.new_event_loop()
@@ -38,13 +43,21 @@ class LocalProxy:
 
     async def handle(self, reader, writer):
         first = await reader.readexactly(1)
-        if first == b"\x05":
+        if first == b"\x04":
+            await reader.readexactly(7)
+            await reader.readuntil(b"\x00")
+            writer.write(b"\x00\x5a" + bytes(6))
+            first = b""
+        elif first == b"\x05":
             methods = await reader.readexactly((await reader.readexactly(1))[0])
             writer.write(b"\x05" + methods[-1:])
             if methods[-1:] == b"\x02":
-                user = (await reader.readexactly(2))[1]
-                password = (await reader.readexactly(user + 1))[-1]
-                await reader.readexactly(password)
+                await reader.readexactly(1)
+                user, password = [
+                    await reader.readexactly((await reader.readexactly(1))[0])
+                    for _ in range(2)
+                ]
+                self.logins.append(f"{user.decode()}:{password.decode()}")
                 writer.write(b"\x01\x00")
             host = (await reader.readexactly(5))[4]
             await reader.readexactly(host + 2)
@@ -132,6 +145,28 @@ async def test_video_requests_use_the_session_proxy_and_login(proxy, call, serve
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("call", CALLS)
+async def test_the_username_and_password_replace_a_login_in_the_address(proxy, call):
+    await run(make_api({"server": f"http://old:login@{proxy.address}", **LOGIN}), call)
+
+    [request] = proxy.requests
+    login = base64.b64encode(b"made-up-user:made-up:p@ss/word").decode()
+    assert f"proxy-authorization: basic {login}".lower() in request.lower()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", CALLS)
+async def test_a_proxy_login_can_have_any_characters(proxy, call):
+    login = {"username": "us\u00e9r", "password": "\u043f@:/%41"}
+
+    await run(make_api({"server": f"http://{proxy.address}", **login}), call)
+
+    [request] = proxy.requests
+    sent = base64.b64encode("us\u00e9r:\u043f@:/%41".encode()).decode()
+    assert f"proxy-authorization: basic {sent}".lower() in request.lower()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", CALLS)
 async def test_video_requests_work_with_a_proxy_that_has_no_login(proxy, call):
     await run(make_api({"server": f"http://{proxy.address}"}), call)
 
@@ -141,10 +176,15 @@ async def test_video_requests_work_with_a_proxy_that_has_no_login(proxy, call):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("call", CALLS)
-async def test_a_proxy_passed_to_the_call_replaces_the_session_proxy(proxy, call):
+@pytest.mark.parametrize(
+    "make_proxy", [str, lambda url: {"http": url}, lambda url: {"server": url}]
+)
+async def test_a_proxy_passed_to_the_call_replaces_the_session_proxy(
+    proxy, call, make_proxy
+):
     api = make_api({"server": "http://127.0.0.1:9"})
 
-    await run(api, call, proxy={"http": f"http://made-up:p%40ss@{proxy.address}"})
+    await run(api, call, proxy=make_proxy(f"http://made-up:p%40ss@{proxy.address}"))
 
     [request] = proxy.requests
     login = base64.b64encode(b"made-up:p@ss").decode()
@@ -170,8 +210,10 @@ async def test_environment_proxies_work_without_a_session_proxy(
     monkeypatch.delenv("http_proxy", raising=False)
     monkeypatch.delenv("no_proxy", raising=False)
     monkeypatch.setenv("HTTP_PROXY", f"http://{proxy.address}")
-    monkeypatch.setenv("ALL_PROXY", "socks://127.0.0.1:9")
-    monkeypatch.setenv("NO_PROXY", "localhost,fd00::/8")
+    monkeypatch.setenv("NO_PROXY", "localhost")
+    if call != "stream":
+        monkeypatch.setenv("ALL_PROXY", "socks://127.0.0.1:9")
+        monkeypatch.setenv("NO_PROXY", "localhost,fd00::/8")
 
     await run(make_api(None), call)
 
@@ -190,13 +232,24 @@ async def test_an_empty_proxy_skips_the_session_proxy(proxy, call):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("call", ["info", "bytes", "stream"])
-async def test_other_tasks_run_while_a_video_request_waits(proxy, call):
+@pytest.mark.parametrize("call", ["info", "bytes"])
+async def test_requests_in_background_tasks_finish_before_the_program_ends(proxy, call):
+    api = make_api({"server": f"http://{proxy.address}"})
+    tasks = [asyncio.create_task(run(api, call)) for _ in range(3)]
+
+    for _ in range(3):
+        await asyncio.sleep(0)
+
+    assert [task.done() for task in tasks] == [True] * 3
+
+
+@pytest.mark.asyncio
+async def test_other_tasks_run_while_a_video_is_streamed(proxy):
     proxy.release.clear()
     too_late = threading.Timer(5, proxy.release.set)
     too_late.start()
     task = asyncio.create_task(
-        run(make_api({"server": f"http://{proxy.address}"}), call)
+        run(make_api({"server": f"http://{proxy.address}"}), "stream")
     )
 
     async def answer():
@@ -211,8 +264,197 @@ async def test_other_tasks_run_while_a_video_request_waits(proxy, call):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("call", ["info", "bytes", "stream"])
-async def test_a_silent_server_times_out(call, monkeypatch):
+@pytest.mark.parametrize(
+    "url, session_proxy, error, stream_error",
+    [
+        (
+            "http://127.0.0.1:9/",
+            None,
+            requests.exceptions.ConnectionError,
+            httpx.ConnectError,
+        ),
+        (
+            URL,
+            {"server": "http://127.0.0.1:9"},
+            requests.exceptions.ProxyError,
+            httpx.ConnectError,
+        ),
+        (
+            "tiktok.invalid",
+            None,
+            requests.exceptions.MissingSchema,
+            ValueError,
+        ),
+    ],
+)
+@pytest.mark.parametrize("call", CALLS)
+async def test_network_errors_keep_their_types(
+    call, url, session_proxy, error, stream_error
+):
+    with pytest.raises(stream_error if call == "stream" else error):
+        await run(make_api(session_proxy), call, url=url)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", ["url", "info", "bytes"])
+@pytest.mark.parametrize("name", ["REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE"])
+async def test_certificates_from_the_environment_are_used(monkeypatch, call, name):
+    monkeypatch.delenv("REQUESTS_CA_BUNDLE", raising=False)
+    monkeypatch.setenv(name, "/missing/certificates.pem")
+
+    with pytest.raises(OSError, match=r"missing/certificates\.pem"):
+        await run(make_api(None), call, url="https://127.0.0.1:9/")
+
+
+LIMITS = pytest.mark.parametrize(
+    "session_proxy, ignores, kwargs, verify, timeout",
+    [
+        (None, False, {}, True, None),
+        ({"server": "http://127.0.0.1:9"}, False, {}, True, (30, 60)),
+        ({"server": "http://127.0.0.1:9"}, True, {}, False, (30, 60)),
+        ({"server": "http://127.0.0.1:9"}, Mock(), {}, True, (30, 60)),
+        ({"server": "http://127.0.0.1:9"}, True, {"proxy": {}}, True, None),
+        (None, False, {"proxy": {"http": "http://127.0.0.1:9"}}, True, None),
+    ],
+)
+
+
+@pytest.mark.asyncio
+@LIMITS
+@pytest.mark.parametrize("call", ["url", "info", "bytes"])
+async def test_ignored_https_errors_and_time_limits(
+    monkeypatch, call, session_proxy, ignores, kwargs, verify, timeout
+):
+    sent = []
+
+    def send(adapter, request, **options):
+        sent.append((options["verify"], options["timeout"]))
+        raise requests.exceptions.ConnectionError
+
+    monkeypatch.delenv("REQUESTS_CA_BUNDLE", raising=False)
+    monkeypatch.delenv("CURL_CA_BUNDLE", raising=False)
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
+    api = make_api(session_proxy)
+    api.sessions[0]._ignore_https_errors = ignores
+
+    with pytest.raises(requests.exceptions.ConnectionError):
+        await run(api, call, **kwargs)
+
+    assert sent == [(verify, 10 if call == "url" else timeout)]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", ["url", "info", "bytes"])
+@pytest.mark.parametrize("kwargs, shown", [({}, 0), ({"proxy": {}}, 1)])
+async def test_ignored_https_errors_print_no_warning(monkeypatch, call, kwargs, shown):
+    def send(adapter, request, **options):
+        warnings.warn("made to host made-up", InsecureRequestWarning, stacklevel=2)
+        raise requests.exceptions.ConnectionError
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
+    api = make_api({"server": "http://127.0.0.1:9"})
+    api.sessions[0]._ignore_https_errors = True
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        with pytest.raises(requests.exceptions.ConnectionError):
+            await run(api, call, **kwargs)
+
+    assert [item.category for item in caught] == [InsecureRequestWarning] * shown
+
+
+@pytest.mark.asyncio
+@LIMITS
+async def test_a_stream_gets_its_own_transport_only_with_a_proxy(
+    monkeypatch, session_proxy, ignores, kwargs, verify, timeout
+):
+    clients = []
+
+    def client(**options):
+        clients.append((options["transport"], options["timeout"]))
+        raise httpx.ConnectError("")
+
+    monkeypatch.setattr(httpx, "AsyncHTTPTransport", lambda **options: options)
+    monkeypatch.setattr(httpx, "AsyncClient", client)
+    api = make_api(session_proxy)
+    api.sessions[0]._ignore_https_errors = ignores
+
+    with pytest.raises(httpx.ConnectError):
+        await run(api, "stream", **kwargs)
+
+    [(transport, limit)] = clients
+    assert limit == 30
+    if (session_proxy and not kwargs) or kwargs.get("proxy"):
+        assert transport["verify"] is verify
+        assert transport["proxy"].url == "http://127.0.0.1:9"
+    else:
+        assert transport is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("session", [Mock, MagicMock])
+async def test_a_video_is_streamed_with_a_mocked_session(proxy, session):
+    api = make_api(None)
+    api.sessions = [session(headers={}, _died=False)]
+
+    assert await run(api, "stream", url=f"http://{proxy.address}/") == PAGE
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", ["info", "bytes"])
+@pytest.mark.parametrize("scheme", ["http", "https"])
+async def test_a_proxy_that_never_answers_raises_an_error(
+    monkeypatch, proxy, call, scheme
+):
+    send = requests.adapters.HTTPAdapter.send
+
+    def send_sooner(adapter, request, timeout=None, **options):
+        sooner = tuple(seconds / 200 for seconds in timeout)
+        return send(adapter, request, timeout=sooner, **options)
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send_sooner)
+    proxy.release.clear()
+    api = make_api({"server": f"http://{proxy.address}"})
+
+    with pytest.raises((requests.exceptions.Timeout, requests.exceptions.ProxyError)):
+        await run(api, call, url=f"{scheme}://tiktok.invalid/@me/video/1")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "call, options",
+    [
+        ("url", {"url", "allow_redirects", "headers", "proxies", "timeout"}),
+        ("info", {"headers", "proxies"}),
+        ("bytes", {"headers", "cookies"}),
+    ],
+)
+@pytest.mark.parametrize("session", [None, Mock, MagicMock])
+async def test_a_call_without_a_proxy_passes_the_same_options_as_7_5_0(
+    monkeypatch, call, options, session
+):
+    sent = []
+
+    def send(*args, **kwargs):
+        sent.append((len(args), set(kwargs)))
+        return SimpleNamespace(
+            url=URL, status_code=200, text=PAGE.decode(), content=PAGE, cookies=[]
+        )
+
+    monkeypatch.setattr(requests, "get", send)
+    monkeypatch.setattr(requests, "head", send)
+    api = make_api(None)
+    api.set_session_cookies = lambda session, cookies: asyncio.sleep(0)
+    if session:
+        api.sessions = [session(headers={}, _died=False)]
+
+    await run(api, call)
+
+    assert sent == [(0 if call == "url" else 1, options)]
+
+
+@pytest.mark.asyncio
+async def test_a_silent_stream_times_out(monkeypatch):
     timeouts = []
 
     async def handle(transport, request):
@@ -222,7 +464,7 @@ async def test_a_silent_server_times_out(call, monkeypatch):
     monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", handle)
 
     with pytest.raises(httpx.ReadTimeout):
-        await run(make_api(None), call)
+        await run(make_api(None), "stream")
 
     assert timeouts == [30]
 
@@ -249,12 +491,73 @@ async def test_proxy_errors_and_logs_hide_the_login(caplog, call, session_proxy)
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("login", ["", "made-up-user:made-up-password@"])
-async def test_a_socks_proxy_is_used(proxy, caplog, login):
-    caplog.set_level(logging.DEBUG)
-    api = make_api({"http": f"socks5://{login}{proxy.address}"})
+@pytest.mark.parametrize("call", CALLS)
+@pytest.mark.parametrize(
+    "server, address",
+    [
+        ("http://made-up-host.invalid:1", "made-up"),
+        ("made-up-host.invalid:1", "made-up"),
+        ("http://[::ffff:127.0.0.1]:9", "::ffff"),
+        ("socks5://[::ffff:127.0.0.1]:9", "::ffff"),
+        ("http://ma\u00dfe-up.invalid:1", "xn--"),
+        ("http://LOCALHOST.:9", "localhost"),
+    ],
+)
+async def test_proxy_errors_hide_the_proxy_address(call, server, address):
+    with pytest.raises(Exception) as error:  # noqa: B017
+        await run(make_api({"server": server}), call)
 
-    assert await run(api, "info") == VIDEO
+    shown = "".join(traceback.format_exception(None, error.value, None))
+    assert address not in f"{shown} {error.value!r}"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", CALLS)
+@pytest.mark.parametrize(
+    "server", ["socks5://{}", "socks://{}", "socks5://made-up-user:made-up-password@{}"]
+)
+async def test_a_socks_proxy_is_used(proxy, caplog, call, server):
+    caplog.set_level(logging.DEBUG)
+    api = make_api({"server": server.format(proxy.address)})
+
+    assert await run(api, call) == {"url": "1", "info": VIDEO}.get(call, PAGE)
 
     assert len(proxy.requests) == 1
     assert "made-up" not in caplog.text
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", CALLS)
+@pytest.mark.parametrize("source", ["session", "call", "environment"])
+async def test_a_socks_login_goes_only_to_the_proxy(monkeypatch, proxy, call, source):
+    login = {"username": "us\u00e9r", "password": "\u043f@:/%41"}
+    scheme = "socks5" if call == "stream" else "socks5h"
+    server = f"{scheme}://us%C3%A9r:%D0%BF%40%3A%2F%2541@{proxy.address}"
+    api = make_api(None)
+    kwargs = {}
+    if source == "session":
+        api = make_api({"server": f"socks5://{proxy.address}", **login})
+    elif source == "call":
+        kwargs = {"proxy": {"http": server.replace("socks", "SOCKS")}}
+    else:
+        monkeypatch.delenv("NO_PROXY")
+        monkeypatch.setenv("http_proxy", server)
+
+    await run(api, call, url="http://vm.tiktok.invalid/short", **kwargs)
+
+    assert proxy.logins == ["us\u00e9r:\u043f@:/%41"] * 2
+    assert "proxy-authorization" not in "".join(proxy.requests).lower()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", CALLS)
+@pytest.mark.parametrize("scheme, passed", [("socks4", False), ("SOCKS4", True)])
+async def test_a_socks4_proxy_is_used(proxy, call, scheme, passed):
+    socks4 = {"server": f"{scheme}://{proxy.address}"}
+    api = make_api(None if passed else socks4)
+    kwargs = {"proxy": socks4} if passed else {}
+
+    result = await run(api, call, url="http://127.0.0.1:9/@me/video/1", **kwargs)
+
+    assert result == {"url": "1", "info": VIDEO}.get(call, PAGE)
+    assert len(proxy.requests) == 1

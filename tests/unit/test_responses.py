@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib
 import logging
 from datetime import datetime
 
@@ -19,6 +20,12 @@ VIDEO_LISTS = {
     "trending_videos": lambda api: api.trending.videos(count=2),
     "video_related_videos": lambda api: api.video(id="1").related_videos(count=2),
 }
+
+
+@pytest.mark.parametrize("module", ["comment", "search", "trending"])
+def test_the_exception_can_still_be_imported_from_these_modules(module):
+    imported = importlib.import_module(f"TikTokApi.api.{module}")
+    assert imported.InvalidResponseException is InvalidResponseException
 
 
 def user_fields(user):

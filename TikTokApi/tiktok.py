@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import dataclasses
+import datetime
 import json
 import logging
 import random
@@ -53,6 +54,9 @@ class TikTokPlaywrightSession:
     base_url: str = "https://www.tiktok.com"
     is_valid: bool = True
     _died: bool = dataclasses.field(
+        default=False, init=False, repr=False, compare=False
+    )
+    _ignore_https_errors: bool = dataclasses.field(
         default=False, init=False, repr=False, compare=False
     )
     _secrets: Callable[[], tuple] = dataclasses.field(
@@ -511,7 +515,7 @@ class TikTokApi:
         try:
             """Create a TikTokPlaywrightSession"""
             if ms_token is not None:
-                cookies = {**(cookies or {}), "msToken": ms_token}
+                cookies = dict((cookies or {}).items(), msToken=ms_token)
 
             if self._proxy_provider is not None:
                 proxy_obj = self._proxy_provider.get_proxy(self._proxy_algorithm)
@@ -545,10 +549,15 @@ class TikTokApi:
 
             if page_factory:
                 page = await page_factory(context)
-                page.set_default_navigation_timeout(timeout)
             else:
                 page = await context.new_page()
-                page.set_default_navigation_timeout(timeout)
+                limit = timeout
+                if isinstance(timeout, datetime.timedelta):
+                    limit = timeout / datetime.timedelta(milliseconds=1)
+                if browser_context_factory is None and (
+                    limit == 0 or 30000 < (limit or 0) < 2**31
+                ):
+                    page.set_default_navigation_timeout(float(limit))
                 await stealth_async(page)
                 await _apply_suppression(page)
                 _ = await page.goto(url)
@@ -567,6 +576,8 @@ class TikTokApi:
 
             if page_factory:
                 await _apply_suppression(page)
+
+            page.set_default_navigation_timeout(timeout)
 
             # by doing this, we are simulate scroll event using mouse to `avoid` bot detection
             x, y = random.randint(0, 50), random.randint(0, 50)
@@ -599,6 +610,9 @@ class TikTokApi:
             )
             session._secrets = secrets
             session._callers_context = browser_context_factory is not None
+            session._ignore_https_errors = bool(
+                proxy and (context_options or {}).get("ignore_https_errors")
+            )
             session._watch()
 
             if ms_token is None:
@@ -750,6 +764,8 @@ class TikTokApi:
                 self.browser = await browser_context_factory(playwright)
             elif browser == "chromium":
                 context_options = context_options or {}
+                if "--ignore-certificate-errors" in (override_browser_args or []):
+                    context_options = {"ignore_https_errors": True, **context_options}
                 hide_headless = headless and "user_agent" not in context_options
                 if headless and override_browser_args is None:
                     override_browser_args = ["--headless=new"]

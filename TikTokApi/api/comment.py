@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional
 
+from TikTokApi.exceptions import InvalidResponseException as InvalidResponseException
 from TikTokApi.helpers import _Pages
 
 if TYPE_CHECKING:
