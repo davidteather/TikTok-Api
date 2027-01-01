@@ -36,6 +36,24 @@ async def test_video_id_from_url():
 
 
 @pytest.mark.asyncio
+async def test_video_from_a_url_that_redirects():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+            headless=headless,
+        )
+
+        video = await api.video.from_url(
+            "https://m.tiktok.com/v/7074717081563942186.html"
+        )
+
+        assert video.id == "7074717081563942186"
+
+
+@pytest.mark.asyncio
 async def test_video_info():
     api = TikTokApi()
     async with api:

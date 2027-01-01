@@ -5,7 +5,8 @@ import dataclasses
 import pickle
 import subprocess
 import sys
-from typing import NamedTuple
+from datetime import datetime, timezone
+from typing import Callable, NamedTuple
 
 import pytest
 
@@ -13,6 +14,7 @@ from TikTokApi import TikTokApi
 from TikTokApi.api.hashtag import Hashtag
 from TikTokApi.api.sound import Sound
 from TikTokApi.api.user import User
+from TikTokApi.api.video import Video
 from TikTokApi.models import (
     HashtagDetails,
     HashtagStats,
@@ -21,6 +23,7 @@ from TikTokApi.models import (
     TikTokModel,
     UserDetails,
     UserStats,
+    VideoDetails,
 )
 
 from .conftest import load
@@ -28,7 +31,7 @@ from .conftest import load
 
 class Case(NamedTuple):
     model: type[TikTokModel]
-    fixture: str
+    raw: Callable[[], dict]
     details: dict
     older_names: dict
 
@@ -36,7 +39,7 @@ class Case(NamedTuple):
 ITEMS = {
     User: Case(
         UserDetails,
-        "user_info",
+        lambda: load("user_info"),
         {
             "id": "1015",
             "sec_uid": "text17",
@@ -56,7 +59,7 @@ ITEMS = {
     ),
     Sound: Case(
         SoundDetails,
-        "sound_info",
+        lambda: load("sound_info"),
         {
             "id": "1376",
             "title": "text371",
@@ -79,7 +82,7 @@ ITEMS = {
     ),
     Hashtag: Case(
         HashtagDetails,
-        "hashtag_info",
+        lambda: load("hashtag_info"),
         {
             "id": "1237",
             "title": "text239",
@@ -87,6 +90,24 @@ ITEMS = {
             "stats": {"video_count": 1240, "view_count": 1241},
         },
         {"id": "id", "name": "title"},
+    ),
+    Video: Case(
+        VideoDetails,
+        lambda: load("user_videos")["itemList"][0],
+        {
+            "id": "1040",
+            "desc": "text36",
+            "create_time": datetime(2023, 11, 14, 22, 13, 20, tzinfo=timezone.utc),
+            "stats": {
+                "play_count": 1051,
+                "digg_count": 1050,
+                "comment_count": 1049,
+                "share_count": 1052,
+                "collect_count": 1048,
+                "repost_count": 1004,
+            },
+        },
+        {"id": "id"},
     ),
 }
 
@@ -99,20 +120,24 @@ def item_class(request):
 @pytest.fixture
 def item(item_class):
     create = getattr(TikTokApi(), item_class.__name__.lower())
-    return create(data=load(ITEMS[item_class].fixture))
+    return create(data=ITEMS[item_class].raw())
+
+
+def test_details_have_every_field(item_class, item):
+    assert item.details.model_dump() == ITEMS[item_class].details
 
 
 @pytest.mark.asyncio
-async def test_details_are_filled_by_info(api_with_fake_request, item_class):
+@pytest.mark.parametrize("item_class", [User, Sound, Hashtag])
+async def test_details_are_filled_by_info(api_with_fake_request, item_class, item):
     api, set_pages = api_with_fake_request
-    case = ITEMS[item_class]
-    set_pages([load(case.fixture)])
-    item = getattr(api, item_class.__name__.lower())("1")
-    assert item.details == case.model()
+    set_pages([ITEMS[item_class].raw()])
+    created = getattr(api, item_class.__name__.lower())("1")
+    assert created.details == ITEMS[item_class].model()
 
-    await item.info()
+    await created.info()
 
-    assert item.details.model_dump() == case.details
+    assert created.details == item.details
 
 
 def test_user_details_from_a_video():
@@ -148,6 +173,16 @@ def test_hashtag_details_from_a_video():
     assert details.stats == HashtagStats()
 
 
+def test_video_details_are_the_same_moment_as_the_older_create_time():
+    raw = load("user_videos")["itemList"][0]
+    raw["createTime"] = str(raw["createTime"])
+
+    video = TikTokApi().video(data=raw)
+
+    assert video.details.create_time.tzinfo == timezone.utc
+    assert video.details.create_time.timestamp() == video.create_time.timestamp()
+
+
 def test_sound_details_and_older_attributes_prefer_the_same_music():
     raw = load("sound_info")
     raw["music"] = {"id": "2", "title": "other"}
@@ -158,11 +193,13 @@ def test_sound_details_and_older_attributes_prefer_the_same_music():
 
 
 def test_stats_are_used_when_there_is_no_stats_v2():
-    user, hashtag = load("user_info"), load("hashtag_info")
+    user, hashtag, video = (ITEMS[c].raw() for c in (User, Hashtag, Video))
     del user["userInfo"]["statsV2"], hashtag["challengeInfo"]["statsV2"]
+    del video["statsV2"]
 
     assert UserDetails.from_raw_data(user).stats.follower_count == 7
     assert HashtagDetails.from_raw_data(hashtag).stats.view_count == 7
+    assert VideoDetails.from_raw_data(video).stats.play_count == 7
 
 
 @pytest.mark.parametrize(
@@ -182,6 +219,8 @@ def test_stats_are_used_when_there_is_no_stats_v2():
         {"musicInfo": {"music": "text", "stats": 3}},
         {"challengeInfo": "text"},
         {"challengeInfo": {"challenge": "text", "statsV2": 3}},
+        {"createTime": "text", "desc": ["text"], "statsV2": "text"},
+        {"createTime": 10**30, "statsV2": {"playCount": "1.2M"}},
         {"music": {"id": None, "title": ["text"], "duration": "text"}},
     ],
 )
@@ -189,6 +228,7 @@ def test_unexpected_data_gives_none(raw):
     assert UserDetails.from_raw_data(raw) == UserDetails()
     assert SoundDetails.from_raw_data(raw) == SoundDetails()
     assert HashtagDetails.from_raw_data(raw) == HashtagDetails()
+    assert VideoDetails.from_raw_data(raw) == VideoDetails()
 
 
 def test_one_bad_field_does_not_lose_the_others():
@@ -211,7 +251,7 @@ def test_details_do_not_change_the_item(item_class, item):
     details = item.details
 
     assert vars(item) == attributes
-    assert item.as_dict == load(ITEMS[item_class].fixture)
+    assert item.as_dict == ITEMS[item_class].raw()
     for copied in (copy.deepcopy(item), pickle.loads(pickle.dumps(item))):
         assert copied.details == details
 

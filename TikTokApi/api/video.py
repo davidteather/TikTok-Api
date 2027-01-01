@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import builtins
 import json
 from collections.abc import Mapping
@@ -21,11 +22,13 @@ from ..helpers import (
     _Pages,
     _request_options,
     _socks_session,
+    _with_details,
     extract_video_id_from_url,
     requests_cookie_to_playwright_cookie,
 )
 
 if TYPE_CHECKING:
+    from ..models import VideoDetails
     from ..tiktok import TikTokApi
     from .comment import Comment
     from .hashtag import Hashtag
@@ -43,6 +46,7 @@ def _get_proxy_and_limit(session, kwargs):
     return proxy, {"timeout": (30, 60)} if proxy.get("server") else {}
 
 
+@_with_details("VideoDetails")
 class Video:
     """
     A TikTok Video class
@@ -72,6 +76,11 @@ class Video:
     as_dict: dict
     """The raw data associated with this Video."""
 
+    if TYPE_CHECKING:
+        details: VideoDetails
+        """The video as typed fields, read from as_dict each time. Nothing is filled in for a
+        video from api.video() until info() is called. Needs ``pip install "TikTokApi[models]"``."""
+
     def __init__(
         self,
         id: Optional[str] = None,
@@ -100,6 +109,20 @@ class Video:
 
         if getattr(self, "id", None) is None:
             raise TypeError("You must provide id or url parameter.")
+
+    @classmethod
+    async def from_url(cls, url: str, **kwargs) -> Video:
+        """
+        Creates a video from its URL, like ``api.video(url=...)``, without holding up your other
+        tasks while it looks up the ID. Short links such as ``https://vm.tiktok.com/...`` work too.
+
+        Example:
+            .. code-block:: python
+
+                video = await api.video.from_url('https://www.tiktok.com/@davidteathercodes/video/7074717081563942186')
+                await video.info()
+        """
+        return await asyncio.to_thread(cls, url=url, **kwargs)
 
     async def info(self, **kwargs) -> dict:
         """

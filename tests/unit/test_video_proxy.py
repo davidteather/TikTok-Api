@@ -25,7 +25,7 @@ PAGE = (
     f"{json.dumps({'ItemModule': {'1': VIDEO}})}</script>"
 ).encode()
 URL = "http://tiktok.invalid/@me/video/1"
-CALLS = ["url", "info", "bytes", "stream"]
+CALLS = ["url", "from_url", "info", "bytes", "stream"]
 
 
 class LocalProxy:
@@ -115,6 +115,8 @@ def make_api(session_proxy):
 async def run(api, call, url=URL, **kwargs):
     if call == "url":
         return api.video(url=url, **kwargs).id
+    if call == "from_url":
+        return (await api.video.from_url(url, **kwargs)).id
     video = api.video(id="1")
     video.url = url
     video.as_dict = {"video": {"downloadAddr": url}}
@@ -133,7 +135,7 @@ async def test_video_requests_use_the_session_proxy_and_login(proxy, call, serve
 
     result = await run(api, call)
 
-    assert result == {"url": "1", "info": VIDEO}.get(call, PAGE)
+    assert result == {"url": "1", "from_url": "1", "info": VIDEO}.get(call, PAGE)
     [request] = proxy.requests
     assert request.split(" ")[1] == URL
     assert "x-a: b" in request
@@ -213,7 +215,7 @@ async def test_redirects_stay_on_the_session_proxy(proxy, call):
 
     result = await run(api, call, url="http://vm.tiktok.invalid/short")
 
-    assert result == {"url": "1", "info": VIDEO}.get(call, PAGE)
+    assert result == {"url": "1", "from_url": "1", "info": VIDEO}.get(call, PAGE)
     assert len(proxy.requests) == 2
 
 
@@ -308,6 +310,21 @@ async def test_network_errors_keep_their_types(
 ):
     with pytest.raises(stream_error if call == "stream" else error):
         await run(make_api(session_proxy), call, url=url)
+
+
+@pytest.mark.asyncio
+async def test_from_url_lets_other_tasks_run(proxy):
+    api = make_api({"server": proxy.address})
+    proxy.release.clear()
+
+    lookup = asyncio.create_task(api.video.from_url(URL))
+    while not proxy.requests:
+        await asyncio.sleep(0.01)
+
+    assert not lookup.done()
+    proxy.release.set()
+    video = await lookup
+    assert (type(video), video.id, video.url) == (api.video, "1", URL)
 
 
 @pytest.mark.asyncio
@@ -539,7 +556,9 @@ async def test_a_socks_proxy_is_used(proxy, caplog, call, server):
     caplog.set_level(logging.DEBUG)
     api = make_api({"server": server.format(proxy.address)})
 
-    assert await run(api, call) == {"url": "1", "info": VIDEO}.get(call, PAGE)
+    assert await run(api, call) == {"url": "1", "from_url": "1", "info": VIDEO}.get(
+        call, PAGE
+    )
 
     assert len(proxy.requests) == 1
     assert "made-up" not in caplog.text
@@ -578,5 +597,5 @@ async def test_a_socks4_proxy_is_used(proxy, call, scheme, passed):
 
     result = await run(api, call, url="http://127.0.0.1:9/@me/video/1", **kwargs)
 
-    assert result == {"url": "1", "info": VIDEO}.get(call, PAGE)
+    assert result == {"url": "1", "from_url": "1", "info": VIDEO}.get(call, PAGE)
     assert len(proxy.requests) == 1
