@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import builtins
 import json
+from collections.abc import Mapping
 from datetime import datetime
 from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional, Union
 
@@ -36,7 +37,7 @@ def _get_proxy_and_limit(session, kwargs):
     if kwargs.get("proxy") is not None:
         return _clean_proxy(kwargs["proxy"]), {}
     proxy = getattr(session, "proxy", None)
-    proxy = _clean_proxy(proxy if isinstance(proxy, (str, dict)) else None)
+    proxy = _clean_proxy(proxy if isinstance(proxy, (str, Mapping)) else None)
     if proxy and getattr(session, "_ignore_https_errors", False) is True:
         proxy = {**proxy, "ignore_https_errors": True}
     return proxy, {"timeout": (30, 60)} if proxy.get("server") else {}

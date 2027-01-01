@@ -7,7 +7,8 @@ import logging
 import threading
 import traceback
 import warnings
-from types import SimpleNamespace
+from collections import UserDict
+from types import MappingProxyType, SimpleNamespace
 from unittest.mock import MagicMock, Mock
 
 import httpx
@@ -140,6 +141,20 @@ async def test_video_requests_use_the_session_proxy_and_login(proxy, call, serve
         call in ("bytes", "stream")
     )
     login = base64.b64encode(b"made-up-user:made-up:p@ss/word").decode()
+    assert f"proxy-authorization: basic {login}".lower() in request.lower()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", CALLS)
+@pytest.mark.parametrize("mapping", [MappingProxyType, UserDict])
+@pytest.mark.parametrize("key", ["server", "http"])
+async def test_a_session_proxy_can_be_any_mapping(proxy, call, mapping, key):
+    address = f"http://made-up-user:made-up-password@{proxy.address}"
+
+    await run(make_api(mapping({key: address})), call)
+
+    [request] = proxy.requests
+    login = base64.b64encode(b"made-up-user:made-up-password").decode()
     assert f"proxy-authorization: basic {login}".lower() in request.lower()
 
 
@@ -313,6 +328,7 @@ LIMITS = pytest.mark.parametrize(
         ({"server": "http://127.0.0.1:9"}, False, {}, True, (30, 60)),
         ({"server": "http://127.0.0.1:9"}, True, {}, False, (30, 60)),
         ({"server": "http://127.0.0.1:9"}, Mock(), {}, True, (30, 60)),
+        (UserDict(server="http://127.0.0.1:9"), True, {}, False, (30, 60)),
         ({"server": "http://127.0.0.1:9"}, True, {"proxy": {}}, True, None),
         (None, False, {"proxy": {"http": "http://127.0.0.1:9"}}, True, None),
     ],
@@ -478,6 +494,9 @@ async def test_a_silent_stream_times_out(monkeypatch):
         {"server": "bad://made-up-host:1", **LOGIN},
         {"http": "127.0.0.1:9:made-up-user:made-up-password"},
         {"http": "http://made-up-user:made-up pass#word@127.0.0.1:9"},
+        MappingProxyType({"server": "http://127.0.0.1:9", **LOGIN}),
+        MappingProxyType({"http": "http://made-up-user:made-up pass#word@127.0.0.1:9"}),
+        UserDict(http="http://made-up-user:made-up pass#word@127.0.0.1:9"),
     ],
 )
 async def test_proxy_errors_and_logs_hide_the_login(caplog, call, session_proxy):

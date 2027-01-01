@@ -9,6 +9,7 @@ from collections import deque
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+import requests
 
 from TikTokApi import TikTokApi, tiktok
 from TikTokApi._secrets import hide_secrets
@@ -713,6 +714,7 @@ def leaky_error():
 class LeakyProvider:
     def __init__(self):
         self.api_key = "made-up-key"
+        self.session = requests.Session()
 
     def __repr__(self):
         return self.api_key

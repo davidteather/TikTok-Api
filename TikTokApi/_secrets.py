@@ -64,7 +64,7 @@ def _strings(values: Any) -> set[str]:
         ):
             continue
         seen.add(id(value))
-        if isinstance(value, dict):
+        if isinstance(value, (dict, types.MappingProxyType)):
             queue += [(item, depth) for item in list(value.values())]
         elif isinstance(value, (list, tuple, set, frozenset, deque)):
             queue += [(item, depth) for item in list(value)]
