@@ -131,9 +131,18 @@ def test_a_script_can_use_the_name_details_for_itself():
     assert MyUser("therock").details == user.details == Row("mine", 1).details == "mine"
 
 
-def test_an_error_in_a_scripts_own_details_is_not_hidden():
+class LazyProperty:
+    def __init__(self, read):
+        self.read = read
+
+    def __get__(self, instance, owner=None):
+        return self.read(instance)
+
+
+@pytest.mark.parametrize("decorator", [property, LazyProperty])
+def test_an_error_in_a_scripts_own_details_is_not_hidden(decorator):
     class MyUser(User):
-        @property
+        @decorator
         def details(self):
             return self.as_dict["userInfo"]
 

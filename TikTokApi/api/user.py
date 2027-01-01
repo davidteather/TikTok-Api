@@ -46,7 +46,9 @@ class User:
                     return inherited(name)
                 return type(self).__getattribute__(self, name)
             except AttributeError:
-                if name != "details" or hasattr(type(self), name):
+                if name != "details" or any(
+                    name in vars(c) for c in type(self).__mro__
+                ):
                     raise
             return _read_details(self, "UserDetails")
 
