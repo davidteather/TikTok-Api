@@ -50,6 +50,13 @@ The Sound that is associated with the Video
 
 A List of Hashtags on the Video
 
+<a id="TikTokApi.api.video.Video.details"></a>
+
+#### details *: [VideoDetails](#TikTokApi.models.VideoDetails)*
+
+The video as typed fields, read from as_dict each time. Nothing is filled in for a
+video from api.video() until info() is called. Needs `pip install "TikTokApi[models]"`.
+
 <a id="TikTokApi.api.video.Video.url"></a>
 
 #### url *: str | None*
@@ -67,6 +74,21 @@ The raw data associated with this Video.
 #### id *: str | None*
 
 TikTok's ID of the Video
+
+<a id="TikTokApi.api.video.Video.from_url"></a>
+
+#### *async classmethod* from_url(url: str, \*\*kwargs) → [Video](#TikTokApi.api.video.Video)
+
+Creates a video from its URL, like `api.video(url=...)`, without holding up your other
+tasks while it looks up the ID. Links that redirect, such as `https://m.tiktok.com/v/...`, work too.
+If your proxy needs `ignore_https_errors`, your other tasks still wait.
+
+### Example
+
+```python
+video = await api.video.from_url('https://www.tiktok.com/@davidteathercodes/video/7074717081563942186')
+await video.info()
+```
 
 <a id="TikTokApi.api.video.Video.info"></a>
 
@@ -171,3 +193,74 @@ Returns related videos of a TikTok Video.
 async for video in api.video(id='7041997751718137094').related_videos():
     print(video.id)
 ```
+
+## Details
+
+[`Video.details`](#TikTokApi.api.video.Video.details) gives you these. [Typed fields](../reading-data.md#typed-fields) shows how to use them.
+
+<a id="TikTokApi.models.VideoDetails"></a>
+
+### *class* VideoDetails
+
+The fields of a video. Its author, sound and hashtags have their own `details`.
+
+<a id="TikTokApi.models.VideoDetails.id"></a>
+
+#### id *: str | None*
+
+<a id="TikTokApi.models.VideoDetails.desc"></a>
+
+#### desc *: str | None*
+
+The caption.
+
+<a id="TikTokApi.models.VideoDetails.create_time"></a>
+
+#### create_time *: datetime | None*
+
+In UTC. The older `video.create_time` is the same moment in your computer's time zone,
+without saying so.
+
+<a id="TikTokApi.models.VideoDetails.stats"></a>
+
+#### stats *: [VideoStats](#TikTokApi.models.VideoStats)*
+
+<a id="TikTokApi.models.VideoDetails.from_raw_data"></a>
+
+#### *classmethod* from_raw_data(data: Any) → Self
+
+Reads the data of an `as_dict`. It never raises for missing or unexpected fields.
+
+<a id="TikTokApi.models.VideoStats"></a>
+
+### *class* VideoStats
+
+The counts on a video.
+
+<a id="TikTokApi.models.VideoStats.play_count"></a>
+
+#### play_count *: int | None*
+
+<a id="TikTokApi.models.VideoStats.digg_count"></a>
+
+#### digg_count *: int | None*
+
+Likes.
+
+<a id="TikTokApi.models.VideoStats.comment_count"></a>
+
+#### comment_count *: int | None*
+
+<a id="TikTokApi.models.VideoStats.share_count"></a>
+
+#### share_count *: int | None*
+
+<a id="TikTokApi.models.VideoStats.collect_count"></a>
+
+#### collect_count *: int | None*
+
+Times people added the video to their favorites.
+
+<a id="TikTokApi.models.VideoStats.repost_count"></a>
+
+#### repost_count *: int | None*

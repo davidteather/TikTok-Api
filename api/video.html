@@ -117,13 +117,35 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.author"><code class="docutils literal notranslate"><span class="pre">Video.author</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.sound"><code class="docutils literal notranslate"><span class="pre">Video.sound</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.hashtags"><code class="docutils literal notranslate"><span class="pre">Video.hashtags</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.api.video.Video.details"><code class="docutils literal notranslate"><span class="pre">Video.details</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.url"><code class="docutils literal notranslate"><span class="pre">Video.url</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.as_dict"><code class="docutils literal notranslate"><span class="pre">Video.as_dict</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.id"><code class="docutils literal notranslate"><span class="pre">Video.id</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.api.video.Video.from_url"><code class="docutils literal notranslate"><span class="pre">Video.from_url()</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.info"><code class="docutils literal notranslate"><span class="pre">Video.info()</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.bytes"><code class="docutils literal notranslate"><span class="pre">Video.bytes()</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.comments"><code class="docutils literal notranslate"><span class="pre">Video.comments()</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.related_videos"><code class="docutils literal notranslate"><span class="pre">Video.related_videos()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#details">Details</a><ul>
+<li><a class="reference internal" href="#TikTokApi.models.VideoDetails"><code class="docutils literal notranslate"><span class="pre">VideoDetails</span></code></a><ul>
+<li><a class="reference internal" href="#TikTokApi.models.VideoDetails.id"><code class="docutils literal notranslate"><span class="pre">VideoDetails.id</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.VideoDetails.desc"><code class="docutils literal notranslate"><span class="pre">VideoDetails.desc</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.VideoDetails.create_time"><code class="docutils literal notranslate"><span class="pre">VideoDetails.create_time</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.VideoDetails.stats"><code class="docutils literal notranslate"><span class="pre">VideoDetails.stats</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.VideoDetails.from_raw_data"><code class="docutils literal notranslate"><span class="pre">VideoDetails.from_raw_data()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#TikTokApi.models.VideoStats"><code class="docutils literal notranslate"><span class="pre">VideoStats</span></code></a><ul>
+<li><a class="reference internal" href="#TikTokApi.models.VideoStats.play_count"><code class="docutils literal notranslate"><span class="pre">VideoStats.play_count</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.VideoStats.digg_count"><code class="docutils literal notranslate"><span class="pre">VideoStats.digg_count</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.VideoStats.comment_count"><code class="docutils literal notranslate"><span class="pre">VideoStats.comment_count</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.VideoStats.share_count"><code class="docutils literal notranslate"><span class="pre">VideoStats.share_count</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.VideoStats.collect_count"><code class="docutils literal notranslate"><span class="pre">VideoStats.collect_count</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.VideoStats.repost_count"><code class="docutils literal notranslate"><span class="pre">VideoStats.repost_count</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -257,6 +279,13 @@ data-aria-dark="Switch to auto color mode">
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.api.video.Video.details">
+<span class="sig-name descname"><span class="pre">details</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#TikTokApi.models.VideoDetails" title="TikTokApi.models.VideoDetails"><span class="pre">VideoDetails</span></a></span><a class="headerlink" href="#TikTokApi.api.video.Video.details" title="Link to this definition">#</a></dt>
+<dd><p>The video as typed fields, read from as_dict each time. Nothing is filled in for a
+video from api.video() until info() is called. Needs <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;TikTokApi[models]&quot;</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="TikTokApi.api.video.Video.url">
 <span class="sig-name descname"><span class="pre">url</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.api.video.Video.url" title="Link to this definition">#</a></dt>
 <dd><p>The URL of the Video</p>
@@ -272,6 +301,19 @@ data-aria-dark="Switch to auto color mode">
 <dt class="sig sig-object py" id="TikTokApi.api.video.Video.id">
 <span class="sig-name descname"><span class="pre">id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.api.video.Video.id" title="Link to this definition">#</a></dt>
 <dd><p>TikTok's ID of the Video</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="TikTokApi.api.video.Video.from_url">
+<span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_url</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#TikTokApi.api.video.Video" title="TikTokApi.api.video.Video"><span class="pre">Video</span></a></span></span><a class="reference internal" href="../_modules/TikTokApi/api/video.html#Video.from_url"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.api.video.Video.from_url" title="Link to this definition">#</a></dt>
+<dd><p>Creates a video from its URL, like <code class="docutils literal notranslate"><span class="pre">api.video(url=...)</span></code>, without holding up your other
+tasks while it looks up the ID. Links that redirect, such as <code class="docutils literal notranslate"><span class="pre">https://m.tiktok.com/v/...</span></code>, work too.
+If your proxy needs <code class="docutils literal notranslate"><span class="pre">ignore_https_errors</span></code>, your other tasks still wait.</p>
+<p class="rubric">Example</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">video</span> <span class="o">=</span> <span class="k">await</span> <span class="n">api</span><span class="o">.</span><span class="n">video</span><span class="o">.</span><span class="n">from_url</span><span class="p">(</span><span class="s1">'https://www.tiktok.com/@davidteathercodes/video/7074717081563942186'</span><span class="p">)</span>
+</span><span data-line="2"><span class="k">await</span> <span class="n">video</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+</span></pre></div>
+</div>
 </dd></dl>
 
 <dl class="py method">
@@ -392,6 +434,83 @@ the comments returned.</p></li>
 
 </dd></dl>
 
+<section id="details">
+<h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="#TikTokApi.api.video.Video.details" title="TikTokApi.api.video.Video.details"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Video.details</span></code></a> gives you these. <a class="reference internal" href="../reading-data.html#typed-fields"><span class="std std-ref">Typed fields</span></a> shows how to use them.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="TikTokApi.models.VideoDetails">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">VideoDetails</span></span><a class="reference internal" href="../_modules/TikTokApi/models.html#VideoDetails"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.models.VideoDetails" title="Link to this definition">#</a></dt>
+<dd><p>The fields of a video. Its author, sound and hashtags have their own <code class="docutils literal notranslate"><span class="pre">details</span></code>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.VideoDetails.id">
+<span class="sig-name descname"><span class="pre">id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.VideoDetails.id" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.VideoDetails.desc">
+<span class="sig-name descname"><span class="pre">desc</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.VideoDetails.desc" title="Link to this definition">#</a></dt>
+<dd><p>The caption.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.VideoDetails.create_time">
+<span class="sig-name descname"><span class="pre">create_time</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">datetime</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.VideoDetails.create_time" title="Link to this definition">#</a></dt>
+<dd><p>In UTC. The older <code class="docutils literal notranslate"><span class="pre">video.create_time</span></code> is the same moment in your computer's time zone,
+without saying so.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.VideoDetails.stats">
+<span class="sig-name descname"><span class="pre">stats</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#TikTokApi.models.VideoStats" title="TikTokApi.models.VideoStats"><span class="pre">VideoStats</span></a></span><a class="headerlink" href="#TikTokApi.models.VideoDetails.stats" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="TikTokApi.models.VideoDetails.from_raw_data">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_raw_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="reference internal" href="../_modules/TikTokApi/models.html#VideoDetails.from_raw_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.models.VideoDetails.from_raw_data" title="Link to this definition">#</a></dt>
+<dd><p>Reads the data of an <code class="docutils literal notranslate"><span class="pre">as_dict</span></code>. It never raises for missing or unexpected fields.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="TikTokApi.models.VideoStats">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">VideoStats</span></span><a class="reference internal" href="../_modules/TikTokApi/models.html#VideoStats"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.models.VideoStats" title="Link to this definition">#</a></dt>
+<dd><p>The counts on a video.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.VideoStats.play_count">
+<span class="sig-name descname"><span class="pre">play_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.VideoStats.play_count" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.VideoStats.digg_count">
+<span class="sig-name descname"><span class="pre">digg_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.VideoStats.digg_count" title="Link to this definition">#</a></dt>
+<dd><p>Likes.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.VideoStats.comment_count">
+<span class="sig-name descname"><span class="pre">comment_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.VideoStats.comment_count" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.VideoStats.share_count">
+<span class="sig-name descname"><span class="pre">share_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.VideoStats.share_count" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.VideoStats.collect_count">
+<span class="sig-name descname"><span class="pre">collect_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.VideoStats.collect_count" title="Link to this definition">#</a></dt>
+<dd><p>Times people added the video to their favorites.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.VideoStats.repost_count">
+<span class="sig-name descname"><span class="pre">repost_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.VideoStats.repost_count" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
 </section>
 
         </article><button class="back-to-top" type="button">

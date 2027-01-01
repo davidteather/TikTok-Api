@@ -346,7 +346,7 @@ async for comment in video.comments(count=30):
         print("  ", reply.text)
 ```
 
-Create sessions before you call `api.video(url=...)`, because it uses one to look up the ID.
+Create sessions before you call `api.video(url=...)`, because it uses one to look up the ID. Your other tasks wait during that lookup. `await api.video.from_url(url)` gives the same video without holding them up. Version 7.6.0 and earlier do not have `from_url`. Both accept links that redirect, such as `https://m.tiktok.com/v/...`.
 
 ## Download a video
 
@@ -389,7 +389,7 @@ Here is [an example of a full video](https://gist.github.com/davidteather/7c3078
 
 ## Typed fields
 
-`user.details`, `sound.details` and `hashtag.details` have the main fields with fixed names and types. Version 7.6.0 and earlier do not have them. They need Pydantic 2.5 or later, which this adds:
+Users, videos, sounds and hashtags have `details`, the main fields with fixed names and types. Version 7.6.0 and earlier do not have them. They need Pydantic 2.5 or later, which this adds:
 
 ```sh
 pip install "TikTokApi[models]"
@@ -403,9 +403,9 @@ details = user.details
 print(details.nickname, details.verified, details.stats.follower_count)
 ```
 
-Call `info()` first. Before that, a video's author, sound and hashtags have no counts, and nothing is filled in for what you create with `api.user()`, `api.sound()` or `api.hashtag()`, or for a user from a search or a comment.
+Call `info()` first. Before that, a video's author, sound and hashtags have no counts, and nothing is filled in for what you create from a name, ID or URL, or for a user from a search or a comment.
 
-Counts are numbers, so you don't need `int()`. A field is `None` if TikTok did not send it or changed it, and the rest still work. `details.stats` is always there, so reading a count from it is safe. `details.model_dump()` gives a plain dictionary. Only users, sounds and hashtags have `details` so far.
+Counts are numbers, so you don't need `int()`. They come from TikTok's newer `statsV2` if it is there, so they can differ from `sound.stats` and `hashtag.stats`. A field is `None` if TikTok did not send it or changed it, and the rest still work. `details.stats` is always there, so reading a count from it is safe. `details.model_dump()` gives a plain dictionary.
 
 ## Save to a table
 
@@ -428,7 +428,7 @@ async for video in api.hashtag(name="cooking").videos(count=100):
 pd.DataFrame(rows).to_csv("videos.csv", index=False)
 ```
 
-`create_time` is in your computer's time zone. For a comment's date, use `comment.as_dict["create_time"]`, which is in seconds since 1970 (UTC).
+`create_time` is in your computer's time zone. `video.details.create_time` is the same moment in UTC. For a comment's date, use `comment.as_dict["create_time"]`, which is in seconds since 1970 (UTC).
 
 ## Know the limits of the data
 
@@ -598,7 +598,7 @@ await api.create_sessions(
 
 ## Video downloads
 
-`api.video(url=...)`, `video.info()` and `video.bytes()` connect outside the browser, but they also use the proxy you gave `create_sessions()`. In 7.5.0 and earlier they ignored it and used your own address.
+`api.video(url=...)`, `api.video.from_url()`, `video.info()` and `video.bytes()` connect outside the browser, but they also use the proxy you gave `create_sessions()`. In 7.5.0 and earlier they ignored it and used your own address.
 
 They don't know about a proxy you set in your own `browser_context_factory` or with Chromium's `--proxy-server`. Pass that one to each call with `proxy=`, or your own address is used.
 
@@ -608,11 +608,11 @@ Video files are large, so they can use a lot of paid proxy traffic. To download 
 video_bytes = await video.bytes(proxy={})
 ```
 
-These three ignore Playwright's `bypass` setting, so they use the proxy for every address. With a `socks4` proxy, `video.bytes(stream=True)` works like `video.bytes()`: you get the whole video in one piece, and other tasks wait for it.
+These calls ignore Playwright's `bypass` setting, so they use the proxy for every address. With a `socks4` proxy, `video.bytes(stream=True)` works like `video.bytes()`: you get the whole video in one piece, and other tasks wait for it.
 
 If the proxy stops answering, `video.info()` and `video.bytes()` raise a `requests` error after 30 seconds while connecting, or after 60 seconds without data. `video.bytes(stream=True)` raises an `httpx` error after 30 seconds, but a silent `socks5` proxy can keep it waiting.
 
-Some proxies replace TikTok's certificate with their own. If yours does, either pass `context_options={"ignore_https_errors": True}` to `create_sessions()` (the Chromium argument `--ignore-certificate-errors` does the same), or set `REQUESTS_CA_BUNDLE` to the proxy's certificate file. `video.bytes(stream=True)` reads `SSL_CERT_FILE` instead.
+Some proxies replace TikTok's certificate with their own. If yours does, either pass `context_options={"ignore_https_errors": True}` to `create_sessions()` (the Chromium argument `--ignore-certificate-errors` does the same), or set `REQUESTS_CA_BUNDLE` to the proxy's certificate file. `video.bytes(stream=True)` reads `SSL_CERT_FILE` instead. With `ignore_https_errors`, `api.video.from_url()` works like `api.video(url=...)`: other tasks wait for it.
 
 ## Which kind to buy
 
@@ -1793,6 +1793,13 @@ The Sound that is associated with the Video
 
 A List of Hashtags on the Video
 
+<a id="TikTokApi.api.video.Video.details"></a>
+
+#### details *: [VideoDetails](api/video.html.md#TikTokApi.models.VideoDetails)*
+
+The video as typed fields, read from as_dict each time. Nothing is filled in for a
+video from api.video() until info() is called. Needs `pip install "TikTokApi[models]"`.
+
 <a id="TikTokApi.api.video.Video.url"></a>
 
 #### url *: str | None*
@@ -1810,6 +1817,21 @@ The raw data associated with this Video.
 #### id *: str | None*
 
 TikTok's ID of the Video
+
+<a id="TikTokApi.api.video.Video.from_url"></a>
+
+#### *async classmethod* from_url(url: str, \*\*kwargs) → [Video](api/video.html.md#TikTokApi.api.video.Video)
+
+Creates a video from its URL, like `api.video(url=...)`, without holding up your other
+tasks while it looks up the ID. Links that redirect, such as `https://m.tiktok.com/v/...`, work too.
+If your proxy needs `ignore_https_errors`, your other tasks still wait.
+
+### Example
+
+```python
+video = await api.video.from_url('https://www.tiktok.com/@davidteathercodes/video/7074717081563942186')
+await video.info()
+```
 
 <a id="TikTokApi.api.video.Video.info"></a>
 
@@ -1914,6 +1936,77 @@ Returns related videos of a TikTok Video.
 async for video in api.video(id='7041997751718137094').related_videos():
     print(video.id)
 ```
+
+## Details
+
+[`Video.details`](api/video.html.md#TikTokApi.api.video.Video.details) gives you these. [Typed fields](reading-data.html.md#typed-fields) shows how to use them.
+
+<a id="TikTokApi.models.VideoDetails"></a>
+
+### *class* VideoDetails
+
+The fields of a video. Its author, sound and hashtags have their own `details`.
+
+<a id="TikTokApi.models.VideoDetails.id"></a>
+
+#### id *: str | None*
+
+<a id="TikTokApi.models.VideoDetails.desc"></a>
+
+#### desc *: str | None*
+
+The caption.
+
+<a id="TikTokApi.models.VideoDetails.create_time"></a>
+
+#### create_time *: datetime | None*
+
+In UTC. The older `video.create_time` is the same moment in your computer's time zone,
+without saying so.
+
+<a id="TikTokApi.models.VideoDetails.stats"></a>
+
+#### stats *: [VideoStats](api/video.html.md#TikTokApi.models.VideoStats)*
+
+<a id="TikTokApi.models.VideoDetails.from_raw_data"></a>
+
+#### *classmethod* from_raw_data(data: Any) → Self
+
+Reads the data of an `as_dict`. It never raises for missing or unexpected fields.
+
+<a id="TikTokApi.models.VideoStats"></a>
+
+### *class* VideoStats
+
+The counts on a video.
+
+<a id="TikTokApi.models.VideoStats.play_count"></a>
+
+#### play_count *: int | None*
+
+<a id="TikTokApi.models.VideoStats.digg_count"></a>
+
+#### digg_count *: int | None*
+
+Likes.
+
+<a id="TikTokApi.models.VideoStats.comment_count"></a>
+
+#### comment_count *: int | None*
+
+<a id="TikTokApi.models.VideoStats.share_count"></a>
+
+#### share_count *: int | None*
+
+<a id="TikTokApi.models.VideoStats.collect_count"></a>
+
+#### collect_count *: int | None*
+
+Times people added the video to their favorites.
+
+<a id="TikTokApi.models.VideoStats.repost_count"></a>
+
+#### repost_count *: int | None*
 
 
 # api/comment.html.md

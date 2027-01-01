@@ -164,157 +164,198 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="2">
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 </span><span data-line="4">
-</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span>
-</span><span data-line="6">
-</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">ConfigDict</span><span class="p">,</span> <span class="n">field_validator</span>
-</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic.alias_generators</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_camel</span>
-</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">typing_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Self</span>
-</span><span data-line="10">
+</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span>
+</span><span data-line="7">
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">ConfigDict</span><span class="p">,</span> <span class="n">field_validator</span>
+</span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">pydantic.alias_generators</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_camel</span>
+</span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">typing_extensions</span><span class="w"> </span><span class="kn">import</span> <span class="n">Self</span>
 </span><span data-line="11">
-</span><span data-line="12"><span class="k">class</span><span class="w"> </span><span class="nc">TikTokModel</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-</span><span data-line="13"><span class="w">    </span><span class="sd">"""A field is None when TikTok did not send it, or sent something unexpected."""</span>
-</span><span data-line="14">
-</span><span data-line="15">    <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span>
-</span><span data-line="16">        <span class="n">alias_generator</span><span class="o">=</span><span class="n">to_camel</span><span class="p">,</span>
-</span><span data-line="17">        <span class="n">coerce_numbers_to_str</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="18">        <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="19">        <span class="n">populate_by_name</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="20">    <span class="p">)</span>
-</span><span data-line="21">
-</span><span data-line="22">    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"*"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"wrap"</span><span class="p">)</span>
-</span><span data-line="23">    <span class="nd">@classmethod</span>
-</span><span data-line="24">    <span class="k">def</span><span class="w"> </span><span class="nf">_use_the_default_for_bad_values</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">handler</span><span class="p">,</span> <span class="n">info</span><span class="p">):</span>
-</span><span data-line="25">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="26">            <span class="k">return</span> <span class="n">handler</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
-</span><span data-line="27">        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
-</span><span data-line="28">            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">model_fields</span><span class="p">[</span><span class="n">info</span><span class="o">.</span><span class="n">field_name</span><span class="p">]</span><span class="o">.</span><span class="n">default</span>
-</span><span data-line="29">
-</span><span data-line="30">    <span class="nd">@classmethod</span>
-</span><span data-line="31">    <span class="k">def</span><span class="w"> </span><span class="nf">from_raw_data</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-</span><span data-line="32"><span class="w">        </span><span class="sd">"""Reads the data of an ``as_dict``. It never raises for missing or unexpected fields."""</span>
-</span><span data-line="33">        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">data</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="p">{})</span>
-</span><span data-line="34">
+</span><span data-line="12">
+</span><span data-line="13"><span class="k">class</span><span class="w"> </span><span class="nc">TikTokModel</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
+</span><span data-line="14"><span class="w">    </span><span class="sd">"""A field is None when TikTok did not send it, or sent something unexpected."""</span>
+</span><span data-line="15">
+</span><span data-line="16">    <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span>
+</span><span data-line="17">        <span class="n">alias_generator</span><span class="o">=</span><span class="n">to_camel</span><span class="p">,</span>
+</span><span data-line="18">        <span class="n">coerce_numbers_to_str</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="19">        <span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="20">        <span class="n">populate_by_name</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="21">    <span class="p">)</span>
+</span><span data-line="22">
+</span><span data-line="23">    <span class="nd">@field_validator</span><span class="p">(</span><span class="s2">"*"</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"wrap"</span><span class="p">)</span>
+</span><span data-line="24">    <span class="nd">@classmethod</span>
+</span><span data-line="25">    <span class="k">def</span><span class="w"> </span><span class="nf">_use_the_default_for_bad_values</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">value</span><span class="p">,</span> <span class="n">handler</span><span class="p">,</span> <span class="n">info</span><span class="p">):</span>
+</span><span data-line="26">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="27">            <span class="k">return</span> <span class="n">handler</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</span><span data-line="28">        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+</span><span data-line="29">            <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">model_fields</span><span class="p">[</span><span class="n">info</span><span class="o">.</span><span class="n">field_name</span><span class="p">]</span><span class="o">.</span><span class="n">default</span>
+</span><span data-line="30">
+</span><span data-line="31">    <span class="nd">@classmethod</span>
+</span><span data-line="32">    <span class="k">def</span><span class="w"> </span><span class="nf">from_raw_data</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+</span><span data-line="33"><span class="w">        </span><span class="sd">"""Reads the data of an ``as_dict``. It never raises for missing or unexpected fields."""</span>
+</span><span data-line="34">        <span class="k">return</span> <span class="bp">cls</span><span class="o">.</span><span class="n">model_validate</span><span class="p">(</span><span class="n">data</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="p">{})</span>
 </span><span data-line="35">
-</span><span data-line="36"><span class="k">def</span><span class="w"> </span><span class="nf">_flatten</span><span class="p">(</span><span class="n">info</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="37">    <span class="n">info</span> <span class="o">=</span> <span class="n">info</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="p">{}</span>
-</span><span data-line="38">    <span class="n">fields</span> <span class="o">=</span> <span class="n">info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
-</span><span data-line="39">    <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="40">        <span class="o">**</span><span class="p">(</span><span class="n">fields</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fields</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="p">{}),</span>
-</span><span data-line="41">        <span class="s2">"stats"</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"statsV2"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stats"</span><span class="p">),</span>
-</span><span data-line="42">    <span class="p">}</span>
-</span><span data-line="43">
+</span><span data-line="36">
+</span><span data-line="37"><span class="k">def</span><span class="w"> </span><span class="nf">_flatten</span><span class="p">(</span><span class="n">info</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="38">    <span class="n">info</span> <span class="o">=</span> <span class="n">info</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="p">{}</span>
+</span><span data-line="39">    <span class="n">fields</span> <span class="o">=</span> <span class="n">info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+</span><span data-line="40">    <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="41">        <span class="o">**</span><span class="p">(</span><span class="n">fields</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fields</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="p">{}),</span>
+</span><span data-line="42">        <span class="s2">"stats"</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"statsV2"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stats"</span><span class="p">),</span>
+</span><span data-line="43">    <span class="p">}</span>
 </span><span data-line="44">
+</span><span data-line="45">
 <div class="viewcode-block" id="UserStats">
 <a class="viewcode-back" href="../../api/user.html#TikTokApi.models.UserStats">[docs]</a>
-</span><span data-line="45"><span class="k">class</span><span class="w"> </span><span class="nc">UserStats</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
-</span><span data-line="46"><span class="w">    </span><span class="sd">"""The counts on a user's profile."""</span>
-</span><span data-line="47">
-</span><span data-line="48">    <span class="n">follower_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="49">    <span class="n">following_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="50">    <span class="n">heart_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="51"><span class="w">    </span><span class="sd">"""Likes on all of the user's videos."""</span>
-</span><span data-line="52">    <span class="n">video_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span></div>
+</span><span data-line="46"><span class="k">class</span><span class="w"> </span><span class="nc">UserStats</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
+</span><span data-line="47"><span class="w">    </span><span class="sd">"""The counts on a user's profile."""</span>
+</span><span data-line="48">
+</span><span data-line="49">    <span class="n">follower_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="50">    <span class="n">following_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="51">    <span class="n">heart_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="52"><span class="w">    </span><span class="sd">"""Likes on all of the user's videos."""</span>
+</span><span data-line="53">    <span class="n">video_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span></div>
 
-</span><span data-line="53">
 </span><span data-line="54">
+</span><span data-line="55">
 <div class="viewcode-block" id="UserDetails">
 <a class="viewcode-back" href="../../api/user.html#TikTokApi.models.UserDetails">[docs]</a>
-</span><span data-line="55"><span class="k">class</span><span class="w"> </span><span class="nc">UserDetails</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
-</span><span data-line="56"><span class="w">    </span><span class="sd">"""The fields of a user's profile."""</span>
-</span><span data-line="57">
-</span><span data-line="58">    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="59">    <span class="n">sec_uid</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="60">    <span class="n">unique_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="61"><span class="w">    </span><span class="sd">"""The username."""</span>
-</span><span data-line="62">    <span class="n">nickname</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="63"><span class="w">    </span><span class="sd">"""The display name."""</span>
-</span><span data-line="64">    <span class="n">signature</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="65"><span class="w">    </span><span class="sd">"""The bio."""</span>
-</span><span data-line="66">    <span class="n">verified</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="67">    <span class="n">private_account</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="68">    <span class="n">stats</span><span class="p">:</span> <span class="n">UserStats</span> <span class="o">=</span> <span class="n">UserStats</span><span class="p">()</span>
-</span><span data-line="69"><span class="w">    </span><span class="sd">"""Only filled after :meth:`User.info() &lt;TikTokApi.api.user.User.info&gt;`."""</span>
-</span><span data-line="70">
+</span><span data-line="56"><span class="k">class</span><span class="w"> </span><span class="nc">UserDetails</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
+</span><span data-line="57"><span class="w">    </span><span class="sd">"""The fields of a user's profile."""</span>
+</span><span data-line="58">
+</span><span data-line="59">    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="60">    <span class="n">sec_uid</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="61">    <span class="n">unique_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="62"><span class="w">    </span><span class="sd">"""The username."""</span>
+</span><span data-line="63">    <span class="n">nickname</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="64"><span class="w">    </span><span class="sd">"""The display name."""</span>
+</span><span data-line="65">    <span class="n">signature</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="66"><span class="w">    </span><span class="sd">"""The bio."""</span>
+</span><span data-line="67">    <span class="n">verified</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="68">    <span class="n">private_account</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="69">    <span class="n">stats</span><span class="p">:</span> <span class="n">UserStats</span> <span class="o">=</span> <span class="n">UserStats</span><span class="p">()</span>
+</span><span data-line="70"><span class="w">    </span><span class="sd">"""Only filled after :meth:`User.info() &lt;TikTokApi.api.user.User.info&gt;`."""</span>
+</span><span data-line="71">
 <div class="viewcode-block" id="UserDetails.from_raw_data">
 <a class="viewcode-back" href="../../api/user.html#TikTokApi.models.UserDetails.from_raw_data">[docs]</a>
-</span><span data-line="71">    <span class="nd">@classmethod</span>
-</span><span data-line="72">    <span class="k">def</span><span class="w"> </span><span class="nf">from_raw_data</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-</span><span data-line="73">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"userInfo"</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
-</span><span data-line="74">            <span class="n">data</span> <span class="o">=</span> <span class="n">_flatten</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"userInfo"</span><span class="p">],</span> <span class="s2">"user"</span><span class="p">)</span>
-</span><span data-line="75">        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">from_raw_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
+</span><span data-line="72">    <span class="nd">@classmethod</span>
+</span><span data-line="73">    <span class="k">def</span><span class="w"> </span><span class="nf">from_raw_data</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+</span><span data-line="74">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"userInfo"</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+</span><span data-line="75">            <span class="n">data</span> <span class="o">=</span> <span class="n">_flatten</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"userInfo"</span><span class="p">],</span> <span class="s2">"user"</span><span class="p">)</span>
+</span><span data-line="76">        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">from_raw_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
 </div>
 
-</span><span data-line="76">
 </span><span data-line="77">
+</span><span data-line="78">
 <div class="viewcode-block" id="SoundStats">
 <a class="viewcode-back" href="../../api/sound.html#TikTokApi.models.SoundStats">[docs]</a>
-</span><span data-line="78"><span class="k">class</span><span class="w"> </span><span class="nc">SoundStats</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
-</span><span data-line="79"><span class="w">    </span><span class="sd">"""The counts on a sound's page."""</span>
-</span><span data-line="80">
-</span><span data-line="81">    <span class="n">video_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span></div>
+</span><span data-line="79"><span class="k">class</span><span class="w"> </span><span class="nc">SoundStats</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
+</span><span data-line="80"><span class="w">    </span><span class="sd">"""The counts on a sound's page."""</span>
+</span><span data-line="81">
+</span><span data-line="82">    <span class="n">video_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span></div>
 
-</span><span data-line="82">
 </span><span data-line="83">
+</span><span data-line="84">
 <div class="viewcode-block" id="SoundDetails">
 <a class="viewcode-back" href="../../api/sound.html#TikTokApi.models.SoundDetails">[docs]</a>
-</span><span data-line="84"><span class="k">class</span><span class="w"> </span><span class="nc">SoundDetails</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
-</span><span data-line="85"><span class="w">    </span><span class="sd">"""The fields of a sound."""</span>
-</span><span data-line="86">
-</span><span data-line="87">    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="88">    <span class="n">title</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="89">    <span class="n">author_name</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="90">    <span class="n">album</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="91">    <span class="n">duration</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="92"><span class="w">    </span><span class="sd">"""The length in seconds."""</span>
-</span><span data-line="93">    <span class="n">original</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="94">    <span class="n">play_url</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="95">    <span class="n">cover_large</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="96">    <span class="n">stats</span><span class="p">:</span> <span class="n">SoundStats</span> <span class="o">=</span> <span class="n">SoundStats</span><span class="p">()</span>
-</span><span data-line="97"><span class="w">    </span><span class="sd">"""Only filled after :meth:`Sound.info() &lt;TikTokApi.api.sound.Sound.info&gt;`."""</span>
-</span><span data-line="98">
+</span><span data-line="85"><span class="k">class</span><span class="w"> </span><span class="nc">SoundDetails</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
+</span><span data-line="86"><span class="w">    </span><span class="sd">"""The fields of a sound."""</span>
+</span><span data-line="87">
+</span><span data-line="88">    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="89">    <span class="n">title</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="90">    <span class="n">author_name</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="91">    <span class="n">album</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="92">    <span class="n">duration</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="93"><span class="w">    </span><span class="sd">"""The length in seconds."""</span>
+</span><span data-line="94">    <span class="n">original</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="95">    <span class="n">play_url</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="96">    <span class="n">cover_large</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="97">    <span class="n">stats</span><span class="p">:</span> <span class="n">SoundStats</span> <span class="o">=</span> <span class="n">SoundStats</span><span class="p">()</span>
+</span><span data-line="98"><span class="w">    </span><span class="sd">"""Only filled after :meth:`Sound.info() &lt;TikTokApi.api.sound.Sound.info&gt;`."""</span>
+</span><span data-line="99">
 <div class="viewcode-block" id="SoundDetails.from_raw_data">
 <a class="viewcode-back" href="../../api/sound.html#TikTokApi.models.SoundDetails.from_raw_data">[docs]</a>
-</span><span data-line="99">    <span class="nd">@classmethod</span>
-</span><span data-line="100">    <span class="k">def</span><span class="w"> </span><span class="nf">from_raw_data</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-</span><span data-line="101">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-</span><span data-line="102">            <span class="n">music</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"music"</span><span class="p">)</span>
-</span><span data-line="103">            <span class="n">data</span> <span class="o">=</span> <span class="n">_flatten</span><span class="p">(</span>
-</span><span data-line="104">                <span class="p">{</span><span class="s2">"music"</span><span class="p">:</span> <span class="n">music</span><span class="p">}</span> <span class="k">if</span> <span class="n">music</span> <span class="k">else</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"musicInfo"</span><span class="p">),</span> <span class="s2">"music"</span>
-</span><span data-line="105">            <span class="p">)</span>
-</span><span data-line="106">        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">from_raw_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
+</span><span data-line="100">    <span class="nd">@classmethod</span>
+</span><span data-line="101">    <span class="k">def</span><span class="w"> </span><span class="nf">from_raw_data</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+</span><span data-line="102">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+</span><span data-line="103">            <span class="n">music</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"music"</span><span class="p">)</span>
+</span><span data-line="104">            <span class="n">data</span> <span class="o">=</span> <span class="n">_flatten</span><span class="p">(</span>
+</span><span data-line="105">                <span class="p">{</span><span class="s2">"music"</span><span class="p">:</span> <span class="n">music</span><span class="p">}</span> <span class="k">if</span> <span class="n">music</span> <span class="k">else</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"musicInfo"</span><span class="p">),</span> <span class="s2">"music"</span>
+</span><span data-line="106">            <span class="p">)</span>
+</span><span data-line="107">        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">from_raw_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
 </div>
 
-</span><span data-line="107">
 </span><span data-line="108">
+</span><span data-line="109">
 <div class="viewcode-block" id="HashtagStats">
 <a class="viewcode-back" href="../../api/hashtag.html#TikTokApi.models.HashtagStats">[docs]</a>
-</span><span data-line="109"><span class="k">class</span><span class="w"> </span><span class="nc">HashtagStats</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
-</span><span data-line="110"><span class="w">    </span><span class="sd">"""The counts on a hashtag's page."""</span>
-</span><span data-line="111">
-</span><span data-line="112">    <span class="n">video_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="113">    <span class="n">view_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span></div>
+</span><span data-line="110"><span class="k">class</span><span class="w"> </span><span class="nc">HashtagStats</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
+</span><span data-line="111"><span class="w">    </span><span class="sd">"""The counts on a hashtag's page."""</span>
+</span><span data-line="112">
+</span><span data-line="113">    <span class="n">video_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="114">    <span class="n">view_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span></div>
 
-</span><span data-line="114">
 </span><span data-line="115">
+</span><span data-line="116">
 <div class="viewcode-block" id="HashtagDetails">
 <a class="viewcode-back" href="../../api/hashtag.html#TikTokApi.models.HashtagDetails">[docs]</a>
-</span><span data-line="116"><span class="k">class</span><span class="w"> </span><span class="nc">HashtagDetails</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
-</span><span data-line="117"><span class="w">    </span><span class="sd">"""The fields of a hashtag."""</span>
-</span><span data-line="118">
-</span><span data-line="119">    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="120">    <span class="n">title</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="121"><span class="w">    </span><span class="sd">"""The name, without the #."""</span>
-</span><span data-line="122">    <span class="n">desc</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="123">    <span class="n">stats</span><span class="p">:</span> <span class="n">HashtagStats</span> <span class="o">=</span> <span class="n">HashtagStats</span><span class="p">()</span>
-</span><span data-line="124"><span class="w">    </span><span class="sd">"""Only filled after :meth:`Hashtag.info() &lt;TikTokApi.api.hashtag.Hashtag.info&gt;`."""</span>
-</span><span data-line="125">
+</span><span data-line="117"><span class="k">class</span><span class="w"> </span><span class="nc">HashtagDetails</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
+</span><span data-line="118"><span class="w">    </span><span class="sd">"""The fields of a hashtag."""</span>
+</span><span data-line="119">
+</span><span data-line="120">    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="121">    <span class="n">title</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="122"><span class="w">    </span><span class="sd">"""The name, without the #."""</span>
+</span><span data-line="123">    <span class="n">desc</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="124">    <span class="n">stats</span><span class="p">:</span> <span class="n">HashtagStats</span> <span class="o">=</span> <span class="n">HashtagStats</span><span class="p">()</span>
+</span><span data-line="125"><span class="w">    </span><span class="sd">"""Only filled after :meth:`Hashtag.info() &lt;TikTokApi.api.hashtag.Hashtag.info&gt;`."""</span>
+</span><span data-line="126">
 <div class="viewcode-block" id="HashtagDetails.from_raw_data">
 <a class="viewcode-back" href="../../api/hashtag.html#TikTokApi.models.HashtagDetails.from_raw_data">[docs]</a>
-</span><span data-line="126">    <span class="nd">@classmethod</span>
-</span><span data-line="127">    <span class="k">def</span><span class="w"> </span><span class="nf">from_raw_data</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
-</span><span data-line="128">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"challengeInfo"</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
-</span><span data-line="129">            <span class="n">data</span> <span class="o">=</span> <span class="n">_flatten</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"challengeInfo"</span><span class="p">],</span> <span class="s2">"challenge"</span><span class="p">)</span>
-</span><span data-line="130">        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">from_raw_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
+</span><span data-line="127">    <span class="nd">@classmethod</span>
+</span><span data-line="128">    <span class="k">def</span><span class="w"> </span><span class="nf">from_raw_data</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+</span><span data-line="129">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="s2">"challengeInfo"</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+</span><span data-line="130">            <span class="n">data</span> <span class="o">=</span> <span class="n">_flatten</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">"challengeInfo"</span><span class="p">],</span> <span class="s2">"challenge"</span><span class="p">)</span>
+</span><span data-line="131">        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">from_raw_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
+</div>
+
+</span><span data-line="132">
+</span><span data-line="133">
+<div class="viewcode-block" id="VideoStats">
+<a class="viewcode-back" href="../../api/video.html#TikTokApi.models.VideoStats">[docs]</a>
+</span><span data-line="134"><span class="k">class</span><span class="w"> </span><span class="nc">VideoStats</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
+</span><span data-line="135"><span class="w">    </span><span class="sd">"""The counts on a video."""</span>
+</span><span data-line="136">
+</span><span data-line="137">    <span class="n">play_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="138">    <span class="n">digg_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="139"><span class="w">    </span><span class="sd">"""Likes."""</span>
+</span><span data-line="140">    <span class="n">comment_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="141">    <span class="n">share_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="142">    <span class="n">collect_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="143"><span class="w">    </span><span class="sd">"""Times people added the video to their favorites."""</span>
+</span><span data-line="144">    <span class="n">repost_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+</span><span data-line="145">
+</span><span data-line="146">
+<div class="viewcode-block" id="VideoDetails">
+<a class="viewcode-back" href="../../api/video.html#TikTokApi.models.VideoDetails">[docs]</a>
+</span><span data-line="147"><span class="k">class</span><span class="w"> </span><span class="nc">VideoDetails</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
+</span><span data-line="148"><span class="w">    </span><span class="sd">"""The fields of a video. Its author, sound and hashtags have their own ``details``."""</span>
+</span><span data-line="149">
+</span><span data-line="150">    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="151">    <span class="n">desc</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="152"><span class="w">    </span><span class="sd">"""The caption."""</span>
+</span><span data-line="153">    <span class="n">create_time</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">datetime</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="154"><span class="w">    </span><span class="sd">"""In UTC. The older ``video.create_time`` is the same moment in your computer's time zone,</span>
+</span><span data-line="155"><span class="sd">    without saying so."""</span>
+</span><span data-line="156">    <span class="n">stats</span><span class="p">:</span> <span class="n">VideoStats</span> <span class="o">=</span> <span class="n">VideoStats</span><span class="p">()</span>
+</span><span data-line="157">
+<div class="viewcode-block" id="VideoDetails.from_raw_data">
+<a class="viewcode-back" href="../../api/video.html#TikTokApi.models.VideoDetails.from_raw_data">[docs]</a>
+</span><span data-line="158">    <span class="nd">@classmethod</span>
+</span><span data-line="159">    <span class="k">def</span><span class="w"> </span><span class="nf">from_raw_data</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+</span><span data-line="160">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+</span><span data-line="161">            <span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="o">**</span><span class="n">data</span><span class="p">,</span> <span class="s2">"stats"</span><span class="p">:</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"statsV2"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stats"</span><span class="p">)}</span>
+</span><span data-line="162">        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">from_raw_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
 </div>
 
 </span></pre></div>
