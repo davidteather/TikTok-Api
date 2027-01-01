@@ -3,12 +3,14 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import random
+import warnings
 from typing import Any, Iterator
 from urllib.parse import quote
 
 import httpx
 import requests
 from requests.utils import select_proxy
+from urllib3.exceptions import InsecureRequestWarning
 
 from .exceptions import EmptyResponseException, InvalidResponseException
 
@@ -59,6 +61,16 @@ def _request_options(proxy) -> dict[str, Any]:
     if proxy.get("ignore_https_errors"):
         options["verify"] = False
     return options
+
+
+@contextlib.contextmanager
+def _hiding_certificate_warnings(proxy):
+    if not proxy.get("ignore_https_errors"):
+        yield
+        return
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", InsecureRequestWarning)
+        yield
 
 
 def _httpx_proxy(url, proxy):

@@ -15,6 +15,7 @@ from ..exceptions import InvalidResponseException
 from ..helpers import (
     _clean_proxy,
     _get_data,
+    _hiding_certificate_warnings,
     _httpx_proxy,
     _Pages,
     _request_options,
@@ -87,7 +88,10 @@ class Video:
         elif url is not None:
             i, session = self.parent._get_session(**kwargs)
             proxy, _ = _get_proxy_and_limit(session, kwargs)
-            with _secrets.hiding_secrets(session.headers, proxy):
+            with (
+                _secrets.hiding_secrets(session.headers, proxy),
+                _hiding_certificate_warnings(proxy),
+            ):
                 self.id = extract_video_id_from_url(
                     url, headers=session.headers, proxy=proxy
                 )
@@ -122,7 +126,10 @@ class Video:
         if self.url is None:
             raise TypeError("To call video.info() you need to set the video's url.")
 
-        with _secrets.hiding_secrets(session.headers, proxy):
+        with (
+            _secrets.hiding_secrets(session.headers, proxy),
+            _hiding_certificate_warnings(proxy),
+        ):
             r = requests.get(
                 self.url,
                 headers=session.headers,
@@ -291,7 +298,10 @@ class Video:
 
             return stream_bytes()
         else:
-            with _secrets.hiding_secrets(h, cookies, proxy):
+            with (
+                _secrets.hiding_secrets(h, cookies, proxy),
+                _hiding_certificate_warnings(proxy),
+            ):
                 resp = requests.get(
                     downloadAddr,
                     headers=h,

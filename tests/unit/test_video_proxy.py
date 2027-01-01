@@ -6,12 +6,14 @@ import json
 import logging
 import threading
 import traceback
+import warnings
 from types import SimpleNamespace
 from unittest.mock import MagicMock, Mock
 
 import httpx
 import pytest
 import requests
+from urllib3.exceptions import InsecureRequestWarning
 
 from TikTokApi import TikTokApi
 
@@ -337,6 +339,26 @@ async def test_ignored_https_errors_and_time_limits(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("call", ["url", "info", "bytes"])
+@pytest.mark.parametrize("kwargs, shown", [({}, 0), ({"proxy": {}}, 1)])
+async def test_ignored_https_errors_print_no_warning(monkeypatch, call, kwargs, shown):
+    def send(adapter, request, **options):
+        warnings.warn("made to host made-up", InsecureRequestWarning, stacklevel=2)
+        raise requests.exceptions.ConnectionError
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
+    api = make_api({"server": "http://127.0.0.1:9"})
+    api.sessions[0]._ignore_https_errors = True
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        with pytest.raises(requests.exceptions.ConnectionError):
+            await run(api, call, **kwargs)
+
+    assert [item.category for item in caught] == [InsecureRequestWarning] * shown
+
+
+@pytest.mark.asyncio
 @LIMITS
 async def test_a_stream_gets_its_own_transport_only_with_a_proxy(
     monkeypatch, session_proxy, ignores, kwargs, verify, timeout
@@ -472,7 +494,8 @@ async def test_proxy_errors_and_logs_hide_the_login(caplog, call, session_proxy)
         ("made-up-host.invalid:1", "made-up"),
         ("http://[::ffff:127.0.0.1]:9", "::ffff"),
         ("socks5://[::ffff:127.0.0.1]:9", "::ffff"),
-        ("http://m\u00e4de-up.invalid:1", "xn--"),
+        ("http://ma\u00dfe-up.invalid:1", "xn--"),
+        ("http://LOCALHOST.:9", "localhost"),
     ],
 )
 async def test_proxy_errors_hide_the_proxy_address(call, server, address):
