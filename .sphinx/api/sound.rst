@@ -16,7 +16,7 @@ Create one with ``api.sound(id="7016547803243022337")``. The ID is the number at
 Details
 -------
 
-:attr:`Sound.details <TikTokApi.api.sound.Sound.details>` gives you these. :ref:`typed-fields` shows how to use them.
+:attr:`Sound.details <TikTokApi.api.sound.Sound.details>` gives you these. Version 7.6.0 and earlier do not have it. :ref:`typed-fields` shows how to use them.
 
 .. autoclass:: TikTokApi.models.SoundDetails()
    :members:

@@ -58,7 +58,7 @@ class Search:
         Searches for a specific type of object. But you shouldn't use this directly, use the other methods.
 
         Note: If this returns nothing, try an ms_token from a browser that has already searched on TikTok.
-        Note: Only user search is supported. The Examples page searches for videos with make_request().
+        Note: Only user search is supported. TikTok asks for a login to search for videos.
 
         Args:
             search_term (str): The phrase you want to search for.

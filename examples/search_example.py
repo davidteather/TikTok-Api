@@ -3,9 +3,7 @@ import os
 
 from TikTokApi import TikTokApi
 
-ms_token = os.environ.get(
-    "ms_token", None
-)  # set your own ms_token, needs to have done a search before for this to work
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
 
 
 async def search_users():

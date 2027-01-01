@@ -16,7 +16,7 @@ You get these from :meth:`Video.comments() <TikTokApi.api.video.Video.comments>`
 Details
 -------
 
-:attr:`Comment.details <TikTokApi.api.comment.Comment.details>` gives you these. :ref:`typed-fields` shows how to use them.
+:attr:`Comment.details <TikTokApi.api.comment.Comment.details>` gives you these. Version 7.6.0 and earlier do not have it. :ref:`typed-fields` shows how to use them.
 
 .. autoclass:: TikTokApi.models.CommentDetails()
    :members:
