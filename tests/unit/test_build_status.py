@@ -72,6 +72,23 @@ def test_check_missing_from_the_newest_run_keeps_its_own_time():
     }
 
 
+def test_a_new_check_appears_with_the_first_run_that_has_it():
+    old = make_run("2026-12-01", user_info="working")
+    new = make_run("2026-12-04", user_info="working", video_image_urls="working")
+    time = new["checked_at"]
+
+    before, _ = build_status.build([old])
+    latest, history = build_status.build([old, new])
+
+    assert list(before["results"]) == ["user_info"]
+    assert latest["results"]["video_image_urls"] == {
+        "status": "working",
+        "checked_at": time,
+        "since": time,
+    }
+    assert history["results"]["video_image_urls"] == {"2026-12-04": "working"}
+
+
 @pytest.mark.parametrize(
     "statuses, shown, since",
     [

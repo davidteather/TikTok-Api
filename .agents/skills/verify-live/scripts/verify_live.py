@@ -20,6 +20,7 @@ from urllib.parse import urlencode
 from playwright.async_api import Error as PlaywrightError
 
 VIDEO_URL = "https://www.tiktok.com/@davidteathercodes/video/7074717081563942186"
+PHOTO_URL = "https://www.tiktok.com/@nasa/photo/7666116075708239117"
 BUSY_VIDEO_ID = "7248300636498890011"
 USERNAME = "charlidamelio"
 SEC_UID = "MS4wLjABAAAA-VASjiXTh7wDDyXvjk10VFhMWUAoxr8bgfO1kAL1-9s"
@@ -48,7 +49,7 @@ RUN_TIMEOUT = 1800
 STATUSES = ["working", "flaky", "broken", "blocked", "unknown"]
 CONNECTION = "home"
 TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
-NO_PAGE_PATH = ["video_info", "video_bytes"]
+NO_PAGE_PATH = ["video_info", "video_bytes", "video_image_urls"]
 REFUSALS = ["error: InvalidResponseException", "error: InvalidJSONException"]
 BROWSER_ERRORS = ["Error", "Exception", "TargetClosedError", "TimeoutError"]
 
@@ -202,12 +203,27 @@ class Checks:
             return "leak: mp4, but the session headers changed"
         return "ok: mp4, session headers unchanged"
 
+    async def video_image_urls(self):
+        video = self.api.video(url=PHOTO_URL)
+        await video.info()
+        self._record(video)
+        if not video.image_urls:
+            return "error: no image links"
+        return f"ok: {len(video.image_urls)} image link(s)"
+
 
 CHECKS = [
     name
     for name, _ in inspect.getmembers(Checks, inspect.iscoroutinefunction)
     if not name.startswith("_")
 ]
+
+
+def available(code, only):
+    video = Path(code) / "TikTokApi/api/video.py"
+    if video.exists() and "image_urls" in video.read_text():
+        return list(only)
+    return [name for name in only if name != "video_image_urls"]
 
 
 async def run_check(checks, name):
@@ -328,7 +344,7 @@ async def run_version(code, profile, out, label, transports, only, unattended=Fa
 
         checks = Checks(api, calls)
         try:
-            for transport, name in itertools.product(transports, only):
+            for transport, name in itertools.product(transports, available(code, only)):
                 if unattended and not is_needed(transport, name, results):
                     continue
                 api.make_request = recorded(
@@ -508,6 +524,9 @@ def main():
     if args.unattended:
         [(label, code)] = versions.items()
         checkout = describe_checkout(code)
+        args.only = available(code, args.only)
+        if not args.only:
+            raise SystemExit("this version has none of these features")
         started = datetime.now(timezone.utc)
     if args.out:
         args.out.mkdir(parents=True)

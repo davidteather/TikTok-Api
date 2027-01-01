@@ -33,7 +33,7 @@ git worktree remove ../tiktok-api-release
 | Path | What it proves |
 | --- | --- |
 | Library requests | What a user of the package gets today |
-| TikTok page requests | The endpoint code handles real data, even when signing is broken. It skips `make_request`, so it never proves the library works for users. `video.info()` and `video.bytes()` never use `make_request`, so their two rows test the same thing |
+| TikTok page requests | The endpoint code handles real data, even when signing is broken. It skips `make_request`, so it never proves the library works for users. `video.info()`, `video.bytes()` and `video.image_urls` never use `make_request`, so their two rows test the same thing |
 
 | Result | Meaning |
 | --- | --- |
@@ -43,9 +43,9 @@ git worktree remove ../tiktok-api-release
 | `empty` | TikTok sent an empty body. If only the library path is empty, the problem is signing. If both are, TikTok is refusing this request, this browser or this network |
 | `runaway` | The method kept asking for pages. The script stops a check after 10 requests |
 | `leak` | `video.bytes()` changed the shared session headers |
-| `timeout` | One request had no answer within a minute. `video.info()` and `video.bytes()` have only the 30 minute run limit |
+| `timeout` | One request had no answer within a minute. `video.info()`, `video.bytes()` and `video.image_urls` have only the 30 minute run limit |
 | `error` | The method failed, sent the wrong id, got no usable data or returned items without a key field such as `user_id`. An exception has its traceback in the terminal |
-| `did not run` | Setup failed, an earlier check closed the page, the captcha was not solved or the run reached its 30 minute limit. The terminal says which |
+| `did not run` | This version does not have the feature. Otherwise setup failed, an earlier check closed the page, the captcha was not solved or the run reached its 30 minute limit, and the terminal says which |
 
 Versions run at the same time, each in its own window. Compare them within one run only. TikTok sends different page sizes from one request to the next, so a single `ok` on the old version does not mean the bug is gone.
 
@@ -66,7 +66,7 @@ Versions run at the same time, each in its own window. Compare them within one r
 
 The docs page "Is TikTokApi working?" shows results from the `status` branch. Until that branch exists it says "No results yet". Only a maintainer creates the branch, publishes to it or decides how often the check runs.
 
-`--unattended` takes one `--code` with no uncommitted library changes. It tries each check through the library, then sends failed checks through TikTok's page, then tries the library once more. A captcha stops the run. The run file has the commit, version, time and one status for each check. Errors stay in the terminal and the output folder.
+`--unattended` takes one `--code` with no uncommitted library changes. It tries each check through the library, then sends failed checks through TikTok's page, then tries the library once more. A captcha stops the run. The run file has the commit, version, time and one status for each check. A check for a feature that this version does not have is left out, so it shows up on the page with the first release that has it. Errors stay in the terminal and the output folder.
 
 | Status | Meaning |
 | --- | --- |
@@ -74,7 +74,7 @@ The docs page "Is TikTokApi working?" shows results from the `status` branch. Un
 | `flaky` | Failed, then passed the second try |
 | `broken` | `over`, `runaway`, `leak`, a missing key field or an error in our code. Also when the library got nothing or was refused while TikTok's page got data |
 | `blocked` | A captcha, or both paths came back empty |
-| `unknown` | Everything else, such as a timeout, a browser error, both paths refused with an error, or any exception from `video.info()` or `video.bytes()`, which have no second path |
+| `unknown` | Everything else, such as a timeout, a browser error, both paths refused with an error, or any exception from `video.info()`, `video.bytes()` or `video.image_urls`, which have no second path |
 
 TikTok's page signs both paths and the requests are nearly the same. A wrong parameter in the library can therefore look `blocked`, and one chance refusal can look `broken`. Read the output folder before acting on either.
 

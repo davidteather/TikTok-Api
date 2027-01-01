@@ -125,6 +125,24 @@ async def test_video_bytes_checks_file_and_headers(checks, data, leaks, result):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
+    "image_urls, result",
+    [
+        (["https://a", "https://b"], "ok: 2 image link(s)"),
+        ([], "error: no image links"),
+    ],
+)
+async def test_video_image_urls_needs_an_image_link(checks, image_urls, result):
+    async def info():
+        pass
+
+    checks.api.video = lambda url: SimpleNamespace(
+        info=info, image_urls=image_urls, as_dict={}
+    )
+    assert await checks.video_image_urls() == result
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
     "error, result",
     [
         (verify_live.EmptyBody(), "empty: TikTok sent an empty body"),
@@ -394,7 +412,7 @@ def test_public_status(library, page, retry, status):
     assert verify_live.public_status("user_videos", results) == status
 
 
-@pytest.mark.parametrize("name", ["video_info", "video_bytes"])
+@pytest.mark.parametrize("name", ["video_info", "video_bytes", "video_image_urls"])
 @pytest.mark.parametrize(
     "result, status",
     [
@@ -403,6 +421,7 @@ def test_public_status(library, page, retry, status):
         ("error: the response had no data", "broken"),
         ("error: 13 bytes that are not an mp4", "broken"),
         ("leak: mp4, but the session headers changed", "broken"),
+        ("error: no image links", "broken"),
     ],
 )
 def test_public_status_without_a_page_path(name, result, status):
@@ -477,7 +496,8 @@ async def test_attended_captcha_still_ends_the_run(run, page, monkeypatch):
 @pytest.fixture
 def checkout(tmp_path):
     code = tmp_path / "checkout"
-    (code / "TikTokApi").mkdir(parents=True)
+    (code / "TikTokApi" / "api").mkdir(parents=True)
+    (code / "TikTokApi" / "api" / "video.py").write_text("class Video: pass")
     (code / "TikTokApi" / "__init__.py").write_text("raise ValueError('ms_token=x')")
     (code / "pyproject.toml").write_text('[project]\nversion = "1.2.3"\n')
     git = ["git", "-C", str(code), "-c", "user.name=t", "-c", "user.email=t"]
@@ -512,6 +532,50 @@ def test_run_file_has_only_public_fields(unattended, tmp_path, checkout):
         "results": {"user_info": "unknown"},
     }
     assert path.stem == run["checked_at"].replace(":", "-") + "-home"
+
+
+@pytest.fixture
+def checkout_with_photos(checkout):
+    (checkout / "TikTokApi" / "api" / "video.py").write_text("image_urls = []")
+    git = ["git", "-C", str(checkout), "-c", "user.name=t", "-c", "user.email=t"]
+    subprocess.run([*git, "add", "."], check=True)
+    subprocess.run([*git, "commit", "-qm", "x"], check=True)
+
+
+def only_photos_and_users(unattended, tmp_path):
+    unattended("--only", "user_info", "video_image_urls")
+    [path] = (tmp_path / "runs").iterdir()
+    return json.loads(path.read_text())["results"]
+
+
+def test_this_version_has_every_feature():
+    repo = Path(__file__).parents[2]
+    assert verify_live.available(repo, verify_live.CHECKS) == verify_live.CHECKS
+
+
+def test_a_feature_the_version_does_not_have_is_left_out(unattended, tmp_path):
+    assert only_photos_and_users(unattended, tmp_path) == {"user_info": "unknown"}
+
+
+@pytest.mark.usefixtures("checkout_with_photos")
+def test_a_feature_the_version_has_is_kept(unattended, tmp_path):
+    assert only_photos_and_users(unattended, tmp_path) == {
+        "user_info": "unknown",
+        "video_image_urls": "unknown",
+    }
+
+
+def test_no_run_file_when_the_version_has_none_of_the_features(unattended, tmp_path):
+    with pytest.raises(SystemExit, match="none of these features"):
+        unattended("--only", "video_image_urls")
+    assert not (tmp_path / "runs").exists()
+
+
+@pytest.mark.asyncio
+async def test_a_feature_the_version_does_not_have_is_not_checked(run):
+    only = ["user_info", "video_image_urls"]
+    results = await run.check(one_request, only=only, transports=["library"])
+    assert results == {"library/user_info": "library"}
 
 
 def test_uncommitted_library_changes_are_refused(unattended, tmp_path, checkout):
