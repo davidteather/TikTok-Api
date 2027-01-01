@@ -38,6 +38,8 @@ def _clean_proxy(proxy) -> dict[str, Any]:
         return proxy or {}
     scheme, _, address = server.rpartition("://")
     scheme = {"": "http", "socks": "socks5"}.get(scheme.lower(), scheme.lower())
+    if proxy.get("username") or proxy.get("password"):
+        address = address.rpartition("@")[2]
     return {**proxy, "server": f"{scheme}://{address}"}
 
 
@@ -51,7 +53,7 @@ def _request_options(proxy) -> dict[str, Any]:
             user, password = (
                 quote(x.encode().decode("latin-1"), safe="") for x in login
             )
-            address = f"{user}:{password}@{address.rpartition('@')[2]}"
+            address = f"{user}:{password}@{address}"
         server = f"{'socks5h' if scheme == 'socks5' else scheme}://{address}"
         options["proxies"] = {"http": server, "https": server}
     if proxy.get("ignore_https_errors"):

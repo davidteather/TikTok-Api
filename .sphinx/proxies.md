@@ -58,9 +58,9 @@ Video files are large, so they can use a lot of paid proxy traffic. To download 
 video_bytes = await video.bytes(proxy={})
 ```
 
-These three ignore Playwright's `bypass` setting, so they use the proxy for every address. With a `socks4` proxy, `video.bytes(stream=True)` gives the whole video in one piece.
+These three ignore Playwright's `bypass` setting, so they use the proxy for every address. With a `socks4` proxy, `video.bytes(stream=True)` works like `video.bytes()`: you get the whole video in one piece, and other tasks wait for it.
 
-If the proxy stops answering, `video.info()` and `video.bytes()` raise a `requests` error after 30 seconds while connecting, or after 60 seconds without data.
+If the proxy stops answering, `video.info()` and `video.bytes()` raise a `requests` error after 30 seconds while connecting, or after 60 seconds without data. `video.bytes(stream=True)` raises an `httpx` error after 30 seconds, but a silent `socks5` proxy can keep it waiting.
 
 Some proxies replace TikTok's certificate with their own. If yours does, either pass `context_options={"ignore_https_errors": True}` to `create_sessions()` (the Chromium argument `--ignore-certificate-errors` does the same), or set `REQUESTS_CA_BUNDLE` to the proxy's certificate file. `video.bytes(stream=True)` reads `SSL_CERT_FILE` instead.
 

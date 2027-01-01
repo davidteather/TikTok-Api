@@ -85,7 +85,10 @@ def _forms(value: str) -> set[str]:
         parts.update(re.split(r"[:/?#\\]", login))
     for host in re.findall(r"://(?:[^\s@]*@)?([^\s/@]+)", value):
         if "tiktok" not in host:
-            parts.update({host, re.sub(r":\d+$", "", host)})
+            name = re.sub(r":\d+$", "", host).strip("[]")
+            parts.update({host, name})
+            with contextlib.suppress(UnicodeError):
+                parts.add(name.encode("idna").decode())
     return {
         form
         for part in parts

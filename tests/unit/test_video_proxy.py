@@ -139,6 +139,16 @@ async def test_video_requests_use_the_session_proxy_and_login(proxy, call, serve
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("call", CALLS)
+async def test_the_username_and_password_replace_a_login_in_the_address(proxy, call):
+    await run(make_api({"server": f"http://old:login@{proxy.address}", **LOGIN}), call)
+
+    [request] = proxy.requests
+    login = base64.b64encode(b"made-up-user:made-up:p@ss/word").decode()
+    assert f"proxy-authorization: basic {login}".lower() in request.lower()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", CALLS)
 async def test_a_proxy_login_can_have_any_characters(proxy, call):
     login = {"username": "us\u00e9r", "password": "\u043f@:/%41"}
 
@@ -455,13 +465,22 @@ async def test_proxy_errors_and_logs_hide_the_login(caplog, call, session_proxy)
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("call", CALLS)
-@pytest.mark.parametrize("scheme", ["http://", ""])
-async def test_proxy_errors_hide_the_proxy_address(call, scheme):
+@pytest.mark.parametrize(
+    "server, address",
+    [
+        ("http://made-up-host.invalid:1", "made-up"),
+        ("made-up-host.invalid:1", "made-up"),
+        ("http://[::ffff:127.0.0.1]:9", "::ffff"),
+        ("socks5://[::ffff:127.0.0.1]:9", "::ffff"),
+        ("http://m\u00e4de-up.invalid:1", "xn--"),
+    ],
+)
+async def test_proxy_errors_hide_the_proxy_address(call, server, address):
     with pytest.raises(Exception) as error:  # noqa: B017
-        await run(make_api({"server": f"{scheme}made-up-host.invalid:1"}), call)
+        await run(make_api({"server": server}), call)
 
     shown = "".join(traceback.format_exception(None, error.value, None))
-    assert "made-up" not in f"{shown} {error.value!r}"
+    assert address not in f"{shown} {error.value!r}"
 
 
 @pytest.mark.asyncio
