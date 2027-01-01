@@ -123,7 +123,7 @@
         element(
           "p",
           "status-note",
-          "These results are out of date, so none of them count as working today."
+          "These results are out of date, so none of them count as working."
         )
       );
     }

@@ -369,7 +369,7 @@ def test_saved_copy_is_readable_without_javascript(open_page):
 
 def test_page_is_first_in_the_menu_and_labels_the_affiliate_link(open_page):
     page = open_page("abort")
-    title = "Is TikTokApi working today?"
+    title = "Is TikTokApi working?"
     assert page.locator("h1").inner_text().startswith(title)
     assert page.locator(".toctree-l1 > a").first.inner_text() == "Status"
     link = page.get_by_role("link", name="affiliate link")
