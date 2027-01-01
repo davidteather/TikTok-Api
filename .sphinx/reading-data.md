@@ -92,6 +92,25 @@ Here is [an example of a full video](https://gist.github.com/davidteather/7c3078
 
 `video.stats` has `playCount`, `diggCount` (likes), `commentCount`, `shareCount` and `collectCount` (saves). The values can be text, so convert them with `int()`.
 
+(typed-fields)=
+## Typed fields
+
+`user.details` has the main profile fields with fixed names and types. It needs Pydantic 2, which this adds:
+
+```sh
+pip install "TikTokApi[models]"
+```
+
+```python
+user = api.user("therock")
+await user.info()
+
+details = user.details
+print(details.nickname, details.verified, details.stats.follower_count)
+```
+
+Counts are numbers, so you don't need `int()`. A field is `None` if TikTok did not send it or changed it, and the rest still work. `details.model_dump()` gives a plain dictionary. Only users have `details` so far.
+
 ## Save to a table
 
 This needs `pip install pandas`.

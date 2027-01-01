@@ -12,3 +12,18 @@ Create one with ``api.user(username="therock")``. :meth:`~TikTokApi.api.user.Use
    :members:
    :undoc-members:
    :show-inheritance:
+
+Details
+-------
+
+:attr:`User.details <TikTokApi.api.user.User.details>` gives you these. :ref:`typed-fields` shows how to use them.
+
+.. autoclass:: TikTokApi.models.UserDetails()
+   :members:
+   :undoc-members:
+   :exclude-members: model_config
+
+.. autoclass:: TikTokApi.models.UserStats()
+   :members:
+   :undoc-members:
+   :exclude-members: model_config

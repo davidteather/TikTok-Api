@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import functools
 import random
 import re
 import warnings
-from typing import Any, Iterator
+from typing import TYPE_CHECKING, Any, Iterator
 from urllib.parse import quote
 from urllib.request import getproxies
 
@@ -136,6 +137,25 @@ def _get_data(response, key, found=0):
             error_code=error_code,
         )
     return data
+
+
+if TYPE_CHECKING:
+    _replaceable_property = property
+else:
+
+    class _replaceable_property(functools.cached_property):
+        def __get__(self, instance, owner=None):
+            return self if instance is None else self.func(instance)
+
+
+def _read_details(item, model: str) -> Any:
+    try:
+        from . import models
+    except ImportError as error:
+        raise AttributeError(
+            "details needs Pydantic 2. Install it with: pip install 'TikTokApi[models]'"
+        ) from error
+    return getattr(models, model).from_raw_data(getattr(item, "as_dict", None))
 
 
 @dataclasses.dataclass

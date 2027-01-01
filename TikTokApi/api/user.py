@@ -3,9 +3,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional
 
 from ..exceptions import InvalidResponseException
-from ..helpers import _get_data, _Pages
+from ..helpers import _get_data, _Pages, _read_details, _replaceable_property
 
 if TYPE_CHECKING:
+    from ..models import UserDetails
     from ..tiktok import TikTokApi
     from .playlist import Playlist
     from .video import Video
@@ -47,6 +48,26 @@ class User:
         if data is not None:
             self.as_dict = data
             self.__extract_from_data()
+
+    @_replaceable_property
+    def details(self) -> UserDetails:
+        """
+        The user's profile as typed fields, read from as_dict each time. Fields TikTok did not
+        send are None, so call info() first to get all of them.
+
+        Needs Pydantic 2: ``pip install "TikTokApi[models]"``
+
+        Raises:
+            AttributeError: If Pydantic 2 is not installed.
+
+        Example:
+            .. code-block:: python
+
+                user = api.user(username='therock')
+                await user.info()
+                print(user.details.nickname, user.details.stats.follower_count)
+        """
+        return _read_details(self, "UserDetails")
 
     async def info(self, **kwargs) -> dict:
         """
