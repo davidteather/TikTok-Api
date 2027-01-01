@@ -32,9 +32,18 @@ class User:
     """The username of the user."""
     as_dict: dict
     """The raw data associated with this user."""
-    details: UserDetails
-    """The user's profile as typed fields, read from as_dict each time. Call info() first to get
-    all of them. Needs ``pip install "TikTokApi[models]"``."""
+
+    if TYPE_CHECKING:
+        details: UserDetails
+        """The user's profile as typed fields, read from as_dict each time. Call info() first to
+        get all of them. Needs ``pip install "TikTokApi[models]"``."""
+    else:
+
+        def __getattr__(self, name):
+            if name == "details" and not hasattr(type(self), name):
+                return _read_details(self, "UserDetails")
+            other = getattr(super(), "__getattr__", super().__getattribute__)
+            return other(name)
 
     def __init__(
         self,
@@ -51,14 +60,6 @@ class User:
         if data is not None:
             self.as_dict = data
             self.__extract_from_data()
-
-    if not TYPE_CHECKING:
-
-        def __getattr__(self, name):
-            if name == "details":
-                return _read_details(self, "UserDetails")
-            other = getattr(super(), "__getattr__", super().__getattribute__)
-            return other(name)
 
     async def info(self, **kwargs) -> dict:
         """

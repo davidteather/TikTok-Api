@@ -70,6 +70,7 @@ def test_stats_are_used_when_there_is_no_stats_v2():
         {"userInfo": {"user": "text", "statsV2": 3}},
         {"id": None, "nickname": ["text"], "verified": "text", "stats": "text"},
         {"stats": {"followerCount": "1.2M"}},
+        {"id": 10**5000},
     ],
 )
 def test_unexpected_data_gives_none(raw):
@@ -130,10 +131,25 @@ def test_a_script_can_use_the_name_details_for_itself():
     assert MyUser("therock").details == user.details == Row("mine", 1).details == "mine"
 
 
+def test_an_error_in_a_scripts_own_details_is_not_hidden():
+    class MyUser(User):
+        @property
+        def details(self):
+            return self.as_dict["userInfo"]
+
+    user = MyUser("therock")
+
+    with pytest.raises(AttributeError, match="'as_dict'"):
+        _ = user.details
+    user.as_dict = {"userInfo": "mine"}
+    assert user.details == "mine"
+
+
 def test_a_loop_over_all_attributes_does_not_find_details():
     user = TikTokApi().user(data={"id": "1", "secUid": "s", "uniqueId": "u"})
 
     assert "details" not in dir(user)
+    assert "details" not in User.__annotations__
 
 
 def test_other_missing_attributes_behave_as_before():
@@ -166,7 +182,7 @@ def test_details_without_pydantic(monkeypatch):
         _ = user.details
 
 
-@pytest.mark.parametrize("version", ["1.10.26", "2.3.0"])
+@pytest.mark.parametrize("version", ["1.10.26", "2.0b3", "2.3.0"])
 def test_details_with_an_old_pydantic(monkeypatch, version):
     monkeypatch.setattr("pydantic.VERSION", version)
 

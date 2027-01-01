@@ -145,7 +145,7 @@ def _read_details(item, model: str) -> Any:
         if tuple(map(int, pydantic.VERSION.split(".")[:2])) < (2, 4):
             raise ImportError(f"Pydantic {pydantic.VERSION} is too old")
         from . import models
-    except ImportError as error:
+    except (ImportError, ValueError) as error:
         raise AttributeError(
             "details needs Pydantic 2.4 or later. Install it with: pip install 'TikTokApi[models]'"
         ) from error
