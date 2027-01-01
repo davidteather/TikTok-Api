@@ -31,6 +31,9 @@ async def search_videos():
             }
 
             response = await api.make_request(url=search_url, params=params)
+            if response.get("status_code"):
+                print("TikTok returned an error:", response.get("status_msg"))
+                break
 
             videos = response.get("item_list", [])
             for video in videos[: max_videos - found]:

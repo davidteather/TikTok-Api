@@ -427,7 +427,7 @@ class Video:
         Example:
             .. code-block:: python
 
-                async for comment in api.video(id='7041997751718137094').comments():
+                async for comment in api.video(id='7248300636498890011').comments():
                     print(comment.text)
         """
         pages = _Pages(count, cursor)

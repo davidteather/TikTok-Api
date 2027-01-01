@@ -99,7 +99,7 @@ class Comment:
         Example:
             .. code-block:: python
 
-                async for comment in api.video(id='7041997751718137094').comments():
+                async for comment in api.video(id='7248300636498890011').comments():
                     async for reply in comment.replies(count=5):
                         print(reply.text)
         """

@@ -170,10 +170,6 @@ async def main():
             "Get your API key from: https://go.dteather.com/webshare?src=tiktokapi&placement=example (affiliate link)"
         )
 
-    if not ms_token:
-        print("Warning: ms_token not set. Sessions may fail.")
-        print("Get ms_token from browser cookies after visiting TikTok.com")
-
     if os.environ.get("WEBSHARE_API_KEY"):
         await basic_proxy_provider_example()
         await custom_algorithm_example()
