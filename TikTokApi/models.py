@@ -1,10 +1,10 @@
-"""Typed, read-only views of the data TikTok sent. They need Pydantic 2, which ``pip install "TikTokApi[models]"`` adds."""
+"""Typed, read-only views of the data TikTok sent. They need Pydantic 2.4 or later, which ``pip install "TikTokApi[models]"`` adds."""
 
 from __future__ import annotations
 
 from typing import Any, Optional
 
-from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator
 from pydantic.alias_generators import to_camel
 from typing_extensions import Self
 
@@ -24,7 +24,7 @@ class TikTokModel(BaseModel):
     def _use_the_default_for_bad_values(cls, value, handler, info):
         try:
             return handler(value)
-        except ValidationError:
+        except ValueError:
             return cls.model_fields[info.field_name].default
 
     @classmethod

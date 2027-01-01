@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import copy
+import dataclasses
 import pickle
 import subprocess
 import sys
@@ -107,28 +108,70 @@ def test_incomplete_data_still_raises_key_error(missing):
         TikTokApi().user(data=raw)
 
 
+def test_details_cannot_be_changed():
+    with pytest.raises(ValueError, match="frozen"):
+        UserDetails().id = "1"
+
+
 def test_a_script_can_use_the_name_details_for_itself():
     class MyUser(User):
         def __init__(self, *args, **kwargs):
             self.details = "mine"
             super().__init__(*args, **kwargs)
 
-    api = type("MyApi", (TikTokApi,), {"user": MyUser})()
+    @dataclasses.dataclass
+    class Row(User):
+        details: str
+        score: int
+
     user = TikTokApi().user("therock")
     user.details = "mine"
 
-    assert api.user("therock").details == user.details == "mine"
+    assert MyUser("therock").details == user.details == Row("mine", 1).details == "mine"
 
 
-def test_details_without_pydantic_2(monkeypatch):
-    monkeypatch.delattr("TikTokApi.models")
-    monkeypatch.delitem(sys.modules, "TikTokApi.models")
+def test_a_loop_over_all_attributes_does_not_find_details():
+    user = TikTokApi().user(data={"id": "1", "secUid": "s", "uniqueId": "u"})
+
+    assert "details" not in dir(user)
+
+
+def test_other_missing_attributes_behave_as_before():
+    class Fallback:
+        def __getattr__(self, name):
+            return f"fallback {name}"
+
+    class MyUser(User, Fallback):
+        pass
+
+    class Broken(User):
+        @property
+        def broken(self):
+            return None.real_problem
+
+    with pytest.raises(AttributeError, match="'User' object has no attribute 'nope'"):
+        _ = TikTokApi().user("therock").nope
+    with pytest.raises(AttributeError, match="real_problem"):
+        _ = Broken("therock").broken
+    assert MyUser("therock").nope == "fallback nope"
+    assert MyUser("therock").details == UserDetails()
+
+
+def test_details_without_pydantic(monkeypatch):
     monkeypatch.setitem(sys.modules, "pydantic", None)
     user = TikTokApi().user("therock")
 
     assert not hasattr(user, "details")
     with pytest.raises(AttributeError, match=r"pip install 'TikTokApi\[models\]'"):
         _ = user.details
+
+
+@pytest.mark.parametrize("version", ["1.10.26", "2.3.0"])
+def test_details_with_an_old_pydantic(monkeypatch, version):
+    monkeypatch.setattr("pydantic.VERSION", version)
+
+    with pytest.raises(AttributeError, match="needs Pydantic 2.4 or later"):
+        _ = TikTokApi().user("therock").details
 
 
 def test_pydantic_is_only_imported_when_details_are_read():

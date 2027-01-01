@@ -95,7 +95,7 @@ Here is [an example of a full video](https://gist.github.com/davidteather/7c3078
 (typed-fields)=
 ## Typed fields
 
-`user.details` has the main profile fields with fixed names and types. It needs Pydantic 2, which this adds:
+`user.details` has the main profile fields with fixed names and types. It needs Pydantic 2.4 or later, which this adds:
 
 ```sh
 pip install "TikTokApi[models]"
