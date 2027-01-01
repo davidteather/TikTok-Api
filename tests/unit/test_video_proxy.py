@@ -8,6 +8,7 @@ import threading
 import traceback
 import warnings
 from collections import UserDict
+from concurrent.futures import ThreadPoolExecutor
 from types import MappingProxyType, SimpleNamespace
 from unittest.mock import MagicMock, Mock
 
@@ -418,8 +419,13 @@ async def test_from_url_only_ignores_https_errors_in_the_main_thread(
 
 
 @pytest.mark.asyncio
-async def test_from_url_picks_one_session(monkeypatch):
+@pytest.mark.parametrize("ignores", [True, False])
+async def test_from_url_stays_on_one_session(monkeypatch, ignores):
     sent = []
+    release = threading.Event()
+    asyncio.get_running_loop().set_default_executor(ThreadPoolExecutor(1))
+    busy = asyncio.create_task(asyncio.to_thread(release.wait, 5))
+    await asyncio.sleep(0)
 
     def send(adapter, request, **options):
         sent.append(options["proxies"]["http"])
@@ -429,10 +435,17 @@ async def test_from_url_picks_one_session(monkeypatch):
     monkeypatch.setattr("random.choice", Mock(side_effect=[1, 0]))
     api = make_api({"server": "http://127.0.0.1:9"})
     api.sessions += make_api({"server": "http://127.0.0.2:9"}).sessions
+    for session in api.sessions:
+        session._ignore_https_errors = ignores
 
+    lookup = asyncio.create_task(api.video.from_url(URL))
+    await asyncio.sleep(0)
+    del api.sessions[0]
+    release.set()
     with pytest.raises(requests.exceptions.ConnectionError):
-        await api.video.from_url(URL)
+        await lookup
 
+    assert await busy
     assert sent == ["http://127.0.0.2:9"]
 
 

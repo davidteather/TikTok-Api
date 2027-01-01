@@ -53,7 +53,7 @@ async for comment in video.comments(count=30):
         print("  ", reply.text)
 ```
 
-Create sessions before you call `api.video(url=...)`, because it uses one to look up the ID. Your other tasks wait during that lookup. `await api.video.from_url(url)` gives the same video without holding them up. Both accept links that redirect, such as `https://m.tiktok.com/v/...`.
+Create sessions before you call `api.video(url=...)`, because it uses one to look up the ID. Your other tasks wait during that lookup. `await api.video.from_url(url)` gives the same video without holding them up. Version 7.6.0 and earlier do not have `from_url`. Both accept links that redirect, such as `https://m.tiktok.com/v/...`.
 
 ## Download a video
 

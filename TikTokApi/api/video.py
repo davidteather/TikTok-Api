@@ -123,11 +123,17 @@ class Video:
                 video = await api.video.from_url('https://www.tiktok.com/@davidteathercodes/video/7074717081563942186')
                 await video.info()
         """
-        kwargs["session_index"], session = cls.parent._get_session(**kwargs)
+        i, session = cls.parent._get_session(**kwargs)
         proxy, _ = _get_proxy_and_limit(session, kwargs)
         if proxy.get("ignore_https_errors"):
-            return cls(url=url, **kwargs)
-        return await asyncio.to_thread(cls, url=url, **kwargs)
+            return cls(url=url, **{**kwargs, "session_index": i})
+        with _secrets.hiding_secrets(session.headers, proxy):
+            video_id = await asyncio.to_thread(
+                extract_video_id_from_url, url, headers=session.headers, proxy=proxy
+            )
+        video = cls(id=video_id)
+        video.url = url
+        return video
 
     async def info(self, **kwargs) -> dict:
         """
