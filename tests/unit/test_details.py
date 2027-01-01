@@ -5,7 +5,7 @@ import dataclasses
 import pickle
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Callable, NamedTuple
 
 import pytest
@@ -179,7 +179,7 @@ def test_video_details_are_the_same_moment_as_the_older_create_time():
 
     video = TikTokApi().video(data=raw)
 
-    assert video.details.create_time.tzinfo == timezone.utc
+    assert video.details.create_time.utcoffset() == timedelta(0)
     assert video.details.create_time.timestamp() == video.create_time.timestamp()
 
 
