@@ -13,6 +13,7 @@ import pytest
 from TikTokApi import TikTokApi
 from TikTokApi.api.comment import Comment
 from TikTokApi.api.hashtag import Hashtag
+from TikTokApi.api.playlist import Playlist
 from TikTokApi.api.sound import Sound
 from TikTokApi.api.user import User
 from TikTokApi.api.video import Video
@@ -20,6 +21,7 @@ from TikTokApi.models import (
     CommentDetails,
     HashtagDetails,
     HashtagStats,
+    PlaylistDetails,
     SoundDetails,
     SoundStats,
     TikTokModel,
@@ -125,6 +127,22 @@ ITEMS = {
         },
         {"id": "cid", "text": "text", "likes_count": "digg_count"},
     ),
+    Playlist: Case(
+        PlaylistDetails,
+        lambda: load("playlist_info")["mixInfo"],
+        {
+            "id": "1145",
+            "name": "text146",
+            "cover": "https://example.com/141",
+            "video_count": 7,
+        },
+        {
+            "id": "id",
+            "name": "name",
+            "cover_url": "cover",
+            "video_count": "video_count",
+        },
+    ),
 }
 
 
@@ -149,10 +167,10 @@ def test_details_have_every_field(item_class, item):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("item_class", [User, Sound, Hashtag])
+@pytest.mark.parametrize("item_class", [User, Sound, Hashtag, Playlist])
 async def test_details_are_filled_by_info(api_with_fake_request, item_class, item):
     api, set_pages = api_with_fake_request
-    set_pages([ITEMS[item_class].raw()])
+    set_pages([load(f"{item_class.__name__.lower()}_info")])
     created = getattr(api, item_class.__name__.lower())("1")
     assert created.details == ITEMS[item_class].model()
 
@@ -213,6 +231,17 @@ def test_comment_details_of_a_reply():
     assert details.reply_comment_total is None
 
 
+@pytest.mark.parametrize("wrap", [lambda raw: raw, lambda raw: {"mixInfo": raw}])
+def test_playlist_details_use_the_same_other_names_as_the_older_attributes(wrap):
+    raw = load("playlist_info")["mixInfo"]
+    raw |= {"id": "", "mixId": "2", "name": None, "mixName": "other"}
+
+    playlist = TikTokApi().playlist(id="1", data=wrap(raw))
+
+    assert (playlist.details.id, playlist.details.name) == ("2", "other")
+    assert (playlist.id, playlist.name) == ("2", "other")
+
+
 def test_sound_details_and_older_attributes_prefer_the_same_music():
     raw = load("sound_info")
     raw["music"] = {"id": "2", "title": "other"}
@@ -252,6 +281,8 @@ def test_stats_are_used_when_there_is_no_stats_v2():
         {"createTime": "text", "desc": ["text"], "statsV2": "text"},
         {"createTime": 10**30, "statsV2": {"playCount": "1.2M"}},
         {"music": {"id": None, "title": ["text"], "duration": "text"}},
+        {"mixInfo": "text"},
+        {"mixInfo": {"mixId": ["text"], "name": ["text"], "videoCount": "1.2M"}},
         {"cid": None, "text": ["text"], "create_time": "text", "digg_count": "1.2M"},
     ],
 )
@@ -261,6 +292,7 @@ def test_unexpected_data_gives_none(raw):
     assert HashtagDetails.from_raw_data(raw) == HashtagDetails()
     assert VideoDetails.from_raw_data(raw) == VideoDetails()
     assert CommentDetails.from_raw_data(raw) == CommentDetails()
+    assert PlaylistDetails.from_raw_data(raw) == PlaylistDetails()
 
 
 def test_one_bad_field_does_not_lose_the_others():

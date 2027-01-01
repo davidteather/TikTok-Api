@@ -67,8 +67,9 @@ llms_txt_details = f"""
 - `info()`, `bytes()` and `make_request()` are coroutines. Use `await`.
 - A user, video, hashtag, sound or playlist that does not exist raises `InvalidResponseException`.
 - Call `await video.info()` before `await video.bytes()`, unless another method returned the video.
-- `api.video(url=...)`, `video.info()` and `video.bytes()` use the session proxy. In 7.5.0 and earlier they ignored it. `video.bytes(proxy={{}})` downloads without it.
+- `api.video(url=...)`, `api.video.from_url()`, `video.info()` and `video.bytes()` use the session proxy. In 7.5.0 and earlier they ignored it. `from_url()` is a coroutine and newer than 7.6.0. `video.bytes(proxy={{}})` downloads without it.
 - Views are `int(video.stats["playCount"])`. Comments have `text`, `likes_count` and `author.username`. Other fields are in `as_dict`.
+- After 7.6.0, `pip install "TikTokApi[models]"` adds `details`, the main fields with fixed names and types, such as `video.details.stats.play_count`.
 - `user.videos()` lists up to 3 pinned videos first, even old ones, and they count towards `count`. To get the newest 10, ask for 13, sort by `video.create_time` and keep 10.
 - There is no `api.search.videos()`. See the Examples page for video search with `make_request()`.
 - An `ms_token` is optional. TikTok's page signs requests, so never add `msToken` or `X-Bogus` to `params`.
