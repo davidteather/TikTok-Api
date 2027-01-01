@@ -116,10 +116,22 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#TikTokApi.api.playlist.Playlist.video_count"><code class="docutils literal notranslate"><span class="pre">Playlist.video_count</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.playlist.Playlist.creator"><code class="docutils literal notranslate"><span class="pre">Playlist.creator</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.playlist.Playlist.cover_url"><code class="docutils literal notranslate"><span class="pre">Playlist.cover_url</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.api.playlist.Playlist.details"><code class="docutils literal notranslate"><span class="pre">Playlist.details</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.playlist.Playlist.id"><code class="docutils literal notranslate"><span class="pre">Playlist.id</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.playlist.Playlist.as_dict"><code class="docutils literal notranslate"><span class="pre">Playlist.as_dict</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.playlist.Playlist.info"><code class="docutils literal notranslate"><span class="pre">Playlist.info()</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.playlist.Playlist.videos"><code class="docutils literal notranslate"><span class="pre">Playlist.videos()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#details">Details</a><ul>
+<li><a class="reference internal" href="#TikTokApi.models.PlaylistDetails"><code class="docutils literal notranslate"><span class="pre">PlaylistDetails</span></code></a><ul>
+<li><a class="reference internal" href="#TikTokApi.models.PlaylistDetails.id"><code class="docutils literal notranslate"><span class="pre">PlaylistDetails.id</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.PlaylistDetails.name"><code class="docutils literal notranslate"><span class="pre">PlaylistDetails.name</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.PlaylistDetails.cover"><code class="docutils literal notranslate"><span class="pre">PlaylistDetails.cover</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.PlaylistDetails.video_count"><code class="docutils literal notranslate"><span class="pre">PlaylistDetails.video_count</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.PlaylistDetails.from_raw_data"><code class="docutils literal notranslate"><span class="pre">PlaylistDetails.from_raw_data()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -247,6 +259,13 @@ data-aria-dark="Switch to auto color mode">
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.api.playlist.Playlist.details">
+<span class="sig-name descname"><span class="pre">details</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#TikTokApi.models.PlaylistDetails" title="TikTokApi.models.PlaylistDetails"><span class="pre">PlaylistDetails</span></a></span><a class="headerlink" href="#TikTokApi.api.playlist.Playlist.details" title="Link to this definition">#</a></dt>
+<dd><p>The playlist as typed fields, read from as_dict each time. Nothing is filled in for a
+playlist from api.playlist() until info() is called. Needs <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;TikTokApi[models]&quot;</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="TikTokApi.api.playlist.Playlist.id">
 <span class="sig-name descname"><span class="pre">id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.api.playlist.Playlist.id" title="Link to this definition">#</a></dt>
 <dd><p>The ID of the playlist.</p>
@@ -317,6 +336,43 @@ endpoint and can change. Most people should leave this alone and raise count.</p
 
 </dd></dl>
 
+<section id="details">
+<h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="#TikTokApi.api.playlist.Playlist.details" title="TikTokApi.api.playlist.Playlist.details"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Playlist.details</span></code></a> gives you these. <a class="reference internal" href="../reading-data.html#typed-fields"><span class="std std-ref">Typed fields</span></a> shows how to use them.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="TikTokApi.models.PlaylistDetails">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">PlaylistDetails</span></span><a class="reference internal" href="../_modules/TikTokApi/models.html#PlaylistDetails"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.models.PlaylistDetails" title="Link to this definition">#</a></dt>
+<dd><p>The fields of a playlist. Its creator has its own <code class="docutils literal notranslate"><span class="pre">details</span></code>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.PlaylistDetails.id">
+<span class="sig-name descname"><span class="pre">id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.PlaylistDetails.id" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.PlaylistDetails.name">
+<span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.PlaylistDetails.name" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.PlaylistDetails.cover">
+<span class="sig-name descname"><span class="pre">cover</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.PlaylistDetails.cover" title="Link to this definition">#</a></dt>
+<dd><p>The address of the cover image.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.PlaylistDetails.video_count">
+<span class="sig-name descname"><span class="pre">video_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.PlaylistDetails.video_count" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="TikTokApi.models.PlaylistDetails.from_raw_data">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_raw_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="reference internal" href="../_modules/TikTokApi/models.html#PlaylistDetails.from_raw_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.models.PlaylistDetails.from_raw_data" title="Link to this definition">#</a></dt>
+<dd><p>Reads the data of an <code class="docutils literal notranslate"><span class="pre">as_dict</span></code>. It never raises for missing or unexpected fields.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
 </section>
 
         </article><button class="back-to-top" type="button">

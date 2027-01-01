@@ -2,7 +2,7 @@
 
 # Video
 
-Create one with `api.video(url="...")` or `api.video(id="...")`. [`info()`](#TikTokApi.api.video.Video.info) needs the URL. [`bytes()`](#TikTokApi.api.video.Video.bytes) needs a video that already has data, so call `info()` first or use a video you got from another method.
+Create one with `api.video(url="...")`, `await api.video.from_url("...")` or `api.video(id="...")`. [`info()`](#TikTokApi.api.video.Video.info) needs the URL. [`bytes()`](#TikTokApi.api.video.Video.bytes) needs a video that already has data, so call `info()` first or use a video you got from another method.
 
 <a id="module-TikTokApi.api.video"></a>
 

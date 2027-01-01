@@ -44,6 +44,13 @@ The creator of the playlist.
 
 The cover URL of the playlist.
 
+<a id="TikTokApi.api.playlist.Playlist.details"></a>
+
+#### details *: [PlaylistDetails](#TikTokApi.models.PlaylistDetails)*
+
+The playlist as typed fields, read from as_dict each time. Nothing is filled in for a
+playlist from api.playlist() until info() is called. Needs `pip install "TikTokApi[models]"`.
+
 <a id="TikTokApi.api.playlist.Playlist.id"></a>
 
 #### id *: str | None*
@@ -101,3 +108,37 @@ Returns the videos in this playlist.
 async for video in api.playlist(id='7426714779919797038').videos():
     print(video.id)
 ```
+
+## Details
+
+[`Playlist.details`](#TikTokApi.api.playlist.Playlist.details) gives you these. [Typed fields](../reading-data.md#typed-fields) shows how to use them.
+
+<a id="TikTokApi.models.PlaylistDetails"></a>
+
+### *class* PlaylistDetails
+
+The fields of a playlist. Its creator has its own `details`.
+
+<a id="TikTokApi.models.PlaylistDetails.id"></a>
+
+#### id *: str | None*
+
+<a id="TikTokApi.models.PlaylistDetails.name"></a>
+
+#### name *: str | None*
+
+<a id="TikTokApi.models.PlaylistDetails.cover"></a>
+
+#### cover *: str | None*
+
+The address of the cover image.
+
+<a id="TikTokApi.models.PlaylistDetails.video_count"></a>
+
+#### video_count *: int | None*
+
+<a id="TikTokApi.models.PlaylistDetails.from_raw_data"></a>
+
+#### *classmethod* from_raw_data(data: Any) → Self
+
+Reads the data of an `as_dict`. It never raises for missing or unexpected fields.

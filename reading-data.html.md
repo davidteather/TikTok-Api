@@ -47,7 +47,7 @@ async for comment in video.comments(count=30):
         print("  ", reply.text)
 ```
 
-Create sessions before you call `api.video(url=...)`, because it uses one to look up the ID. Your other tasks wait during that lookup. `await api.video.from_url(url)` gives the same video without holding them up. Version 7.6.0 and earlier do not have `from_url`. Both accept links that redirect, such as `https://m.tiktok.com/v/...`.
+Create sessions before you call `api.video(url=...)`, because it uses one to look up the ID. Your other tasks wait during that lookup. `await api.video.from_url(url)` gives the same video without holding them up, but `await video.info()` still makes them wait. Version 7.6.0 and earlier do not have `from_url`. Both accept links that redirect, such as `https://m.tiktok.com/v/...`.
 
 ## Download a video
 
@@ -90,7 +90,7 @@ Here is [an example of a full video](https://gist.github.com/davidteather/7c3078
 
 ## Typed fields
 
-Users, videos, sounds, hashtags and comments have `details`, the main fields with fixed names and types. Version 7.6.0 and earlier do not have them. They need Pydantic 2.5 or later, which this adds:
+Users, videos, sounds, hashtags, comments and playlists have `details`, the main fields with fixed names and types. Version 7.6.0 and earlier do not have them. They need Pydantic 2.5 or later, which this adds:
 
 ```sh
 pip install "TikTokApi[models]"
@@ -106,9 +106,9 @@ print(details.nickname, details.verified, details.stats.follower_count)
 
 Call `info()` first. Before that, a video's author, sound and hashtags have no counts, and nothing is filled in for what you create from a name, ID or URL, or for a user from a search or a comment.
 
-A comment has no `info()`. Its `details` are filled in when you get it, and its counts are not under `stats`: use `details.digg_count` for likes and `details.reply_comment_total` for replies.
+A comment has no `info()`. Its `details` are filled in when you get it, and its counts are not under `stats`: use `details.digg_count` for likes and `details.reply_comment_total` for replies, which is `None` on a reply. A playlist's count is `details.video_count`.
 
-Counts are numbers, so you don't need `int()`. They come from TikTok's newer `statsV2` if it is there, so they can differ from `sound.stats` and `hashtag.stats`. A field is `None` if TikTok did not send it or changed it, and the rest still work. Except for comments, `details.stats` is always there, so reading a count from it is safe. `details.model_dump()` gives a plain dictionary.
+Counts are numbers, so you don't need `int()`. They come from TikTok's newer `statsV2` if it is there, so they can differ from `sound.stats` and `hashtag.stats`. A field is `None` if TikTok did not send it or changed it, and the rest still work. Except for comments and playlists, `details.stats` is always there, so reading a count from it is safe. `details.model_dump()` gives a plain dictionary.
 
 ## Save to a table
 

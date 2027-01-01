@@ -68,7 +68,7 @@ python -m playwright install chromium
 
 ## No sessions created, please create sessions first
 
-You may also see `No valid sessions available`. Call `await api.create_sessions(...)` before anything else, including `api.video(url=...)`.
+You may also see `No valid sessions available`. Call `await api.create_sessions(...)` before anything else, including `api.video(url=...)` and `api.video.from_url()`.
 
 If it worked earlier in the same run, your sessions broke and [could not be replaced](sessions.html.md#when-a-session-dies). Call `await api.close_sessions()`, then `create_sessions` again.
 

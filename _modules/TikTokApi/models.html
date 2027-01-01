@@ -379,6 +379,34 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="179">    <span class="n">aweme_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 </span><span data-line="180"><span class="w">    </span><span class="sd">"""The ID of the video."""</span></div>
 
+</span><span data-line="181">
+</span><span data-line="182">
+<div class="viewcode-block" id="PlaylistDetails">
+<a class="viewcode-back" href="../../api/playlist.html#TikTokApi.models.PlaylistDetails">[docs]</a>
+</span><span data-line="183"><span class="k">class</span><span class="w"> </span><span class="nc">PlaylistDetails</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
+</span><span data-line="184"><span class="w">    </span><span class="sd">"""The fields of a playlist. Its creator has its own ``details``."""</span>
+</span><span data-line="185">
+</span><span data-line="186">    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="187">    <span class="n">name</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="188">    <span class="n">cover</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="189"><span class="w">    </span><span class="sd">"""The address of the cover image."""</span>
+</span><span data-line="190">    <span class="n">video_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="191">
+<div class="viewcode-block" id="PlaylistDetails.from_raw_data">
+<a class="viewcode-back" href="../../api/playlist.html#TikTokApi.models.PlaylistDetails.from_raw_data">[docs]</a>
+</span><span data-line="192">    <span class="nd">@classmethod</span>
+</span><span data-line="193">    <span class="k">def</span><span class="w"> </span><span class="nf">from_raw_data</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+</span><span data-line="194">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+</span><span data-line="195">            <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mixInfo"</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+</span><span data-line="196">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+</span><span data-line="197">            <span class="n">data</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="198">                <span class="o">**</span><span class="n">data</span><span class="p">,</span>
+</span><span data-line="199">                <span class="s2">"id"</span><span class="p">:</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mixId"</span><span class="p">),</span>
+</span><span data-line="200">                <span class="s2">"name"</span><span class="p">:</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mixName"</span><span class="p">),</span>
+</span><span data-line="201">            <span class="p">}</span>
+</span><span data-line="202">        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">from_raw_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
+</div>
+
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
