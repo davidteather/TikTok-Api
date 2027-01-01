@@ -43,7 +43,7 @@ def _clean_proxy(proxy) -> dict[str, Any]:
 
 def _request_options(proxy) -> dict[str, Any]:
     proxy = _clean_proxy(proxy)
-    options: dict[str, Any] = {"proxies": proxy}
+    options: dict[str, Any] = {"proxies": proxy} if proxy else {}
     if proxy.get("server"):
         scheme, _, address = proxy["server"].partition("://")
         login = [proxy.get("username") or "", proxy.get("password") or ""]

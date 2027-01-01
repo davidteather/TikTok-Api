@@ -30,13 +30,13 @@ if TYPE_CHECKING:
     from .user import User
 
 
-def _get_proxy_and_timeout(session, kwargs):
+def _get_proxy_and_limit(session, kwargs):
     if kwargs.get("proxy") is not None:
-        return _clean_proxy(kwargs["proxy"]), None
+        return _clean_proxy(kwargs["proxy"]), {}
     proxy = _clean_proxy(getattr(session, "proxy", None))
     if getattr(session, "_ignore_https_errors", False):
         proxy = {**proxy, "ignore_https_errors": True}
-    return proxy, (30, 60) if proxy.get("server") else None
+    return proxy, {"timeout": (30, 60)} if proxy.get("server") else {}
 
 
 class Video:
@@ -85,7 +85,7 @@ class Video:
             self.__extract_from_data()
         elif url is not None:
             i, session = self.parent._get_session(**kwargs)
-            proxy, _ = _get_proxy_and_timeout(session, kwargs)
+            proxy, _ = _get_proxy_and_limit(session, kwargs)
             with _secrets.hiding_secrets(session.headers, proxy):
                 self.id = extract_video_id_from_url(
                     url, headers=session.headers, proxy=proxy
@@ -117,7 +117,7 @@ class Video:
         i, session = self.parent._get_session(**kwargs)
         if getattr(session, "_died", False):
             i, session = await self.parent._pick_session(**kwargs)
-        proxy, timeout = _get_proxy_and_timeout(session, kwargs)
+        proxy, limit = _get_proxy_and_limit(session, kwargs)
         if self.url is None:
             raise TypeError("To call video.info() you need to set the video's url.")
 
@@ -125,8 +125,8 @@ class Video:
             r = requests.get(
                 self.url,
                 headers=session.headers,
-                timeout=timeout,
                 **_request_options(proxy),
+                **limit,
             )
         if r.status_code != 200:
             raise InvalidResponseException(
@@ -247,7 +247,7 @@ class Video:
         i, session = self.parent._get_session(**kwargs)
         if getattr(session, "_died", False):
             i, session = await self.parent._pick_session(**kwargs)
-        proxy, timeout = _get_proxy_and_timeout(session, kwargs)
+        proxy, limit = _get_proxy_and_limit(session, kwargs)
         video_data = self.as_dict.get("video", {})
         downloadAddr = video_data.get("downloadAddr") or video_data.get("playAddr")
 
@@ -264,7 +264,7 @@ class Video:
 
             async def stream_bytes():
                 with _secrets.hiding_secrets(h, cookies, proxy):
-                    proxies = _request_options(proxy)["proxies"]
+                    proxies = _request_options(proxy).get("proxies")
                     if (select_proxy(downloadAddr, proxies) or "").startswith("socks4"):
                         yield await self.bytes(
                             session_index=i, proxy=kwargs.get("proxy")
@@ -292,8 +292,8 @@ class Video:
                     downloadAddr,
                     headers=h,
                     cookies=cookies,
-                    timeout=timeout,
                     **_request_options(proxy),
+                    **limit,
                 )
             return resp.content
 

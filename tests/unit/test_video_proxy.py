@@ -346,6 +346,28 @@ async def test_a_proxy_that_never_answers_raises_an_error(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("call", ["url", "info", "bytes"])
+async def test_a_call_without_a_proxy_sends_only_what_it_needs(monkeypatch, call):
+    sent = []
+
+    def send(url, **options):
+        sent.append(set(options))
+        return SimpleNamespace(
+            url=URL, status_code=200, text=PAGE.decode(), content=PAGE, cookies=[]
+        )
+
+    monkeypatch.setattr(requests, "get", send)
+    monkeypatch.setattr(requests, "head", send)
+    api = make_api(None)
+    api.set_session_cookies = lambda session, cookies: asyncio.sleep(0)
+
+    await run(api, call)
+
+    extra = {"url": {"url", "allow_redirects", "timeout"}, "bytes": {"cookies"}}
+    assert sent == [({"headers"} | extra.get(call, set())) - {"url"}]
+
+
+@pytest.mark.asyncio
 async def test_a_silent_stream_times_out(monkeypatch):
     timeouts = []
 

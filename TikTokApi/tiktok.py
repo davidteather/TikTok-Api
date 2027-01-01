@@ -553,7 +553,7 @@ class TikTokApi:
                 if browser_context_factory is None and (
                     timeout == 0 or 30000 < (timeout or 0) < 2**31
                 ):
-                    page.set_default_navigation_timeout(timeout)
+                    page.set_default_navigation_timeout(float(timeout))
                 await stealth_async(page)
                 await _apply_suppression(page)
                 _ = await page.goto(url)

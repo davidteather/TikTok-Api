@@ -92,8 +92,9 @@ async def test_a_cookie_jar_can_repeat_a_name(page, context):
 @pytest.mark.parametrize(
     "timeout, factory, before, visits",
     [
-        (60000, None, call(60000), 2),
-        (0, None, call(0), 2),
+        (60000, None, call(60000.0), 2),
+        (0, None, call(0.0), 2),
+        (False, None, call(0.0), 2),
         (5000, None, None, 2),
         (30000, None, None, 2),
         (None, None, None, 2),
@@ -134,7 +135,7 @@ async def test_timeout_only_adds_time_while_the_page_opens(
             **factories,
         )
 
-    assert limits == [before] * visits
+    assert list(map(str, limits)) == [str(before)] * visits
     assert page.set_default_navigation_timeout.call_args == call(timeout)
 
 
