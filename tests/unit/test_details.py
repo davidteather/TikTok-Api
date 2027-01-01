@@ -26,7 +26,7 @@ from TikTokApi.models import (
 from .conftest import load
 
 
-class Row(NamedTuple):
+class Case(NamedTuple):
     model: type[TikTokModel]
     fixture: str
     details: dict
@@ -34,7 +34,7 @@ class Row(NamedTuple):
 
 
 ITEMS = {
-    User: Row(
+    User: Case(
         UserDetails,
         "user_info",
         {
@@ -54,15 +54,15 @@ ITEMS = {
         },
         {"user_id": "id", "sec_uid": "sec_uid", "username": "unique_id"},
     ),
-    Sound: Row(
+    Sound: Case(
         SoundDetails,
         "sound_info",
         {
             "id": "1376",
             "title": "text371",
             "author_name": "text372",
-            "album": "text380",
-            "duration": 7,
+            "album": "text999",
+            "duration": 30,
             "original": False,
             "play_url": "https://example.com/377",
             "cover_large": "https://example.com/373",
@@ -77,7 +77,7 @@ ITEMS = {
             "cover_large": "cover_large",
         },
     ),
-    Hashtag: Row(
+    Hashtag: Case(
         HashtagDetails,
         "hashtag_info",
         {
@@ -105,14 +105,14 @@ def item(item_class):
 @pytest.mark.asyncio
 async def test_details_are_filled_by_info(api_with_fake_request, item_class):
     api, set_pages = api_with_fake_request
-    row = ITEMS[item_class]
-    set_pages([load(row.fixture)])
+    case = ITEMS[item_class]
+    set_pages([load(case.fixture)])
     item = getattr(api, item_class.__name__.lower())("1")
-    assert item.details == row.model()
+    assert item.details == case.model()
 
     await item.info()
 
-    assert item.details.model_dump() == row.details
+    assert item.details.model_dump() == case.details
 
 
 def test_user_details_from_a_video():
@@ -127,7 +127,7 @@ def test_user_details_from_a_video():
 
 def test_sound_details_from_a_video_leave_out_the_videos_stats():
     raw = load("user_videos")["itemList"][0]
-    raw["stats"] = {"videoCount": 5}
+    raw["stats"] = raw["statsV2"] = {"videoCount": 5}
 
     sound = TikTokApi().video(data=raw).sound
     details = sound.details

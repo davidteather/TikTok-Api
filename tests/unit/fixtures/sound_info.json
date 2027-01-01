@@ -56,12 +56,12 @@
    }
   ],
   "music": {
-   "album": "text380",
+   "album": "text999",
    "authorName": "text372",
    "coverLarge": "https://example.com/373",
    "coverMedium": "https://example.com/374",
    "coverThumb": "https://example.com/375",
-   "duration": 7,
+   "duration": 30,
    "id": "1376",
    "isCopyrighted": true,
    "is_commerce_music": false,
