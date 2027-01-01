@@ -87,7 +87,7 @@ def _forms(value: str) -> set[str]:
         parts.update(re.split(r"[:/?#\\]", login))
     for host in re.findall(r"://(?:[^\s@]*@)?([^\s/@]+)", value):
         if "tiktok" not in host:
-            name = re.sub(r":\d+$", "", host).strip("[]")
+            name = re.sub(r":\d+$", "", host)
             parts.update({host, name})
             with contextlib.suppress(httpx.InvalidURL, UnicodeError):
                 sent = httpx.URL(f"http://{name}").raw_host.decode()

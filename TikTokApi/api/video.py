@@ -19,6 +19,7 @@ from ..helpers import (
     _httpx_proxy,
     _Pages,
     _request_options,
+    _socks_session,
     extract_video_id_from_url,
     requests_cookie_to_playwright_cookie,
 )
@@ -36,7 +37,7 @@ def _get_proxy_and_limit(session, kwargs):
         return _clean_proxy(kwargs["proxy"]), {}
     proxy = getattr(session, "proxy", None)
     proxy = _clean_proxy(proxy if isinstance(proxy, (str, dict)) else None)
-    if proxy and getattr(session, "_ignore_https_errors", False):
+    if proxy and getattr(session, "_ignore_https_errors", False) is True:
         proxy = {**proxy, "ignore_https_errors": True}
     return proxy, {"timeout": (30, 60)} if proxy.get("server") else {}
 
@@ -130,7 +131,7 @@ class Video:
             _secrets.hiding_secrets(session.headers, proxy),
             _hiding_certificate_warnings(proxy),
         ):
-            r = requests.get(
+            r = (_socks_session(proxy) or requests).get(
                 self.url,
                 headers=session.headers,
                 **_request_options(proxy),
@@ -302,7 +303,7 @@ class Video:
                 _secrets.hiding_secrets(h, cookies, proxy),
                 _hiding_certificate_warnings(proxy),
             ):
-                resp = requests.get(
+                resp = (_socks_session(proxy) or requests).get(
                     downloadAddr,
                     headers=h,
                     cookies=cookies,

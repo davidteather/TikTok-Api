@@ -30,6 +30,7 @@ CALLS = ["url", "info", "bytes", "stream"]
 class LocalProxy:
     def __init__(self):
         self.requests: list[str] = []
+        self.logins: list[str] = []
         self.release = threading.Event()
         self.release.set()
         self.loop = asyncio.new_event_loop()
@@ -51,9 +52,12 @@ class LocalProxy:
             methods = await reader.readexactly((await reader.readexactly(1))[0])
             writer.write(b"\x05" + methods[-1:])
             if methods[-1:] == b"\x02":
-                user = (await reader.readexactly(2))[1]
-                password = (await reader.readexactly(user + 1))[-1]
-                await reader.readexactly(password)
+                await reader.readexactly(1)
+                user, password = [
+                    await reader.readexactly((await reader.readexactly(1))[0])
+                    for _ in range(2)
+                ]
+                self.logins.append(f"{user.decode()}:{password.decode()}")
                 writer.write(b"\x01\x00")
             host = (await reader.readexactly(5))[4]
             await reader.readexactly(host + 2)
@@ -308,6 +312,7 @@ LIMITS = pytest.mark.parametrize(
         (None, False, {}, True, None),
         ({"server": "http://127.0.0.1:9"}, False, {}, True, (30, 60)),
         ({"server": "http://127.0.0.1:9"}, True, {}, False, (30, 60)),
+        ({"server": "http://127.0.0.1:9"}, Mock(), {}, True, (30, 60)),
         ({"server": "http://127.0.0.1:9"}, True, {"proxy": {}}, True, None),
         (None, False, {"proxy": {"http": "http://127.0.0.1:9"}}, True, None),
     ],
@@ -519,6 +524,29 @@ async def test_a_socks_proxy_is_used(proxy, caplog, call, server):
 
     assert len(proxy.requests) == 1
     assert "made-up" not in caplog.text
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", CALLS)
+@pytest.mark.parametrize("source", ["session", "call", "environment"])
+async def test_a_socks_login_goes_only_to_the_proxy(monkeypatch, proxy, call, source):
+    login = {"username": "us\u00e9r", "password": "\u043f@:/%41"}
+    scheme = "socks5" if call == "stream" else "socks5h"
+    server = f"{scheme}://us%C3%A9r:%D0%BF%40%3A%2F%2541@{proxy.address}"
+    api = make_api(None)
+    kwargs = {}
+    if source == "session":
+        api = make_api({"server": f"socks5://{proxy.address}", **login})
+    elif source == "call":
+        kwargs = {"proxy": {"http": server}}
+    else:
+        monkeypatch.delenv("NO_PROXY")
+        monkeypatch.setenv("http_proxy", server)
+
+    await run(api, call, url="http://vm.tiktok.invalid/short", **kwargs)
+
+    assert proxy.logins == ["us\u00e9r:\u043f@:/%41"] * 2
+    assert "proxy-authorization" not in "".join(proxy.requests).lower()
 
 
 @pytest.mark.asyncio

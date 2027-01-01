@@ -3,20 +3,23 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import random
+import re
 import warnings
 from typing import Any, Iterator
 from urllib.parse import quote
+from urllib.request import getproxies
 
 import httpx
 import requests
-from requests.utils import select_proxy
+from requests.utils import resolve_proxies, select_proxy
 from urllib3.exceptions import InsecureRequestWarning
 
 from .exceptions import EmptyResponseException, InvalidResponseException
 
 
 def extract_video_id_from_url(url, headers=None, proxy=None):
-    url = requests.head(
+    client = _socks_session(proxy) or requests
+    url = client.head(
         url=url,
         allow_redirects=True,
         headers=headers,
@@ -53,7 +56,11 @@ def _request_options(proxy) -> dict[str, Any]:
         login = [proxy.get("username") or "", proxy.get("password") or ""]
         if any(login):
             user, password = (
-                quote(x.encode().decode("latin-1"), safe="") for x in login
+                quote(
+                    x if scheme.startswith("socks") else x.encode().decode("latin-1"),
+                    safe="",
+                )
+                for x in login
             )
             address = f"{user}:{password}@{address}"
         server = f"{'socks5h' if scheme == 'socks5' else scheme}://{address}"
@@ -61,6 +68,17 @@ def _request_options(proxy) -> dict[str, Any]:
     if proxy.get("ignore_https_errors"):
         options["verify"] = False
     return options
+
+
+class _SocksSession(requests.Session):
+    def rebuild_proxies(self, prepared_request, proxies):
+        return resolve_proxies(prepared_request, proxies, self.trust_env)
+
+
+def _socks_session(proxy):
+    proxies = {**getproxies(), **_request_options(proxy)["proxies"]}
+    if any(re.match("socks.*@", str(x), re.IGNORECASE) for x in proxies.values()):
+        return _SocksSession()
 
 
 @contextlib.contextmanager
