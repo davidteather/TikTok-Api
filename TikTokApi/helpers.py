@@ -83,6 +83,7 @@ def _socks_session(proxy):
 
 
 _warnings_lock = threading.Lock()
+_hiding: list[warnings.catch_warnings] = []
 
 
 @contextlib.contextmanager
@@ -90,9 +91,19 @@ def _hiding_certificate_warnings(proxy):
     if not proxy.get("ignore_https_errors"):
         yield
         return
-    with _warnings_lock, warnings.catch_warnings():
-        warnings.simplefilter("ignore", InsecureRequestWarning)
+    with _warnings_lock:
+        saved = _hiding[0] if _hiding else warnings.catch_warnings()
+        if not _hiding:
+            saved.__enter__()
+            warnings.simplefilter("ignore", InsecureRequestWarning)
+        _hiding.append(saved)
+    try:
         yield
+    finally:
+        with _warnings_lock:
+            _hiding.pop()
+            if not _hiding:
+                saved.__exit__(None, None, None)
 
 
 def _httpx_proxy(url, proxy):

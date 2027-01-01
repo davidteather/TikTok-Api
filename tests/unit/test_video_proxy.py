@@ -399,10 +399,14 @@ async def test_ignored_https_errors_print_no_warning(monkeypatch, call, kwargs, 
 
 @pytest.mark.asyncio
 async def test_lookups_at_the_same_time_leave_warnings_as_they_were(monkeypatch):
-    delays = iter([0.1, 0.3])
+    started = []
+    both_started = threading.Barrier(2, timeout=5)
 
     def send(adapter, request, **options):
-        time.sleep(next(delays))
+        started.append(request)
+        delay = 0.2 * (len(started) - 1)
+        both_started.wait()
+        time.sleep(delay)
         warnings.warn("made to host made-up", InsecureRequestWarning, stacklevel=2)
         raise requests.exceptions.ConnectionError
 
@@ -413,8 +417,11 @@ async def test_lookups_at_the_same_time_leave_warnings_as_they_were(monkeypatch)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         before = list(warnings.filters)
+        first = asyncio.create_task(api.video.from_url(URL))
+        while not started:
+            await asyncio.sleep(0.01)
         errors = await asyncio.gather(
-            *[api.video.from_url(URL) for _ in range(2)], return_exceptions=True
+            first, api.video.from_url(URL), return_exceptions=True
         )
         after = list(warnings.filters)
 
