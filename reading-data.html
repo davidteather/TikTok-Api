@@ -290,7 +290,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 <section id="typed-fields">
 <span id="id1"></span><h2>Typed fields<a class="headerlink" href="#typed-fields" title="Link to this heading">#</a></h2>
-<p>Users, videos, sounds and hashtags have <code class="docutils literal notranslate"><span class="pre">details</span></code>, the main fields with fixed names and types. Version 7.6.0 and earlier do not have them. They need Pydantic 2.5 or later, which this adds:</p>
+<p>Users, videos, sounds, hashtags and comments have <code class="docutils literal notranslate"><span class="pre">details</span></code>, the main fields with fixed names and types. Version 7.6.0 and earlier do not have them. They need Pydantic 2.5 or later, which this adds:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"TikTokApi[models]"</span>
 </span></pre></div>
 </div>
@@ -302,7 +302,8 @@ data-aria-dark="Switch to auto color mode">
 </span></pre></div>
 </div>
 <p>Call <code class="docutils literal notranslate"><span class="pre">info()</span></code> first. Before that, a video's author, sound and hashtags have no counts, and nothing is filled in for what you create from a name, ID or URL, or for a user from a search or a comment.</p>
-<p>Counts are numbers, so you don't need <code class="docutils literal notranslate"><span class="pre">int()</span></code>. They come from TikTok's newer <code class="docutils literal notranslate"><span class="pre">statsV2</span></code> if it is there, so they can differ from <code class="docutils literal notranslate"><span class="pre">sound.stats</span></code> and <code class="docutils literal notranslate"><span class="pre">hashtag.stats</span></code>. A field is <code class="docutils literal notranslate"><span class="pre">None</span></code> if TikTok did not send it or changed it, and the rest still work. <code class="docutils literal notranslate"><span class="pre">details.stats</span></code> is always there, so reading a count from it is safe. <code class="docutils literal notranslate"><span class="pre">details.model_dump()</span></code> gives a plain dictionary.</p>
+<p>A comment has no <code class="docutils literal notranslate"><span class="pre">info()</span></code>. Its <code class="docutils literal notranslate"><span class="pre">details</span></code> are filled in when you get it, and its counts are not under <code class="docutils literal notranslate"><span class="pre">stats</span></code>: use <code class="docutils literal notranslate"><span class="pre">details.digg_count</span></code> for likes and <code class="docutils literal notranslate"><span class="pre">details.reply_comment_total</span></code> for replies.</p>
+<p>Counts are numbers, so you don't need <code class="docutils literal notranslate"><span class="pre">int()</span></code>. They come from TikTok's newer <code class="docutils literal notranslate"><span class="pre">statsV2</span></code> if it is there, so they can differ from <code class="docutils literal notranslate"><span class="pre">sound.stats</span></code> and <code class="docutils literal notranslate"><span class="pre">hashtag.stats</span></code>. A field is <code class="docutils literal notranslate"><span class="pre">None</span></code> if TikTok did not send it or changed it, and the rest still work. Except for comments, <code class="docutils literal notranslate"><span class="pre">details.stats</span></code> is always there, so reading a count from it is safe. <code class="docutils literal notranslate"><span class="pre">details.model_dump()</span></code> gives a plain dictionary.</p>
 </section>
 <section id="save-to-a-table">
 <h2>Save to a table<a class="headerlink" href="#save-to-a-table" title="Link to this heading">#</a></h2>
@@ -323,7 +324,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="14"><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">to_csv</span><span class="p">(</span><span class="s2">"videos.csv"</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </span></pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">create_time</span></code> is in your computer's time zone. <code class="docutils literal notranslate"><span class="pre">video.details.create_time</span></code> is the same moment in UTC. For a comment's date, use <code class="docutils literal notranslate"><span class="pre">comment.as_dict[&quot;create_time&quot;]</span></code>, which is in seconds since 1970 (UTC).</p>
+<p><code class="docutils literal notranslate"><span class="pre">create_time</span></code> is in your computer's time zone. <code class="docutils literal notranslate"><span class="pre">video.details.create_time</span></code> is the same moment in UTC. For a comment's date, use <code class="docutils literal notranslate"><span class="pre">comment.details.create_time</span></code>, also in UTC, or <code class="docutils literal notranslate"><span class="pre">comment.as_dict[&quot;create_time&quot;]</span></code>, which is in seconds since 1970 (UTC).</p>
 </section>
 <section id="know-the-limits-of-the-data">
 <h2>Know the limits of the data<a class="headerlink" href="#know-the-limits-of-the-data" title="Link to this heading">#</a></h2>

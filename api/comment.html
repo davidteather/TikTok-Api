@@ -116,10 +116,24 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#TikTokApi.api.comment.Comment.author"><code class="docutils literal notranslate"><span class="pre">Comment.author</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.comment.Comment.text"><code class="docutils literal notranslate"><span class="pre">Comment.text</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.comment.Comment.likes_count"><code class="docutils literal notranslate"><span class="pre">Comment.likes_count</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.api.comment.Comment.details"><code class="docutils literal notranslate"><span class="pre">Comment.details</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.comment.Comment.video_id"><code class="docutils literal notranslate"><span class="pre">Comment.video_id</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.comment.Comment.as_dict"><code class="docutils literal notranslate"><span class="pre">Comment.as_dict</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.comment.Comment.is_sticker"><code class="docutils literal notranslate"><span class="pre">Comment.is_sticker</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.comment.Comment.replies"><code class="docutils literal notranslate"><span class="pre">Comment.replies()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#details">Details</a><ul>
+<li><a class="reference internal" href="#TikTokApi.models.CommentDetails"><code class="docutils literal notranslate"><span class="pre">CommentDetails</span></code></a><ul>
+<li><a class="reference internal" href="#TikTokApi.models.CommentDetails.cid"><code class="docutils literal notranslate"><span class="pre">CommentDetails.cid</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.CommentDetails.text"><code class="docutils literal notranslate"><span class="pre">CommentDetails.text</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.CommentDetails.create_time"><code class="docutils literal notranslate"><span class="pre">CommentDetails.create_time</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.CommentDetails.digg_count"><code class="docutils literal notranslate"><span class="pre">CommentDetails.digg_count</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.CommentDetails.reply_comment_total"><code class="docutils literal notranslate"><span class="pre">CommentDetails.reply_comment_total</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.CommentDetails.reply_id"><code class="docutils literal notranslate"><span class="pre">CommentDetails.reply_id</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.CommentDetails.aweme_id"><code class="docutils literal notranslate"><span class="pre">CommentDetails.aweme_id</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -254,6 +268,13 @@ there is no sticker asset to retrieve from the comment data. Use
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.api.comment.Comment.details">
+<span class="sig-name descname"><span class="pre">details</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#TikTokApi.models.CommentDetails" title="TikTokApi.models.CommentDetails"><span class="pre">CommentDetails</span></a></span><a class="headerlink" href="#TikTokApi.api.comment.Comment.details" title="Link to this definition">#</a></dt>
+<dd><p>The comment as typed fields, read from as_dict each time.
+Needs <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;TikTokApi[models]&quot;</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="TikTokApi.api.comment.Comment.video_id">
 <span class="sig-name descname"><span class="pre">video_id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.api.comment.Comment.video_id" title="Link to this definition">#</a></dt>
 <dd><p>The ID of the video this comment is on. Needed by replies()</p>
@@ -311,6 +332,57 @@ endpoint and can change. Most people should leave this alone and raise count.</p
 
 </dd></dl>
 
+<section id="details">
+<h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="#TikTokApi.api.comment.Comment.details" title="TikTokApi.api.comment.Comment.details"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Comment.details</span></code></a> gives you these. <a class="reference internal" href="../reading-data.html#typed-fields"><span class="std std-ref">Typed fields</span></a> shows how to use them.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="TikTokApi.models.CommentDetails">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">CommentDetails</span></span><a class="reference internal" href="../_modules/TikTokApi/models.html#CommentDetails"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.models.CommentDetails" title="Link to this definition">#</a></dt>
+<dd><p>The fields of a comment or a reply.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.CommentDetails.cid">
+<span class="sig-name descname"><span class="pre">cid</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.CommentDetails.cid" title="Link to this definition">#</a></dt>
+<dd><p>The ID of the comment.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.CommentDetails.text">
+<span class="sig-name descname"><span class="pre">text</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.CommentDetails.text" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.CommentDetails.create_time">
+<span class="sig-name descname"><span class="pre">create_time</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">datetime</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.CommentDetails.create_time" title="Link to this definition">#</a></dt>
+<dd><p>In UTC.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.CommentDetails.digg_count">
+<span class="sig-name descname"><span class="pre">digg_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.CommentDetails.digg_count" title="Link to this definition">#</a></dt>
+<dd><p>Likes.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.CommentDetails.reply_comment_total">
+<span class="sig-name descname"><span class="pre">reply_comment_total</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.CommentDetails.reply_comment_total" title="Link to this definition">#</a></dt>
+<dd><p>Replies to the comment. TikTok does not send it for a reply.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.CommentDetails.reply_id">
+<span class="sig-name descname"><span class="pre">reply_id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.CommentDetails.reply_id" title="Link to this definition">#</a></dt>
+<dd><p>The ID of the comment that a reply belongs to, or &quot;0&quot; if it is not a reply.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.CommentDetails.aweme_id">
+<span class="sig-name descname"><span class="pre">aweme_id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.CommentDetails.aweme_id" title="Link to this definition">#</a></dt>
+<dd><p>The ID of the video.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
 </section>
 
         </article><button class="back-to-top" type="button">

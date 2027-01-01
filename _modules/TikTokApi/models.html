@@ -358,6 +358,27 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="162">        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">from_raw_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
 </div>
 
+</span><span data-line="163">
+</span><span data-line="164">
+<div class="viewcode-block" id="CommentDetails">
+<a class="viewcode-back" href="../../api/comment.html#TikTokApi.models.CommentDetails">[docs]</a>
+</span><span data-line="165"><span class="k">class</span><span class="w"> </span><span class="nc">CommentDetails</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
+</span><span data-line="166"><span class="w">    </span><span class="sd">"""The fields of a comment or a reply."""</span>
+</span><span data-line="167">
+</span><span data-line="168">    <span class="n">cid</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="169"><span class="w">    </span><span class="sd">"""The ID of the comment."""</span>
+</span><span data-line="170">    <span class="n">text</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="171">    <span class="n">create_time</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">datetime</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="172"><span class="w">    </span><span class="sd">"""In UTC."""</span>
+</span><span data-line="173">    <span class="n">digg_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="174"><span class="w">    </span><span class="sd">"""Likes."""</span>
+</span><span data-line="175">    <span class="n">reply_comment_total</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="176"><span class="w">    </span><span class="sd">"""Replies to the comment. TikTok does not send it for a reply."""</span>
+</span><span data-line="177">    <span class="n">reply_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="178"><span class="w">    </span><span class="sd">"""The ID of the comment that a reply belongs to, or "0" if it is not a reply."""</span>
+</span><span data-line="179">    <span class="n">aweme_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="180"><span class="w">    </span><span class="sd">"""The ID of the video."""</span></div>
+
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">

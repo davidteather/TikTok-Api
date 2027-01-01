@@ -52,6 +52,13 @@ The contents of the comment
 
 The amount of likes of the comment
 
+<a id="TikTokApi.api.comment.Comment.details"></a>
+
+#### details *: [CommentDetails](#TikTokApi.models.CommentDetails)*
+
+The comment as typed fields, read from as_dict each time.
+Needs `pip install "TikTokApi[models]"`.
+
 <a id="TikTokApi.api.comment.Comment.video_id"></a>
 
 #### video_id *: str | None*
@@ -101,3 +108,53 @@ async for comment in api.video(id='7041997751718137094').comments():
     async for reply in comment.replies(count=5):
         print(reply.text)
 ```
+
+## Details
+
+[`Comment.details`](#TikTokApi.api.comment.Comment.details) gives you these. [Typed fields](../reading-data.html.md#typed-fields) shows how to use them.
+
+<a id="TikTokApi.models.CommentDetails"></a>
+
+### *class* CommentDetails
+
+The fields of a comment or a reply.
+
+<a id="TikTokApi.models.CommentDetails.cid"></a>
+
+#### cid *: str | None*
+
+The ID of the comment.
+
+<a id="TikTokApi.models.CommentDetails.text"></a>
+
+#### text *: str | None*
+
+<a id="TikTokApi.models.CommentDetails.create_time"></a>
+
+#### create_time *: datetime | None*
+
+In UTC.
+
+<a id="TikTokApi.models.CommentDetails.digg_count"></a>
+
+#### digg_count *: int | None*
+
+Likes.
+
+<a id="TikTokApi.models.CommentDetails.reply_comment_total"></a>
+
+#### reply_comment_total *: int | None*
+
+Replies to the comment. TikTok does not send it for a reply.
+
+<a id="TikTokApi.models.CommentDetails.reply_id"></a>
+
+#### reply_id *: str | None*
+
+The ID of the comment that a reply belongs to, or "0" if it is not a reply.
+
+<a id="TikTokApi.models.CommentDetails.aweme_id"></a>
+
+#### aweme_id *: str | None*
+
+The ID of the video.
