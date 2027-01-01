@@ -160,3 +160,21 @@ class VideoDetails(TikTokModel):
         if isinstance(data, dict):
             data = {**data, "stats": data.get("statsV2") or data.get("stats")}
         return super().from_raw_data(data)
+
+
+class CommentDetails(TikTokModel):
+    """The fields of a comment or a reply."""
+
+    cid: Optional[str] = None
+    """The ID of the comment."""
+    text: Optional[str] = None
+    create_time: Optional[datetime] = None
+    """In UTC."""
+    digg_count: Optional[int] = None
+    """Likes."""
+    reply_comment_total: Optional[int] = None
+    """Replies to the comment. TikTok does not send it for a reply."""
+    reply_id: Optional[str] = None
+    """The ID of the comment that a reply belongs to, or "0" if it is not a reply."""
+    aweme_id: Optional[str] = None
+    """The ID of the video."""
