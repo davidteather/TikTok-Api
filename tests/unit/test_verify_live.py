@@ -78,7 +78,7 @@ async def test_info_names_typed_fields_tiktok_no_longer_fills(checks):
 
     result = await checks._info(item, "title")
 
-    assert result == "ok: but details has no album, video_count"
+    assert result == "ok: but details has no album, stats.video_count"
     assert verify_live.is_working(result)
 
 

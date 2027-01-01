@@ -3,13 +3,15 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional
 
 from ..exceptions import InvalidResponseException
-from ..helpers import _get_data, _Pages
+from ..helpers import _get_data, _Pages, _with_details
 
 if TYPE_CHECKING:
+    from ..models import HashtagDetails
     from ..tiktok import TikTokApi
     from .video import Video
 
 
+@_with_details("HashtagDetails")
 class Hashtag:
     """
     A TikTok Hashtag/Challenge.
@@ -30,6 +32,11 @@ class Hashtag:
     """The name of the hashtag (omitting the #)"""
     as_dict: dict
     """The raw data associated with this hashtag."""
+
+    if TYPE_CHECKING:
+        details: HashtagDetails
+        """The hashtag as typed fields, read from as_dict each time. Nothing is filled in for
+        a hashtag from api.hashtag() until info() is called. Needs ``pip install "TikTokApi[models]"``."""
 
     def __init__(
         self,
