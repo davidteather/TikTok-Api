@@ -114,6 +114,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#users">Users</a></li>
 <li><a class="reference internal" href="#videos-and-comments">Videos and comments</a></li>
 <li><a class="reference internal" href="#download-a-video">Download a video</a></li>
+<li><a class="reference internal" href="#download-a-slideshow">Download a slideshow</a></li>
 <li><a class="reference internal" href="#hashtags-sounds-and-playlists">Hashtags, sounds and playlists</a></li>
 <li><a class="reference internal" href="#get-every-field">Get every field</a></li>
 <li><a class="reference internal" href="#typed-fields">Typed fields</a></li>
@@ -265,6 +266,22 @@ data-aria-dark="Switch to auto color mode">
 </span></pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">bytes()</span></code> needs the video's data, so call <code class="docutils literal notranslate"><span class="pre">info()</span></code> first. You can skip that for videos you got from another method, such as <code class="docutils literal notranslate"><span class="pre">user.videos()</span></code>.</p>
+</section>
+<section id="download-a-slideshow">
+<h2>Download a slideshow<a class="headerlink" href="#download-a-slideshow" title="Link to this heading">#</a></h2>
+<p>Photo posts are videos without a video file. Their images are in <code class="docutils literal notranslate"><span class="pre">image_urls</span></code>, in order:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">post</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/@nasa/photo/7666116075708239117"</span><span class="p">)</span>
+</span><span data-line="4"><span class="k">await</span> <span class="n">post</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+</span><span data-line="5">
+</span><span data-line="6"><span class="k">for</span> <span class="n">number</span><span class="p">,</span> <span class="n">image_url</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">image_urls</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+</span><span data-line="7">    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">number</span><span class="si">}</span><span class="s2">.jpg"</span><span class="p">,</span> <span class="s2">"wb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+</span><span data-line="8">        <span class="n">f</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">image_url</span><span class="p">)</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
+</span></pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">image_urls</span></code> is empty for a normal video, and until you call <code class="docutils literal notranslate"><span class="pre">info()</span></code> on a video you made from a link. You can skip <code class="docutils literal notranslate"><span class="pre">info()</span></code> for posts you got from another method. <code class="docutils literal notranslate"><span class="pre">bytes()</span></code> fails on a photo post, so check <code class="docutils literal notranslate"><span class="pre">image_urls</span></code> first. The music is at <code class="docutils literal notranslate"><span class="pre">post.as_dict[&quot;music&quot;][&quot;playUrl&quot;]</span></code>.</p>
+<p>Version 7.6.0 and earlier do not have <code class="docutils literal notranslate"><span class="pre">image_urls</span></code>, and <code class="docutils literal notranslate"><span class="pre">api.video(url=...)</span></code> raises a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code> for a <code class="docutils literal notranslate"><span class="pre">/photo/</span></code> link.</p>
 </section>
 <section id="hashtags-sounds-and-playlists">
 <h2>Hashtags, sounds and playlists<a class="headerlink" href="#hashtags-sounds-and-playlists" title="Link to this heading">#</a></h2>

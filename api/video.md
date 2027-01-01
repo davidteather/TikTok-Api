@@ -57,6 +57,13 @@ A List of Hashtags on the Video
 The video as typed fields, read from as_dict each time. Nothing is filled in for a
 video from api.video() until info() is called. Needs `pip install "TikTokApi[models]"`.
 
+<a id="TikTokApi.api.video.Video.image_urls"></a>
+
+#### image_urls *: list[str]*
+
+The links to the images of a photo post, in order, read from as_dict each time. Empty for
+a normal video, and for a video from api.video() until info() is called.
+
 <a id="TikTokApi.api.video.Video.url"></a>
 
 #### url *: str | None*
@@ -99,6 +106,7 @@ Returns a dictionary of all data associated with a TikTok Video.
 The video needs its url to be set.
 
 Note: This is slow since it requires an HTTP request, avoid using this if possible.
+Note: TikTok's page for a photo link has no data, so this asks for the same post's video page.
 
 * **Returns:**
   A dictionary of all data associated with a TikTok Video.

@@ -61,6 +61,25 @@ with open("video.mp4", "wb") as f:
 
 `bytes()` needs the video's data, so call `info()` first. You can skip that for videos you got from another method, such as `user.videos()`.
 
+## Download a slideshow
+
+Photo posts are videos without a video file. Their images are in `image_urls`, in order:
+
+```python
+import requests
+
+post = api.video(url="https://www.tiktok.com/@nasa/photo/7666116075708239117")
+await post.info()
+
+for number, image_url in enumerate(post.image_urls, 1):
+    with open(f"{number}.jpg", "wb") as f:
+        f.write(requests.get(image_url).content)
+```
+
+`image_urls` is empty for a normal video, and until you call `info()` on a video you made from a link. You can skip `info()` for posts you got from another method. `bytes()` fails on a photo post, so check `image_urls` first. The music is at `post.as_dict["music"]["playUrl"]`.
+
+Version 7.6.0 and earlier do not have `image_urls`, and `api.video(url=...)` raises a `TypeError` for a `/photo/` link.
+
 ## Hashtags, sounds and playlists
 
 ```python

@@ -118,6 +118,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.sound"><code class="docutils literal notranslate"><span class="pre">Video.sound</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.hashtags"><code class="docutils literal notranslate"><span class="pre">Video.hashtags</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.details"><code class="docutils literal notranslate"><span class="pre">Video.details</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.api.video.Video.image_urls"><code class="docutils literal notranslate"><span class="pre">Video.image_urls</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.url"><code class="docutils literal notranslate"><span class="pre">Video.url</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.as_dict"><code class="docutils literal notranslate"><span class="pre">Video.as_dict</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.video.Video.id"><code class="docutils literal notranslate"><span class="pre">Video.id</span></code></a></li>
@@ -286,6 +287,13 @@ video from api.video() until info() is called. Needs <code class="docutils liter
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.api.video.Video.image_urls">
+<span class="sig-name descname"><span class="pre">image_urls</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#TikTokApi.api.video.Video.image_urls" title="Link to this definition">#</a></dt>
+<dd><p>The links to the images of a photo post, in order, read from as_dict each time. Empty for
+a normal video, and for a video from api.video() until info() is called.</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="TikTokApi.api.video.Video.url">
 <span class="sig-name descname"><span class="pre">url</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.api.video.Video.url" title="Link to this definition">#</a></dt>
 <dd><p>The URL of the Video</p>
@@ -321,7 +329,8 @@ If your proxy needs <code class="docutils literal notranslate"><span class="pre"
 <span class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">info</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="reference internal" href="../_modules/TikTokApi/api/video.html#Video.info"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.api.video.Video.info" title="Link to this definition">#</a></dt>
 <dd><p>Returns a dictionary of all data associated with a TikTok Video.</p>
 <p>The video needs its url to be set.</p>
-<p>Note: This is slow since it requires an HTTP request, avoid using this if possible.</p>
+<p>Note: This is slow since it requires an HTTP request, avoid using this if possible.
+Note: TikTok's page for a photo link has no data, so this asks for the same post's video page.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>A dictionary of all data associated with a TikTok Video.</p>
