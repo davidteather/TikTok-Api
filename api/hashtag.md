@@ -88,7 +88,7 @@ async for video in api.hashtag(name='cooking').videos():
 
 ## Details
 
-[`Hashtag.details`](#TikTokApi.api.hashtag.Hashtag.details) gives you these. [Typed fields](../reading-data.md#typed-fields) shows how to use them.
+[`Hashtag.details`](#TikTokApi.api.hashtag.Hashtag.details) gives you these. Version 7.6.0 and earlier do not have it. [Typed fields](../reading-data.md#typed-fields) shows how to use them.
 
 <a id="TikTokApi.models.HashtagDetails"></a>
 

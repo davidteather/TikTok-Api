@@ -50,7 +50,7 @@ await api.create_sessions(
 
 ## Video downloads
 
-`api.video(url=...)`, `api.video.from_url()`, `video.info()` and `video.bytes()` connect outside the browser, but they also use the proxy you gave `create_sessions()`. In 7.5.0 and earlier they ignored it and used your own address.
+`api.video(url=...)`, `api.video.from_url()` (newer than 7.6.0), `video.info()` and `video.bytes()` connect outside the browser, but they also use the proxy you gave `create_sessions()`. In 7.5.0 and earlier they ignored it and used your own address.
 
 They don't know about a proxy you set in your own `browser_context_factory` or with Chromium's `--proxy-server`. Pass that one to each call with `proxy=`, or your own address is used.
 

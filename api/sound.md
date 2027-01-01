@@ -105,7 +105,7 @@ async for video in api.sound(id='7016547803243022337').videos():
 
 ## Details
 
-[`Sound.details`](#TikTokApi.api.sound.Sound.details) gives you these. [Typed fields](../reading-data.md#typed-fields) shows how to use them.
+[`Sound.details`](#TikTokApi.api.sound.Sound.details) gives you these. Version 7.6.0 and earlier do not have it. [Typed fields](../reading-data.md#typed-fields) shows how to use them.
 
 <a id="TikTokApi.models.SoundDetails"></a>
 

@@ -68,7 +68,7 @@ If this returns nothing, set an [`ms_token`](ms-token.md) from a browser that ha
 
 ## Search videos by keyword
 
-There is no built-in method for this, so it calls the endpoint with `make_request()`.
+**This gets no videos.** TikTok asks for a login to search for videos, and TikTokApi can't log in. On January 1, 2027, without an `ms_token`, the script printed `Please login your account first`. Use a hashtag instead, such as [`api.hashtag(name="funnycats").videos()`](api/hashtag.rst). The script still shows how to call an endpoint page by page with `make_request()`.
 
 ```{literalinclude} ../examples/video_keyword_search_example.py
 :language: python

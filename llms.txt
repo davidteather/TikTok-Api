@@ -15,7 +15,7 @@
 - After 7.6.0, `/photo/` links work and `video.image_urls` lists the images of a photo post. `video.bytes()` fails on one.
 - After 7.6.0, `pip install "TikTokApi[models]"` adds `details`, the main fields with fixed names and types, such as `video.details.stats.play_count`.
 - `user.videos()` lists up to 3 pinned videos first, even old ones, and they count towards `count`. To get the newest 10, ask for 13, sort by `video.create_time` and keep 10.
-- There is no `api.search.videos()`. See the Examples page for video search with `make_request()`.
+- There is no `api.search.videos()`. TikTok asks for a login to search for videos, and this library cannot log in. Use a hashtag instead, such as `api.hashtag(name="funnycats").videos()`.
 - An `ms_token` is optional. TikTok's page signs requests, so never add `msToken` or `X-Bogus` to `params`.
 - `EmptyResponseException`, or a loop with no items, usually means TikTok refused the request, not a mistake in the calling code. Results vary between runs. Keep the default browser. See the Troubleshooting page.
 

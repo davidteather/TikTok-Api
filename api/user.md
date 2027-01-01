@@ -153,7 +153,7 @@ async for video in api.user(username="spotify").liked():
 
 ## Details
 
-[`User.details`](#TikTokApi.api.user.User.details) gives you these. [Typed fields](../reading-data.md#typed-fields) shows how to use them.
+[`User.details`](#TikTokApi.api.user.User.details) gives you these. Version 7.6.0 and earlier do not have it. [Typed fields](../reading-data.md#typed-fields) shows how to use them.
 
 <a id="TikTokApi.models.UserDetails"></a>
 

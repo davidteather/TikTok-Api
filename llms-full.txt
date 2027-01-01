@@ -619,7 +619,7 @@ await api.create_sessions(
 
 ## Video downloads
 
-`api.video(url=...)`, `api.video.from_url()`, `video.info()` and `video.bytes()` connect outside the browser, but they also use the proxy you gave `create_sessions()`. In 7.5.0 and earlier they ignored it and used your own address.
+`api.video(url=...)`, `api.video.from_url()` (newer than 7.6.0), `video.info()` and `video.bytes()` connect outside the browser, but they also use the proxy you gave `create_sessions()`. In 7.5.0 and earlier they ignored it and used your own address.
 
 They don't know about a proxy you set in your own `browser_context_factory` or with Chromium's `--proxy-server`. Pass that one to each call with `proxy=`, or your own address is used.
 
@@ -919,9 +919,7 @@ import os
 
 from TikTokApi import TikTokApi
 
-ms_token = os.environ.get(
-    "ms_token", None
-)  # set your own ms_token, needs to have done a search before for this to work
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
 
 
 async def search_users():
@@ -942,7 +940,7 @@ if __name__ == "__main__":
 
 ## Search videos by keyword
 
-There is no built-in method for this, so it calls the endpoint with `make_request()`.
+**This gets no videos.** TikTok asks for a login to search for videos, and TikTokApi can't log in. On January 1, 2027, without an `ms_token`, the script printed `Please login your account first`. Use a hashtag instead, such as [`api.hashtag(name="funnycats").videos()`](api/hashtag.html.md). The script still shows how to call an endpoint page by page with `make_request()`.
 
 ```python
 import asyncio
@@ -978,6 +976,9 @@ async def search_videos():
             }
 
             response = await api.make_request(url=search_url, params=params)
+            if response.get("status_code"):
+                print("TikTok returned an error:", response.get("status_msg"))
+                break
 
             videos = response.get("item_list", [])
             for video in videos[: max_videos - found]:
@@ -1073,7 +1074,7 @@ python -m playwright install chromium
 
 ## No sessions created, please create sessions first
 
-You may also see `No valid sessions available`. Call `await api.create_sessions(...)` before anything else, including `api.video(url=...)` and `api.video.from_url()`.
+You may also see `No valid sessions available`. Call `await api.create_sessions(...)` before anything else, including `api.video(url=...)` and `api.video.from_url()` (newer than 7.6.0).
 
 If it worked earlier in the same run, your sessions broke and [could not be replaced](sessions.html.md#when-a-session-dies). Call `await api.close_sessions()`, then `create_sessions` again.
 
@@ -1681,7 +1682,7 @@ async for video in api.user(username="spotify").liked():
 
 ## Details
 
-[`User.details`](api/user.html.md#TikTokApi.api.user.User.details) gives you these. [Typed fields](reading-data.html.md#typed-fields) shows how to use them.
+[`User.details`](api/user.html.md#TikTokApi.api.user.User.details) gives you these. Version 7.6.0 and earlier do not have it. [Typed fields](reading-data.html.md#typed-fields) shows how to use them.
 
 <a id="TikTokApi.models.UserDetails"></a>
 
@@ -1766,7 +1767,7 @@ Likes on all of the user's videos.
 
 # Video
 
-Create one with `api.video(url="...")`, `await api.video.from_url("...")` or `api.video(id="...")`. [`info()`](api/video.html.md#TikTokApi.api.video.Video.info) needs the URL. [`bytes()`](api/video.html.md#TikTokApi.api.video.Video.bytes) needs a video that already has data, so call `info()` first or use a video you got from another method.
+Create one with `api.video(url="...")`, `await api.video.from_url("...")` or `api.video(id="...")`. [`info()`](api/video.html.md#TikTokApi.api.video.Video.info) needs the URL. [`bytes()`](api/video.html.md#TikTokApi.api.video.Video.bytes) needs a video that already has data, so call `info()` first or use a video you got from another method. Version 7.6.0 and earlier do not have `from_url` or `image_urls`.
 
 <a id="module-TikTokApi.api.video"></a>
 
@@ -1941,7 +1942,7 @@ Returns the comments of a TikTok Video.
 ### Example
 
 ```python
-async for comment in api.video(id='7041997751718137094').comments():
+async for comment in api.video(id='7248300636498890011').comments():
     print(comment.text)
 ```
 
@@ -1968,7 +1969,7 @@ async for video in api.video(id='7041997751718137094').related_videos():
 
 ## Details
 
-[`Video.details`](api/video.html.md#TikTokApi.api.video.Video.details) gives you these. [Typed fields](reading-data.html.md#typed-fields) shows how to use them.
+[`Video.details`](api/video.html.md#TikTokApi.api.video.Video.details) gives you these. Version 7.6.0 and earlier do not have it. [Typed fields](reading-data.html.md#typed-fields) shows how to use them.
 
 <a id="TikTokApi.models.VideoDetails"></a>
 
@@ -2146,14 +2147,14 @@ Returns the replies to a comment.
 ### Example
 
 ```python
-async for comment in api.video(id='7041997751718137094').comments():
+async for comment in api.video(id='7248300636498890011').comments():
     async for reply in comment.replies(count=5):
         print(reply.text)
 ```
 
 ## Details
 
-[`Comment.details`](api/comment.html.md#TikTokApi.api.comment.Comment.details) gives you these. [Typed fields](reading-data.html.md#typed-fields) shows how to use them.
+[`Comment.details`](api/comment.html.md#TikTokApi.api.comment.Comment.details) gives you these. Version 7.6.0 and earlier do not have it. [Typed fields](reading-data.html.md#typed-fields) shows how to use them.
 
 <a id="TikTokApi.models.CommentDetails"></a>
 
@@ -2294,7 +2295,7 @@ async for video in api.hashtag(name='cooking').videos():
 
 ## Details
 
-[`Hashtag.details`](api/hashtag.html.md#TikTokApi.api.hashtag.Hashtag.details) gives you these. [Typed fields](reading-data.html.md#typed-fields) shows how to use them.
+[`Hashtag.details`](api/hashtag.html.md#TikTokApi.api.hashtag.Hashtag.details) gives you these. Version 7.6.0 and earlier do not have it. [Typed fields](reading-data.html.md#typed-fields) shows how to use them.
 
 <a id="TikTokApi.models.HashtagDetails"></a>
 
@@ -2452,7 +2453,7 @@ async for video in api.sound(id='7016547803243022337').videos():
 
 ## Details
 
-[`Sound.details`](api/sound.html.md#TikTokApi.api.sound.Sound.details) gives you these. [Typed fields](reading-data.html.md#typed-fields) shows how to use them.
+[`Sound.details`](api/sound.html.md#TikTokApi.api.sound.Sound.details) gives you these. Version 7.6.0 and earlier do not have it. [Typed fields](reading-data.html.md#typed-fields) shows how to use them.
 
 <a id="TikTokApi.models.SoundDetails"></a>
 
@@ -2632,7 +2633,7 @@ async for video in api.playlist(id='7426714779919797038').videos():
 
 ## Details
 
-[`Playlist.details`](api/playlist.html.md#TikTokApi.api.playlist.Playlist.details) gives you these. [Typed fields](reading-data.html.md#typed-fields) shows how to use them.
+[`Playlist.details`](api/playlist.html.md#TikTokApi.api.playlist.Playlist.details) gives you these. Version 7.6.0 and earlier do not have it. [Typed fields](reading-data.html.md#typed-fields) shows how to use them.
 
 <a id="TikTokApi.models.PlaylistDetails"></a>
 
@@ -2671,7 +2672,7 @@ Reads the data of an `as_dict`. It never raises for missing or unexpected fields
 
 # Search
 
-Call it directly as `api.search.users("david teather")`. Only user search is built in. For videos, see ["Search videos by keyword" in Examples](examples.html.md).
+Call it directly as `api.search.users("david teather")`. Only user search is built in. TikTok asks for a login to search for videos, and TikTokApi can't log in. Use [`Hashtag.videos()`](api/hashtag.html.md#TikTokApi.api.hashtag.Hashtag.videos) instead.
 
 <a id="module-TikTokApi.api.search"></a>
 
@@ -2720,7 +2721,7 @@ async for user in api.search.users('david teather'):
 Searches for a specific type of object. But you shouldn't use this directly, use the other methods.
 
 Note: If this returns nothing, try an ms_token from a browser that has already searched on TikTok.
-Note: Only user search is supported. The Examples page searches for videos with make_request().
+Note: Only user search is supported. TikTok asks for a login to search for videos.
 
 * **Parameters:**
   * **search_term** (*str*) -- The phrase you want to search for.

@@ -111,7 +111,7 @@ async for video in api.playlist(id='7426714779919797038').videos():
 
 ## Details
 
-[`Playlist.details`](#TikTokApi.api.playlist.Playlist.details) gives you these. [Typed fields](../reading-data.html.md#typed-fields) shows how to use them.
+[`Playlist.details`](#TikTokApi.api.playlist.Playlist.details) gives you these. Version 7.6.0 and earlier do not have it. [Typed fields](../reading-data.html.md#typed-fields) shows how to use them.
 
 <a id="TikTokApi.models.PlaylistDetails"></a>
 

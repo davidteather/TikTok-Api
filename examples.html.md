@@ -275,9 +275,7 @@ import os
 
 from TikTokApi import TikTokApi
 
-ms_token = os.environ.get(
-    "ms_token", None
-)  # set your own ms_token, needs to have done a search before for this to work
+ms_token = os.environ.get("ms_token", None)  # set your own ms_token
 
 
 async def search_users():
@@ -298,7 +296,7 @@ if __name__ == "__main__":
 
 ## Search videos by keyword
 
-There is no built-in method for this, so it calls the endpoint with `make_request()`.
+**This gets no videos.** TikTok asks for a login to search for videos, and TikTokApi can't log in. On January 1, 2027, without an `ms_token`, the script printed `Please login your account first`. Use a hashtag instead, such as [`api.hashtag(name="funnycats").videos()`](api/hashtag.html.md). The script still shows how to call an endpoint page by page with `make_request()`.
 
 ```python
 import asyncio
@@ -334,6 +332,9 @@ async def search_videos():
             }
 
             response = await api.make_request(url=search_url, params=params)
+            if response.get("status_code"):
+                print("TikTok returned an error:", response.get("status_msg"))
+                break
 
             videos = response.get("item_list", [])
             for video in videos[: max_videos - found]:

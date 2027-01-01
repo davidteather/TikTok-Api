@@ -2,7 +2,7 @@
 
 # Video
 
-Create one with `api.video(url="...")`, `await api.video.from_url("...")` or `api.video(id="...")`. [`info()`](#TikTokApi.api.video.Video.info) needs the URL. [`bytes()`](#TikTokApi.api.video.Video.bytes) needs a video that already has data, so call `info()` first or use a video you got from another method.
+Create one with `api.video(url="...")`, `await api.video.from_url("...")` or `api.video(id="...")`. [`info()`](#TikTokApi.api.video.Video.info) needs the URL. [`bytes()`](#TikTokApi.api.video.Video.bytes) needs a video that already has data, so call `info()` first or use a video you got from another method. Version 7.6.0 and earlier do not have `from_url` or `image_urls`.
 
 <a id="module-TikTokApi.api.video"></a>
 
@@ -177,7 +177,7 @@ Returns the comments of a TikTok Video.
 ### Example
 
 ```python
-async for comment in api.video(id='7041997751718137094').comments():
+async for comment in api.video(id='7248300636498890011').comments():
     print(comment.text)
 ```
 
@@ -204,7 +204,7 @@ async for video in api.video(id='7041997751718137094').related_videos():
 
 ## Details
 
-[`Video.details`](#TikTokApi.api.video.Video.details) gives you these. [Typed fields](../reading-data.md#typed-fields) shows how to use them.
+[`Video.details`](#TikTokApi.api.video.Video.details) gives you these. Version 7.6.0 and earlier do not have it. [Typed fields](../reading-data.md#typed-fields) shows how to use them.
 
 <a id="TikTokApi.models.VideoDetails"></a>
 

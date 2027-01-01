@@ -104,14 +104,14 @@ Returns the replies to a comment.
 ### Example
 
 ```python
-async for comment in api.video(id='7041997751718137094').comments():
+async for comment in api.video(id='7248300636498890011').comments():
     async for reply in comment.replies(count=5):
         print(reply.text)
 ```
 
 ## Details
 
-[`Comment.details`](#TikTokApi.api.comment.Comment.details) gives you these. [Typed fields](../reading-data.md#typed-fields) shows how to use them.
+[`Comment.details`](#TikTokApi.api.comment.Comment.details) gives you these. Version 7.6.0 and earlier do not have it. [Typed fields](../reading-data.md#typed-fields) shows how to use them.
 
 <a id="TikTokApi.models.CommentDetails"></a>
 
