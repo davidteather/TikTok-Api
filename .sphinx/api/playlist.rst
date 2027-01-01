@@ -12,3 +12,13 @@ Create one with ``api.playlist(id="7426714779919797038")``, or get them from :me
    :members:
    :undoc-members:
    :show-inheritance:
+
+Details
+-------
+
+:attr:`Playlist.details <TikTokApi.api.playlist.Playlist.details>` gives you these. :ref:`typed-fields` shows how to use them.
+
+.. autoclass:: TikTokApi.models.PlaylistDetails()
+   :members:
+   :undoc-members:
+   :exclude-members: model_config

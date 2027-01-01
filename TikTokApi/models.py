@@ -178,3 +178,25 @@ class CommentDetails(TikTokModel):
     """The ID of the comment that a reply belongs to, or "0" if it is not a reply."""
     aweme_id: Optional[str] = None
     """The ID of the video."""
+
+
+class PlaylistDetails(TikTokModel):
+    """The fields of a playlist. Its creator has its own ``details``."""
+
+    id: Optional[str] = None
+    name: Optional[str] = None
+    cover: Optional[str] = None
+    """The address of the cover image."""
+    video_count: Optional[int] = None
+
+    @classmethod
+    def from_raw_data(cls, data: Any) -> Self:
+        if isinstance(data, dict):
+            data = data.get("mixInfo", data)
+        if isinstance(data, dict):
+            data = {
+                **data,
+                "id": data.get("id") or data.get("mixId"),
+                "name": data.get("name") or data.get("mixName"),
+            }
+        return super().from_raw_data(data)

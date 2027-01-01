@@ -3,14 +3,16 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional
 
 from ..exceptions import InvalidResponseException
-from ..helpers import _get_data, _Pages
+from ..helpers import _get_data, _Pages, _with_details
 
 if TYPE_CHECKING:
+    from ..models import PlaylistDetails
     from ..tiktok import TikTokApi
     from .user import User
     from .video import Video
 
 
+@_with_details("PlaylistDetails")
 class Playlist:
     """
     A TikTok video playlist.
@@ -35,6 +37,11 @@ class Playlist:
     """The cover URL of the playlist."""
     as_dict: dict
     """The raw data associated with this Playlist."""
+
+    if TYPE_CHECKING:
+        details: PlaylistDetails
+        """The playlist as typed fields, read from as_dict each time. Nothing is filled in for a
+        playlist from api.playlist() until info() is called. Needs ``pip install "TikTokApi[models]"``."""
 
     def __init__(
         self,
