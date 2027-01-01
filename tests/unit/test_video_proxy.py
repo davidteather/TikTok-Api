@@ -432,6 +432,48 @@ async def test_lookups_at_the_same_time_leave_warnings_as_they_were(monkeypatch)
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("starts_first", [True, False])
+async def test_a_lookup_keeps_the_filters_a_script_sets_meanwhile(
+    monkeypatch, starts_first
+):
+    started = threading.Event()
+    release = threading.Event()
+
+    def send(adapter, request, **options):
+        started.set()
+        release.wait(5)
+        raise requests.exceptions.ConnectionError
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
+    api = make_api({"server": "http://127.0.0.1:9"})
+    api.sessions[0]._ignore_https_errors = True
+
+    with warnings.catch_warnings():
+        before = list(warnings.filters)
+        block = warnings.catch_warnings()
+        if starts_first:
+            block.__enter__()
+            warnings.simplefilter("error")
+        lookup = asyncio.create_task(api.video.from_url(URL))
+        while not started.is_set():
+            await asyncio.sleep(0.01)
+        if starts_first:
+            block.__exit__(None, None, None)
+        warnings.filterwarnings("ignore", message="mine")
+        added = warnings.filters[0]
+        if not starts_first:
+            block.__enter__()
+        release.set()
+        with pytest.raises(requests.exceptions.ConnectionError):
+            await lookup
+        if not starts_first:
+            block.__exit__(None, None, None)
+        after = list(warnings.filters)
+
+    assert after == [added, *before]
+
+
+@pytest.mark.asyncio
 @LIMITS
 async def test_a_stream_gets_its_own_transport_only_with_a_proxy(
     monkeypatch, session_proxy, ignores, kwargs, verify, timeout

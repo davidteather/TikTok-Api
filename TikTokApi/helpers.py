@@ -4,7 +4,6 @@ import contextlib
 import dataclasses
 import random
 import re
-import threading
 import warnings
 from typing import Any, Callable, Iterator, TypeVar
 from urllib.parse import quote
@@ -82,28 +81,19 @@ def _socks_session(proxy):
         return _SocksSession()
 
 
-_warnings_lock = threading.Lock()
-_hiding: list[warnings.catch_warnings] = []
-
-
 @contextlib.contextmanager
 def _hiding_certificate_warnings(proxy):
     if not proxy.get("ignore_https_errors"):
         yield
         return
-    with _warnings_lock:
-        saved = _hiding[0] if _hiding else warnings.catch_warnings()
-        if not _hiding:
-            saved.__enter__()
-            warnings.simplefilter("ignore", InsecureRequestWarning)
-        _hiding.append(saved)
+    filters: Any = warnings.filters
+    hidden = ("ignore", None, InsecureRequestWarning, None, 0)
+    filters.insert(0, hidden)
     try:
         yield
     finally:
-        with _warnings_lock:
-            _hiding.pop()
-            if not _hiding:
-                saved.__exit__(None, None, None)
+        with contextlib.suppress(ValueError):
+            filters.remove(hidden)
 
 
 def _httpx_proxy(url, proxy):
