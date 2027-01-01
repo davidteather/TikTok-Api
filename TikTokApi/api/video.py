@@ -115,6 +115,7 @@ class Video:
         """
         Creates a video from its URL, like ``api.video(url=...)``, without holding up your other
         tasks while it looks up the ID. Links that redirect, such as ``https://m.tiktok.com/v/...``, work too.
+        If your proxy needs ``ignore_https_errors``, your other tasks still wait.
 
         Example:
             .. code-block:: python
@@ -122,6 +123,10 @@ class Video:
                 video = await api.video.from_url('https://www.tiktok.com/@davidteathercodes/video/7074717081563942186')
                 await video.info()
         """
+        kwargs["session_index"], session = cls.parent._get_session(**kwargs)
+        proxy, _ = _get_proxy_and_limit(session, kwargs)
+        if proxy.get("ignore_https_errors"):
+            return cls(url=url, **kwargs)
         return await asyncio.to_thread(cls, url=url, **kwargs)
 
     async def info(self, **kwargs) -> dict:

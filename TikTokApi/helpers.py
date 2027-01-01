@@ -86,14 +86,9 @@ def _hiding_certificate_warnings(proxy):
     if not proxy.get("ignore_https_errors"):
         yield
         return
-    filters: Any = warnings.filters
-    hidden = ("ignore", None, InsecureRequestWarning, None, 0)
-    filters.insert(0, hidden)
-    try:
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", InsecureRequestWarning)
         yield
-    finally:
-        with contextlib.suppress(ValueError):
-            filters.remove(hidden)
 
 
 def _httpx_proxy(url, proxy):

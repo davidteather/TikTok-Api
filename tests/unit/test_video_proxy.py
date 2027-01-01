@@ -5,7 +5,6 @@ import base64
 import json
 import logging
 import threading
-import time
 import traceback
 import warnings
 from collections import UserDict
@@ -398,79 +397,43 @@ async def test_ignored_https_errors_print_no_warning(monkeypatch, call, kwargs, 
 
 
 @pytest.mark.asyncio
-async def test_lookups_at_the_same_time_leave_warnings_as_they_were(monkeypatch):
-    started = []
-    both_started = threading.Barrier(2, timeout=5)
+@pytest.mark.parametrize("ignores", [True, False])
+async def test_from_url_only_ignores_https_errors_in_the_main_thread(
+    monkeypatch, ignores
+):
+    threads = []
 
     def send(adapter, request, **options):
-        started.append(request)
-        delay = 0.2 * (len(started) - 1)
-        both_started.wait()
-        time.sleep(delay)
-        warnings.warn("made to host made-up", InsecureRequestWarning, stacklevel=2)
+        threads.append(threading.current_thread())
         raise requests.exceptions.ConnectionError
 
     monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
     api = make_api({"server": "http://127.0.0.1:9"})
-    api.sessions[0]._ignore_https_errors = True
+    api.sessions[0]._ignore_https_errors = ignores
 
-    with warnings.catch_warnings(record=True) as caught:
-        warnings.simplefilter("always")
-        before = list(warnings.filters)
-        first = asyncio.create_task(api.video.from_url(URL))
-        while not started:
-            await asyncio.sleep(0.01)
-        errors = await asyncio.gather(
-            first, api.video.from_url(URL), return_exceptions=True
-        )
-        after = list(warnings.filters)
+    with pytest.raises(requests.exceptions.ConnectionError):
+        await api.video.from_url(URL)
 
-    assert [type(error) for error in errors] == [
-        requests.exceptions.ConnectionError
-    ] * 2
-    assert (after, caught) == (before, [])
+    assert (threads == [threading.main_thread()]) is ignores
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("starts_first", [True, False])
-async def test_a_lookup_keeps_the_filters_a_script_sets_meanwhile(
-    monkeypatch, starts_first
-):
-    started = threading.Event()
-    release = threading.Event()
+async def test_from_url_picks_one_session(monkeypatch):
+    sent = []
 
     def send(adapter, request, **options):
-        started.set()
-        release.wait(5)
+        sent.append(options["proxies"]["http"])
         raise requests.exceptions.ConnectionError
 
     monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
+    monkeypatch.setattr("random.choice", Mock(side_effect=[1, 0]))
     api = make_api({"server": "http://127.0.0.1:9"})
-    api.sessions[0]._ignore_https_errors = True
+    api.sessions += make_api({"server": "http://127.0.0.2:9"}).sessions
 
-    with warnings.catch_warnings():
-        before = list(warnings.filters)
-        block = warnings.catch_warnings()
-        if starts_first:
-            block.__enter__()
-            warnings.simplefilter("error")
-        lookup = asyncio.create_task(api.video.from_url(URL))
-        while not started.is_set():
-            await asyncio.sleep(0.01)
-        if starts_first:
-            block.__exit__(None, None, None)
-        warnings.filterwarnings("ignore", message="mine")
-        added = warnings.filters[0]
-        if not starts_first:
-            block.__enter__()
-        release.set()
-        with pytest.raises(requests.exceptions.ConnectionError):
-            await lookup
-        if not starts_first:
-            block.__exit__(None, None, None)
-        after = list(warnings.filters)
+    with pytest.raises(requests.exceptions.ConnectionError):
+        await api.video.from_url(URL)
 
-    assert after == [added, *before]
+    assert sent == ["http://127.0.0.2:9"]
 
 
 @pytest.mark.asyncio
