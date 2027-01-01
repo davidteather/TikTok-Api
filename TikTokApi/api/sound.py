@@ -37,8 +37,8 @@ class Sound:
 
     if TYPE_CHECKING:
         details: SoundDetails
-        """The sound as typed fields, read from as_dict each time. All of them are None for a
-        sound from api.sound() until info() is called. Needs ``pip install "TikTokApi[models]"``."""
+        """The sound as typed fields, read from as_dict each time. Nothing is filled in for
+        a sound from api.sound() until info() is called. Needs ``pip install "TikTokApi[models]"``."""
     else:
 
         def __getattribute__(self, name):

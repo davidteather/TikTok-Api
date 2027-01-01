@@ -32,21 +32,21 @@ async def test_user_details_are_filled_by_info(api_with_fake_request):
 
     await user.info()
 
-    assert user.details == UserDetails(
-        id="1015",
-        sec_uid="text17",
-        unique_id="text19",
-        nickname="text16",
-        signature="text18",
-        verified=True,
-        private_account=False,
-        stats=UserStats(
-            follower_count=1005,
-            following_count=1006,
-            heart_count=1007,
-            video_count=1008,
-        ),
-    )
+    assert user.details.model_dump() == {
+        "id": "1015",
+        "sec_uid": "text17",
+        "unique_id": "text19",
+        "nickname": "text16",
+        "signature": "text18",
+        "verified": True,
+        "private_account": False,
+        "stats": {
+            "follower_count": 1005,
+            "following_count": 1006,
+            "heart_count": 1007,
+            "video_count": 1008,
+        },
+    }
 
 
 def test_user_details_from_a_video():
@@ -62,31 +62,35 @@ def test_user_details_from_a_video():
 @pytest.mark.asyncio
 async def test_sound_details_are_filled_by_info(api_with_fake_request):
     api, set_pages = api_with_fake_request
-    set_pages([load("sound_info")])
+    raw = load("sound_info")
+    raw["musicInfo"]["music"].update(album="album", duration=30)
+    set_pages([raw])
     sound = api.sound("1376")
     assert sound.details == SoundDetails()
 
     await sound.info()
 
-    assert sound.details == SoundDetails(
-        id="1376",
-        title="text371",
-        author_name="text372",
-        album="text371",
-        duration=7,
-        original=False,
-        play_url="https://example.com/377",
-        cover_large="https://example.com/373",
-        stats=SoundStats(video_count=7),
-    )
+    assert sound.details.model_dump() == {
+        "id": "1376",
+        "title": "text371",
+        "author_name": "text372",
+        "album": "album",
+        "duration": 30,
+        "original": False,
+        "play_url": "https://example.com/377",
+        "cover_large": "https://example.com/373",
+        "stats": {"video_count": 7},
+    }
 
 
 def test_sound_details_from_a_video_leave_out_the_videos_stats():
     raw = load("user_videos")["itemList"][0]
     raw["stats"] = {"videoCount": 5}
 
-    details = TikTokApi().video(data=raw).sound.details
+    sound = TikTokApi().video(data=raw).sound
+    details = sound.details
 
+    assert sound.as_dict is raw
     assert details.title == raw["music"]["title"]
     assert details.author_name == raw["music"]["authorName"]
     assert details.stats == SoundStats()
@@ -154,11 +158,15 @@ def test_incomplete_data_still_raises_key_error(missing):
         TikTokApi().user(data=raw)
 
 
-def test_details_cannot_be_changed():
+def test_details_cannot_be_changed(item_class):
+    details = EMPTY_DETAILS[item_class]
+
     with pytest.raises(ValueError, match="frozen"):
-        UserDetails().id = "1"
+        details.id = "1"
     with pytest.raises(ValueError, match="frozen"):
-        del UserDetails().id
+        del details.id
+    with pytest.raises(ValueError, match="frozen"):
+        details.stats.video_count = 1
 
 
 def test_a_script_can_use_the_name_details_for_itself(item_class):
@@ -191,9 +199,12 @@ class LazyProperty:
 def test_an_error_in_a_scripts_own_details_is_not_hidden(
     decorator, from_a_mixin, item_class
 ):
+    runs = []
+
     class Mine:
         @decorator
         def details(self):
+            runs.append(1)
             return self.as_dict["userInfo"]
 
     class Inherits(item_class, Mine):
@@ -206,6 +217,7 @@ def test_an_error_in_a_scripts_own_details_is_not_hidden(
 
     with pytest.raises(AttributeError, match="'as_dict'"):
         _ = item.details
+    assert len(runs) == 1
     item.as_dict = {"userInfo": "mine"}
     assert item.details == "mine"
 

@@ -109,7 +109,7 @@ details = user.details
 print(details.nickname, details.verified, details.stats.follower_count)
 ```
 
-Call `info()` first. Before that, a video's author and sound have no counts, and every field is `None` for a sound from `api.sound()` and a user from `api.user()`, a search or a comment.
+Call `info()` first. Before that, a video's author and sound have no counts, and nothing is filled in for a sound from `api.sound()` or a user from `api.user()`, a search or a comment.
 
 Counts are numbers, so you don't need `int()`. A field is `None` if TikTok did not send it or changed it, and the rest still work. `details.stats` is always there, so reading a count from it is safe. `details.model_dump()` gives a plain dictionary. Only users and sounds have `details` so far.
 
