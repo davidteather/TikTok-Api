@@ -40,10 +40,13 @@ class User:
     else:
 
         def __getattr__(self, name):
-            if name == "details" and not hasattr(type(self), name):
-                return _read_details(self, "UserDetails")
-            other = getattr(super(), "__getattr__", super().__getattribute__)
-            return other(name)
+            look_up = getattr(super(), "__getattr__", self.__getattribute__)
+            try:
+                return look_up(name)
+            except AttributeError:
+                if name != "details" or hasattr(type(self), name):
+                    raise
+            return _read_details(self, "UserDetails")
 
     def __init__(
         self,

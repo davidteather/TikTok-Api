@@ -170,7 +170,21 @@ def test_other_missing_attributes_behave_as_before():
     with pytest.raises(AttributeError, match="real_problem"):
         _ = Broken("therock").broken
     assert MyUser("therock").nope == "fallback nope"
-    assert MyUser("therock").details == UserDetails()
+    assert MyUser("therock").details == "fallback details"
+
+
+def test_a_script_that_hides_attributes_keeps_them_hidden():
+    class MyUser(User):
+        def __getattribute__(self, name):
+            if name == "sec_uid":
+                raise AttributeError("sec_uid is private")
+            return super().__getattribute__(name)
+
+    user = MyUser("therock")
+
+    with pytest.raises(AttributeError, match="sec_uid is private"):
+        _ = user.sec_uid
+    assert user.details == UserDetails()
 
 
 def test_details_without_pydantic(monkeypatch):
