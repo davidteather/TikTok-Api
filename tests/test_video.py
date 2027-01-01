@@ -76,6 +76,26 @@ async def test_video_info():
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("use_from_url", [False, True])
+async def test_photo_post(use_from_url):
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+            headless=headless,
+        )
+        url = "https://www.tiktok.com/@nasa/photo/7666116075708239117"
+        video = await api.video.from_url(url) if use_from_url else api.video(url=url)
+
+        data = await video.info()
+
+        assert video.id == data["id"] == "7666116075708239117"
+        assert len(video.image_urls) == len(data["imagePost"]["images"]) > 0
+
+
+@pytest.mark.asyncio
 async def test_video_bytes():
     pytest.skip("Not implemented yet")
     api = TikTokApi()

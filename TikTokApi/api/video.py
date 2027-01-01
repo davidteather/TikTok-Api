@@ -2,10 +2,11 @@ from __future__ import annotations
 
 import asyncio
 import builtins
+import contextlib
 import json
 from collections.abc import Mapping
 from datetime import datetime
-from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional, Union
+from typing import TYPE_CHECKING, Any, AsyncIterator, ClassVar, Optional, Union
 
 import httpx
 import requests
@@ -22,6 +23,7 @@ from ..helpers import (
     _Pages,
     _request_options,
     _socks_session,
+    _video_page,
     _with_details,
     extract_video_id_from_url,
     requests_cookie_to_playwright_cookie,
@@ -46,7 +48,22 @@ def _get_proxy_and_limit(session, kwargs):
     return proxy, {"timeout": (30, 60)} if proxy.get("server") else {}
 
 
-@_with_details("VideoDetails")
+def _read_image_urls(video) -> list[str]:
+    data: Any = getattr(video, "as_dict", None)
+    urls = []
+    with contextlib.suppress(KeyError, TypeError):
+        for image in data["imagePost"]["images"]:
+            with contextlib.suppress(KeyError, TypeError):
+                links = image["imageURL"]["urlList"]
+                urls += [
+                    link
+                    for link in links
+                    if isinstance(link, str) and link.startswith("http")
+                ][:1]
+    return urls
+
+
+@_with_details("VideoDetails", image_urls=_read_image_urls)
 class Video:
     """
     A TikTok Video class
@@ -80,6 +97,9 @@ class Video:
         details: VideoDetails
         """The video as typed fields, read from as_dict each time. Nothing is filled in for a
         video from api.video() until info() is called. Needs ``pip install "TikTokApi[models]"``."""
+        image_urls: list[str]
+        """The links to the images of a photo post, in order, read from as_dict each time. Empty for
+        a normal video, and for a video from api.video() until info() is called."""
 
     def __init__(
         self,
@@ -142,6 +162,7 @@ class Video:
         The video needs its url to be set.
 
         Note: This is slow since it requires an HTTP request, avoid using this if possible.
+        Note: TikTok's page for a photo link has no data, so this asks for the same post's video page.
 
         Returns:
             dict: A dictionary of all data associated with a TikTok Video.
@@ -166,12 +187,16 @@ class Video:
             _secrets.hiding_secrets(session.headers, proxy),
             _hiding_certificate_warnings(proxy),
         ):
-            r = (_socks_session(proxy) or requests).get(
-                self.url,
-                headers=session.headers,
+            client = _socks_session(proxy) or requests
+            options = {
+                "headers": session.headers,
                 **_request_options(proxy),
                 **limit,
-            )
+            }
+            r = client.get(_video_page(self.url), **options)
+            page = getattr(r, "url", None)
+            if page != _video_page(page):
+                r = client.get(_video_page(page), **options)
         if r.status_code != 200:
             raise InvalidResponseException(
                 r.text, "TikTok returned an invalid response.", error_code=r.status_code

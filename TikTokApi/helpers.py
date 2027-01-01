@@ -26,6 +26,7 @@ def extract_video_id_from_url(url, headers=None, proxy=None):
         timeout=10,
         **_request_options(proxy),
     ).url
+    url = _video_page(url)
     if "@" in url and "/video/" in url:
         return url.split("/video/")[1].split("?")[0]
     else:
@@ -33,6 +34,12 @@ def extract_video_id_from_url(url, headers=None, proxy=None):
             "URL format not supported. Below is an example of a supported url.\n"
             "https://www.tiktok.com/@therock/video/6829267836783971589"
         )
+
+
+def _video_page(url):
+    if isinstance(url, str) and "/video/" not in url:
+        return url.replace("/photo/", "/video/", 1)
+    return url
 
 
 def _clean_proxy(proxy) -> dict[str, Any]:
@@ -155,18 +162,21 @@ def _read_details(item, model: str) -> Any:
 _Item = TypeVar("_Item")
 
 
-def _with_details(model: str) -> Callable[[type[_Item]], type[_Item]]:
+def _with_details(
+    model: str, **others: Callable[[Any], Any]
+) -> Callable[[type[_Item]], type[_Item]]:
+    readers = {"details": lambda item: _read_details(item, model), **others}
+
     def add_details(cls: Any) -> Any:
         def __getattribute__(self, name):
             try:
                 return super(cls, self).__getattribute__(name)
             except AttributeError:
-                if name != "details" or any(
-                    vars(c).keys() & {"details", "__getattr__"}
-                    for c in type(self).__mro__
+                if name not in readers or any(
+                    vars(c).keys() & {name, "__getattr__"} for c in type(self).__mro__
                 ):
                     raise
-            return _read_details(self, model)
+            return readers[name](self)
 
         cls.__getattribute__ = __getattribute__
         return cls
