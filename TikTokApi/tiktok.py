@@ -58,6 +58,9 @@ class TikTokPlaywrightSession:
     _secrets: Callable[[], tuple] = dataclasses.field(
         default=tuple, init=False, repr=False, compare=False
     )
+    _verify: bool = dataclasses.field(
+        default=True, init=False, repr=False, compare=False
+    )
     _watched: bool = dataclasses.field(
         default=False, init=False, repr=False, compare=False
     )
@@ -545,10 +548,12 @@ class TikTokApi:
 
             if page_factory:
                 page = await page_factory(context)
-                page.set_default_navigation_timeout(timeout)
             else:
                 page = await context.new_page()
-                page.set_default_navigation_timeout(timeout)
+                if browser_context_factory is None and (
+                    timeout == 0 or 30000 < (timeout or 0) < 2**31
+                ):
+                    page.set_default_navigation_timeout(timeout)
                 await stealth_async(page)
                 await _apply_suppression(page)
                 _ = await page.goto(url)
@@ -567,6 +572,8 @@ class TikTokApi:
 
             if page_factory:
                 await _apply_suppression(page)
+
+            page.set_default_navigation_timeout(timeout)
 
             # by doing this, we are simulate scroll event using mouse to `avoid` bot detection
             x, y = random.randint(0, 50), random.randint(0, 50)
@@ -599,6 +606,9 @@ class TikTokApi:
             )
             session._secrets = secrets
             session._callers_context = browser_context_factory is not None
+            session._verify = not (
+                proxy and (context_options or {}).get("ignore_https_errors")
+            )
             session._watch()
 
             if ms_token is None:

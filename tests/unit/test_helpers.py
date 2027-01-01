@@ -9,11 +9,11 @@ def test_extract_video_id_passes_timeout(monkeypatch):
     class FakeResponse:
         url = "https://www.tiktok.com/@user/video/6829267836783971589?lang=en"
 
-    def fake_head(client, url, **kwargs):
+    def fake_head(**kwargs):
         captured.update(kwargs)
         return FakeResponse()
 
-    monkeypatch.setattr(helpers.httpx.Client, "head", fake_head)
+    monkeypatch.setattr(helpers.requests, "head", fake_head)
 
     video_id = helpers.extract_video_id_from_url("https://vm.tiktok.com/abc/")
 

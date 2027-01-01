@@ -1,22 +1,37 @@
 from __future__ import annotations
 
+import asyncio
+import concurrent.futures
 import contextlib
+import contextvars
 import dataclasses
 import random
+import threading
+from fnmatch import fnmatch
 from typing import Any, Iterator
+from urllib.parse import quote, urlparse
+from weakref import WeakValueDictionary
 
 import httpx
+import requests
 from requests.utils import get_environ_proxies, select_proxy
 
 from .exceptions import EmptyResponseException, InvalidResponseException
 
+_thread_locks: WeakValueDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = (
+    WeakValueDictionary()
+)
 
-def extract_video_id_from_url(url, headers=None, proxy=None):
-    with httpx.Client(
-        transport=httpx.HTTPTransport(proxy=_httpx_proxy(url, proxy)),
-        follow_redirects=True,
-    ) as client:
-        url = str(client.head(url, headers=headers, timeout=10).url)
+
+def extract_video_id_from_url(url, headers=None, proxy=None, verify=True):
+    url = requests.head(
+        url=url,
+        allow_redirects=True,
+        headers=headers,
+        proxies=_requests_proxies(url, proxy),
+        timeout=10,
+        verify=verify,
+    ).url
     if "@" in url and "/video/" in url:
         return url.split("/video/")[1].split("?")[0]
     else:
@@ -26,8 +41,49 @@ def extract_video_id_from_url(url, headers=None, proxy=None):
         )
 
 
+async def _in_thread(function, *args, **kwargs):
+    future: concurrent.futures.Future = concurrent.futures.Future()
+    future.set_running_or_notify_cancel()
+
+    def run():
+        try:
+            future.set_result(function(*args, **kwargs))
+        except BaseException as error:
+            future.set_exception(error)
+
+    async with _thread_locks.setdefault(asyncio.get_running_loop(), asyncio.Lock()):
+        context = contextvars.copy_context()
+        threading.Thread(target=context.run, args=(run,), daemon=True).start()
+        return await asyncio.wrap_future(future)
+
+
+def _proxy_for(url, proxy) -> dict[str, Any]:
+    if isinstance(proxy, str):
+        return {"server": proxy}
+    for rule in ((proxy or {}).get("bypass") or "").lower().split(","):
+        rule = rule.strip()
+        pattern = f"*{rule}" if rule.startswith(".") else rule
+        if rule and fnmatch(urlparse(url).hostname or "", pattern):
+            return {}
+    return proxy or {}
+
+
+def _requests_proxies(url, proxy) -> dict[str, Any]:
+    proxy = _proxy_for(url, proxy)
+    server = (proxy.get("server") or "").strip()
+    if not server:
+        return proxy
+    scheme, _, address = server.rpartition("://")
+    login = [proxy.get("username") or "", proxy.get("password") or ""]
+    if any(login):
+        user, password = (quote(x.encode().decode("latin-1"), safe="") for x in login)
+        address = f"{user}:{password}@{address.rpartition('@')[2]}"
+    scheme = {"": "http", "socks5": "socks5h"}.get(scheme.lower(), scheme)
+    return {"http": f"{scheme}://{address}", "https": f"{scheme}://{address}", **proxy}
+
+
 def _httpx_proxy(url, proxy):
-    proxy = {**get_environ_proxies(url), **(proxy or {})}
+    proxy = {**get_environ_proxies(url), **_proxy_for(url, proxy)}
     server = (proxy.get("server") or select_proxy(url, proxy) or "").strip()
     if not server:
         return None

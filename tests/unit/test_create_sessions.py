@@ -68,9 +68,21 @@ async def test_ms_tokens_accepts_a_string_or_a_list(
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("own_page_factory, visits", [(False, 2), (True, 1)])
-async def test_timeout_applies_while_the_page_opens(
-    page, context, monkeypatch, own_page_factory, visits
+@pytest.mark.parametrize(
+    "timeout, factory, before, visits",
+    [
+        (60000, None, call(60000), 2),
+        (0, None, call(0), 2),
+        (5000, None, None, 2),
+        (30000, None, None, 2),
+        (None, None, None, 2),
+        (10**10, None, None, 2),
+        (60000, "page_factory", None, 1),
+        (60000, "browser_context_factory", None, 2),
+    ],
+)
+async def test_timeout_only_adds_time_while_the_page_opens(
+    page, context, monkeypatch, timeout, factory, before, visits
 ):
     limits = []
     page.url = "about:blank"
@@ -80,18 +92,54 @@ async def test_timeout_applies_while_the_page_opens(
         )
     )
     context.new_page = AsyncMock(return_value=page)
+    browser = MagicMock(new_context=AsyncMock(return_value=context), close=AsyncMock())
+    playwright = MagicMock(stop=AsyncMock())
+    playwright.chromium.launch = AsyncMock(return_value=browser)
+    monkeypatch.setattr(
+        tiktok,
+        "async_playwright",
+        lambda: MagicMock(start=AsyncMock(return_value=playwright)),
+    )
     monkeypatch.setattr(tiktok, "stealth_async", AsyncMock())
+    made = {"page_factory": page, "browser_context_factory": context}
+    factories = {factory: AsyncMock(return_value=made[factory])} if factory else {}
 
     async with TikTokApi() as api:
         await api.create_sessions(
             num_sessions=1,
+            headless=False,
             sleep_after=0,
-            timeout=60000,
-            browser_context_factory=AsyncMock(return_value=context),
-            page_factory=AsyncMock(return_value=page) if own_page_factory else None,
+            timeout=timeout,
+            **factories,
         )
 
-    assert limits == [call(60000)] * visits
+    assert limits == [before] * visits
+    assert page.set_default_navigation_timeout.call_args == call(timeout)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "proxies, ignores, verify",
+    [
+        ([{"server": "http://127.0.0.1:9"}], True, False),
+        ([{"server": "http://127.0.0.1:9"}], False, True),
+        (None, True, True),
+    ],
+)
+async def test_https_errors_are_ignored_only_through_the_session_proxy(
+    page, context, proxies, ignores, verify
+):
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            num_sessions=1,
+            sleep_after=0,
+            proxies=proxies,
+            context_options={"ignore_https_errors": ignores},
+            browser_context_factory=AsyncMock(return_value=context),
+            page_factory=AsyncMock(return_value=page),
+        )
+
+        assert api.sessions[0]._verify is verify
 
 
 async def create_one_session(page, context, sends_requests=True):

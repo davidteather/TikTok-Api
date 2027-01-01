@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, AsyncIterator
 
+from ..exceptions import InvalidResponseException as InvalidResponseException
 from ..helpers import _Pages
 from .video import Video
 

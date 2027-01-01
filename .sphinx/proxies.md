@@ -58,7 +58,9 @@ Video files are large, so they can use a lot of paid proxy traffic. To download 
 video_bytes = await video.bytes(proxy={})
 ```
 
-These three don't support `socks4` proxies or Playwright's `bypass` setting.
+Hosts in Playwright's `bypass` setting skip the proxy here too. With a `socks4` proxy, `video.bytes(stream=True)` gives the whole video in one piece.
+
+Some proxies replace TikTok's certificate with their own. If yours does, either pass `context_options={"ignore_https_errors": True}` to `create_sessions()`, or set `REQUESTS_CA_BUNDLE` to the proxy's certificate file. `video.bytes(stream=True)` reads `SSL_CERT_FILE` instead.
 
 ## Which kind to buy
 

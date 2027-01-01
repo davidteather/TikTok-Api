@@ -6,14 +6,18 @@ from datetime import datetime
 from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional, Union
 
 import httpx
+import requests
 from playwright.async_api import Error as PlaywrightError
+from requests.utils import select_proxy
 
 from .. import _secrets
 from ..exceptions import InvalidResponseException
 from ..helpers import (
     _get_data,
     _httpx_proxy,
+    _in_thread,
     _Pages,
+    _requests_proxies,
     extract_video_id_from_url,
     requests_cookie_to_playwright_cookie,
 )
@@ -24,6 +28,12 @@ if TYPE_CHECKING:
     from .hashtag import Hashtag
     from .sound import Sound
     from .user import User
+
+
+def _proxy_and_verify(session, kwargs):
+    if kwargs.get("proxy") is not None:
+        return kwargs["proxy"], True
+    return getattr(session, "proxy", None), getattr(session, "_verify", True)
 
 
 class Video:
@@ -72,14 +82,10 @@ class Video:
             self.__extract_from_data()
         elif url is not None:
             i, session = self.parent._get_session(**kwargs)
-            proxy = (
-                kwargs.get("proxy")
-                if kwargs.get("proxy") is not None
-                else session.proxy
-            )
+            proxy, verify = _proxy_and_verify(session, kwargs)
             with _secrets.hiding_secrets(session.headers, proxy):
                 self.id = extract_video_id_from_url(
-                    url, headers=session.headers, proxy=proxy
+                    url, headers=session.headers, proxy=proxy, verify=verify
                 )
 
         if getattr(self, "id", None) is None:
@@ -108,19 +114,18 @@ class Video:
         i, session = self.parent._get_session(**kwargs)
         if getattr(session, "_died", False):
             i, session = await self.parent._pick_session(**kwargs)
-        proxy = (
-            kwargs.get("proxy") if kwargs.get("proxy") is not None else session.proxy
-        )
+        proxy, verify = _proxy_and_verify(session, kwargs)
         if self.url is None:
             raise TypeError("To call video.info() you need to set the video's url.")
 
         with _secrets.hiding_secrets(session.headers, proxy):
-            async with httpx.AsyncClient(
-                transport=httpx.AsyncHTTPTransport(proxy=_httpx_proxy(self.url, proxy)),
-                follow_redirects=True,
-                timeout=30,
-            ) as client:
-                r = await client.get(self.url, headers=session.headers)
+            r = await _in_thread(
+                requests.get,
+                self.url,
+                headers=session.headers,
+                proxies=_requests_proxies(self.url, proxy),
+                verify=verify,
+            )
         if r.status_code != 200:
             raise InvalidResponseException(
                 r.text, "TikTok returned an invalid response.", error_code=r.status_code
@@ -194,7 +199,7 @@ class Video:
         self.as_dict = video_info
         self.__extract_from_data()
 
-        cookies = [requests_cookie_to_playwright_cookie(c) for c in r.cookies.jar]
+        cookies = [requests_cookie_to_playwright_cookie(c) for c in r.cookies]
 
         try:
             await self.parent.set_session_cookies(session, cookies)
@@ -240,9 +245,7 @@ class Video:
         i, session = self.parent._get_session(**kwargs)
         if getattr(session, "_died", False):
             i, session = await self.parent._pick_session(**kwargs)
-        proxy = (
-            kwargs.get("proxy") if kwargs.get("proxy") is not None else session.proxy
-        )
+        proxy, verify = _proxy_and_verify(session, kwargs)
         video_data = self.as_dict.get("video", {})
         downloadAddr = video_data.get("downloadAddr") or video_data.get("playAddr")
 
@@ -255,21 +258,24 @@ class Video:
             "referer": "https://www.tiktok.com/",
         }
 
-        def new_client():
-            return httpx.AsyncClient(
-                transport=httpx.AsyncHTTPTransport(
-                    proxy=_httpx_proxy(downloadAddr, proxy)
-                ),
-                cookies=cookies,
-                follow_redirects=True,
-                timeout=30,
-            )
-
         if stream:
 
             async def stream_bytes():
                 with _secrets.hiding_secrets(h, cookies, proxy):
-                    async with new_client() as client:
+                    proxies = _requests_proxies(downloadAddr, proxy)
+                    if (select_proxy(downloadAddr, proxies) or "").startswith("socks4"):
+                        yield await self.bytes(
+                            session_index=i, proxy=kwargs.get("proxy")
+                        )
+                        return
+                    async with httpx.AsyncClient(
+                        transport=httpx.AsyncHTTPTransport(
+                            verify=verify, proxy=_httpx_proxy(downloadAddr, proxy)
+                        ),
+                        cookies=cookies,
+                        follow_redirects=True,
+                        timeout=30,
+                    ) as client:
                         async with client.stream(
                             "GET", downloadAddr, headers=h
                         ) as response:
@@ -279,8 +285,14 @@ class Video:
             return stream_bytes()
         else:
             with _secrets.hiding_secrets(h, cookies, proxy):
-                async with new_client() as client:
-                    resp = await client.get(downloadAddr, headers=h)
+                resp = await _in_thread(
+                    requests.get,
+                    downloadAddr,
+                    headers=h,
+                    cookies=cookies,
+                    proxies=_requests_proxies(downloadAddr, proxy),
+                    verify=verify,
+                )
             return resp.content
 
     def __extract_from_data(self) -> None:
