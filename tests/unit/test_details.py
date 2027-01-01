@@ -191,17 +191,19 @@ def test_other_missing_attributes_behave_as_before():
     assert MyUser("therock").details == "fallback details"
 
 
-def test_a_property_that_only_fails_once_still_fails():
+def test_a_failing_property_runs_only_once():
     class MyUser(User):
-        tried = False
+        runs = 0
 
         @property
         def followers(self):
-            if not self.tried:
-                self.tried = True
-                return self.as_dict["followers"]
+            self.runs += 1
+            return self.as_dict["followers"]
 
-    assert getattr(MyUser("therock"), "followers", "missing") == "missing"
+    user = MyUser("therock")
+
+    assert getattr(user, "followers", "missing") == "missing"
+    assert user.runs == 1
 
 
 @pytest.mark.parametrize("error", [AttributeError, PermissionError])

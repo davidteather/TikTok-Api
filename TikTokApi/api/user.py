@@ -39,18 +39,13 @@ class User:
         because most or all of them are None before that. Needs ``pip install "TikTokApi[models]"``."""
     else:
 
-        def __getattr__(self, name):
-            inherited = getattr(super(), "__getattr__", None)
+        def __getattribute__(self, name):
             try:
-                if inherited:
-                    return inherited(name)
-                type(self).__getattribute__(self, name)
-                raise AttributeError(
-                    f"{type(self).__name__!r} object has no attribute {name!r}"
-                )
+                return super().__getattribute__(name)
             except AttributeError:
                 if name != "details" or any(
-                    name in vars(c) for c in type(self).__mro__
+                    vars(c).keys() & {"details", "__getattr__"}
+                    for c in type(self).__mro__
                 ):
                     raise
             return _read_details(self, "UserDetails")
