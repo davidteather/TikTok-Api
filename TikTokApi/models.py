@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any, Optional
 
 from pydantic import BaseModel, ConfigDict, field_validator
@@ -127,4 +128,35 @@ class HashtagDetails(TikTokModel):
     def from_raw_data(cls, data: Any) -> Self:
         if isinstance(data, dict) and "challengeInfo" in data:
             data = _flatten(data["challengeInfo"], "challenge")
+        return super().from_raw_data(data)
+
+
+class VideoStats(TikTokModel):
+    """The counts on a video."""
+
+    play_count: Optional[int] = None
+    digg_count: Optional[int] = None
+    """Likes."""
+    comment_count: Optional[int] = None
+    share_count: Optional[int] = None
+    collect_count: Optional[int] = None
+    """Times people added the video to their favorites."""
+    repost_count: Optional[int] = None
+
+
+class VideoDetails(TikTokModel):
+    """The fields of a video. Its author, sound and hashtags have their own ``details``."""
+
+    id: Optional[str] = None
+    desc: Optional[str] = None
+    """The caption."""
+    create_time: Optional[datetime] = None
+    """In UTC. The older ``video.create_time`` is the same moment in your computer's time zone,
+    without saying so."""
+    stats: VideoStats = VideoStats()
+
+    @classmethod
+    def from_raw_data(cls, data: Any) -> Self:
+        if isinstance(data, dict):
+            data = {**data, "stats": data.get("statsV2") or data.get("stats")}
         return super().from_raw_data(data)

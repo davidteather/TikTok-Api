@@ -12,3 +12,18 @@ Create one with ``api.video(url="...")`` or ``api.video(id="...")``. :meth:`~Tik
    :members:
    :undoc-members:
    :show-inheritance:
+
+Details
+-------
+
+:attr:`Video.details <TikTokApi.api.video.Video.details>` gives you these. :ref:`typed-fields` shows how to use them.
+
+.. autoclass:: TikTokApi.models.VideoDetails()
+   :members:
+   :undoc-members:
+   :exclude-members: model_config
+
+.. autoclass:: TikTokApi.models.VideoStats()
+   :members:
+   :undoc-members:
+   :exclude-members: model_config

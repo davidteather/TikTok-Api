@@ -8,6 +8,7 @@ import threading
 import traceback
 import warnings
 from collections import UserDict
+from concurrent.futures import ThreadPoolExecutor
 from types import MappingProxyType, SimpleNamespace
 from unittest.mock import MagicMock, Mock
 
@@ -25,7 +26,7 @@ PAGE = (
     f"{json.dumps({'ItemModule': {'1': VIDEO}})}</script>"
 ).encode()
 URL = "http://tiktok.invalid/@me/video/1"
-CALLS = ["url", "info", "bytes", "stream"]
+CALLS = ["url", "from_url", "info", "bytes", "stream"]
 
 
 class LocalProxy:
@@ -115,6 +116,8 @@ def make_api(session_proxy):
 async def run(api, call, url=URL, **kwargs):
     if call == "url":
         return api.video(url=url, **kwargs).id
+    if call == "from_url":
+        return (await api.video.from_url(url, **kwargs)).id
     video = api.video(id="1")
     video.url = url
     video.as_dict = {"video": {"downloadAddr": url}}
@@ -133,7 +136,7 @@ async def test_video_requests_use_the_session_proxy_and_login(proxy, call, serve
 
     result = await run(api, call)
 
-    assert result == {"url": "1", "info": VIDEO}.get(call, PAGE)
+    assert result == {"url": "1", "from_url": "1", "info": VIDEO}.get(call, PAGE)
     [request] = proxy.requests
     assert request.split(" ")[1] == URL
     assert "x-a: b" in request
@@ -213,7 +216,7 @@ async def test_redirects_stay_on_the_session_proxy(proxy, call):
 
     result = await run(api, call, url="http://vm.tiktok.invalid/short")
 
-    assert result == {"url": "1", "info": VIDEO}.get(call, PAGE)
+    assert result == {"url": "1", "from_url": "1", "info": VIDEO}.get(call, PAGE)
     assert len(proxy.requests) == 2
 
 
@@ -311,6 +314,21 @@ async def test_network_errors_keep_their_types(
 
 
 @pytest.mark.asyncio
+async def test_from_url_lets_other_tasks_run(proxy):
+    api = make_api({"server": proxy.address})
+    proxy.release.clear()
+
+    lookup = asyncio.create_task(api.video.from_url(URL))
+    while not proxy.requests:
+        await asyncio.sleep(0.01)
+
+    assert not lookup.done()
+    proxy.release.set()
+    video = await lookup
+    assert (type(video), video.id, video.url) == (api.video, "1", URL)
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("call", ["url", "info", "bytes"])
 @pytest.mark.parametrize("name", ["REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE"])
 async def test_certificates_from_the_environment_are_used(monkeypatch, call, name):
@@ -360,7 +378,7 @@ async def test_ignored_https_errors_and_time_limits(
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("call", ["url", "info", "bytes"])
+@pytest.mark.parametrize("call", ["url", "from_url", "info", "bytes"])
 @pytest.mark.parametrize("kwargs, shown", [({}, 0), ({"proxy": {}}, 1)])
 async def test_ignored_https_errors_print_no_warning(monkeypatch, call, kwargs, shown):
     def send(adapter, request, **options):
@@ -377,6 +395,58 @@ async def test_ignored_https_errors_print_no_warning(monkeypatch, call, kwargs, 
             await run(api, call, **kwargs)
 
     assert [item.category for item in caught] == [InsecureRequestWarning] * shown
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("ignores", [True, False])
+async def test_from_url_only_ignores_https_errors_in_the_main_thread(
+    monkeypatch, ignores
+):
+    threads = []
+
+    def send(adapter, request, **options):
+        threads.append(threading.current_thread())
+        raise requests.exceptions.ConnectionError
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
+    api = make_api({"server": "http://127.0.0.1:9"})
+    api.sessions[0]._ignore_https_errors = ignores
+
+    with pytest.raises(requests.exceptions.ConnectionError):
+        await api.video.from_url(URL)
+
+    assert (threads == [threading.main_thread()]) is ignores
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("ignores", [True, False])
+async def test_from_url_stays_on_one_session(monkeypatch, ignores):
+    sent = []
+    release = threading.Event()
+    asyncio.get_running_loop().set_default_executor(ThreadPoolExecutor(1))
+    busy = asyncio.create_task(asyncio.to_thread(release.wait, 5))
+    await asyncio.sleep(0)
+
+    def send(adapter, request, **options):
+        sent.append(options["proxies"]["http"])
+        raise requests.exceptions.ConnectionError
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
+    monkeypatch.setattr("random.choice", Mock(side_effect=[1, 0]))
+    api = make_api({"server": "http://127.0.0.1:9"})
+    api.sessions += make_api({"server": "http://127.0.0.2:9"}).sessions
+    for session in api.sessions:
+        session._ignore_https_errors = ignores
+
+    lookup = asyncio.create_task(api.video.from_url(URL))
+    await asyncio.sleep(0)
+    del api.sessions[0]
+    release.set()
+    with pytest.raises(requests.exceptions.ConnectionError):
+        await lookup
+
+    assert await busy
+    assert sent == ["http://127.0.0.2:9"]
 
 
 @pytest.mark.asyncio
@@ -539,7 +609,9 @@ async def test_a_socks_proxy_is_used(proxy, caplog, call, server):
     caplog.set_level(logging.DEBUG)
     api = make_api({"server": server.format(proxy.address)})
 
-    assert await run(api, call) == {"url": "1", "info": VIDEO}.get(call, PAGE)
+    assert await run(api, call) == {"url": "1", "from_url": "1", "info": VIDEO}.get(
+        call, PAGE
+    )
 
     assert len(proxy.requests) == 1
     assert "made-up" not in caplog.text
@@ -578,5 +650,5 @@ async def test_a_socks4_proxy_is_used(proxy, call, scheme, passed):
 
     result = await run(api, call, url="http://127.0.0.1:9/@me/video/1", **kwargs)
 
-    assert result == {"url": "1", "info": VIDEO}.get(call, PAGE)
+    assert result == {"url": "1", "from_url": "1", "info": VIDEO}.get(call, PAGE)
     assert len(proxy.requests) == 1
