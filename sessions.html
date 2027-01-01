@@ -245,7 +245,7 @@ data-aria-dark="Switch to auto color mode">
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">30000</span></code></p></td>
-<td><p>The longest wait, in milliseconds, for TikTok's page to open, and then again for it to go quiet. A page that doesn't open in time raises a <code class="docutils literal notranslate"><span class="pre">TimeoutError</span></code>. A page that opens but never goes quiet raises it only if it doesn't respond. See <a class="reference internal" href="troubleshooting.html#timeouts"><span class="std std-ref">Timeouts</span></a>.</p></td>
+<td><p>The longest wait, in milliseconds, for TikTok's page to go quiet after it opens. After that the session starts anyway if the page responds, or raises a <code class="docutils literal notranslate"><span class="pre">TimeoutError</span></code>. Opening the page has its own 30 second limit, and a longer <code class="docutils literal notranslate"><span class="pre">timeout</span></code> extends it unless you use your own page or context factory. <code class="docutils literal notranslate"><span class="pre">0</span></code> means no limit. See <a class="reference internal" href="troubleshooting.html#timeouts"><span class="std std-ref">Timeouts</span></a>.</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">proxy_provider</span></code></p></td>
 <td><p>none</p></td>

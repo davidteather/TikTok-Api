@@ -164,60 +164,61 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="2">
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">AsyncIterator</span>
 </span><span data-line="4">
-</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">..helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">_Pages</span>
-</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">.video</span><span class="w"> </span><span class="kn">import</span> <span class="n">Video</span>
-</span><span data-line="7">
-</span><span data-line="8"><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-</span><span data-line="9">    <span class="kn">from</span><span class="w"> </span><span class="nn">..tiktok</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
-</span><span data-line="10">
+</span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">..exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">InvalidResponseException</span> <span class="k">as</span> <span class="n">InvalidResponseException</span>
+</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">..helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">_Pages</span>
+</span><span data-line="7"><span class="kn">from</span><span class="w"> </span><span class="nn">.video</span><span class="w"> </span><span class="kn">import</span> <span class="n">Video</span>
+</span><span data-line="8">
+</span><span data-line="9"><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+</span><span data-line="10">    <span class="kn">from</span><span class="w"> </span><span class="nn">..tiktok</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
 </span><span data-line="11">
+</span><span data-line="12">
 <div class="viewcode-block" id="Trending">
 <a class="viewcode-back" href="../../../api/trending.html#TikTokApi.api.trending.Trending">[docs]</a>
-</span><span data-line="12"><span class="k">class</span><span class="w"> </span><span class="nc">Trending</span><span class="p">:</span>
-</span><span data-line="13"><span class="w">    </span><span class="sd">"""Contains methods related to trending objects on TikTok."""</span>
-</span><span data-line="14">
-</span><span data-line="15">    <span class="n">parent</span><span class="p">:</span> <span class="n">TikTokApi</span>
-</span><span data-line="16">
+</span><span data-line="13"><span class="k">class</span><span class="w"> </span><span class="nc">Trending</span><span class="p">:</span>
+</span><span data-line="14"><span class="w">    </span><span class="sd">"""Contains methods related to trending objects on TikTok."""</span>
+</span><span data-line="15">
+</span><span data-line="16">    <span class="n">parent</span><span class="p">:</span> <span class="n">TikTokApi</span>
+</span><span data-line="17">
 <div class="viewcode-block" id="Trending.videos">
 <a class="viewcode-back" href="../../../api/trending.html#TikTokApi.api.trending.Trending.videos">[docs]</a>
-</span><span data-line="17">    <span class="nd">@classmethod</span>
-</span><span data-line="18">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">videos</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Video</span><span class="p">]:</span>
-</span><span data-line="19"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="20"><span class="sd">        Returns Videos that are trending on TikTok.</span>
-</span><span data-line="21">
-</span><span data-line="22"><span class="sd">        Args:</span>
-</span><span data-line="23"><span class="sd">            count (int): The amount of videos you want returned.</span>
-</span><span data-line="24">
-</span><span data-line="25"><span class="sd">        Returns:</span>
-</span><span data-line="26"><span class="sd">            async iterator/generator: Yields TikTokApi.video objects.</span>
-</span><span data-line="27">
-</span><span data-line="28"><span class="sd">        Raises:</span>
-</span><span data-line="29"><span class="sd">            EmptyResponseException: If TikTok refuses the request, or sends 5 empty pages in a row.</span>
-</span><span data-line="30"><span class="sd">                Everything found before that was already returned.</span>
-</span><span data-line="31"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
-</span><span data-line="32">
-</span><span data-line="33"><span class="sd">        Example:</span>
-</span><span data-line="34"><span class="sd">            .. code-block:: python</span>
-</span><span data-line="35">
-</span><span data-line="36"><span class="sd">                async for video in api.trending.videos():</span>
-</span><span data-line="37"><span class="sd">                    print(video.id)</span>
-</span><span data-line="38"><span class="sd">        """</span>
-</span><span data-line="39">        <span class="n">pages</span> <span class="o">=</span> <span class="n">_Pages</span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
-</span><span data-line="40">        <span class="k">while</span> <span class="n">pages</span><span class="o">.</span><span class="n">wants_more</span><span class="p">():</span>
-</span><span data-line="41">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="42">                <span class="s2">"from_page"</span><span class="p">:</span> <span class="s2">"fyp"</span><span class="p">,</span>
-</span><span data-line="43">                <span class="s2">"count"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
-</span><span data-line="44">            <span class="p">}</span>
-</span><span data-line="45">
-</span><span data-line="46">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">cls</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
-</span><span data-line="47">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/recommend/item_list/"</span><span class="p">,</span>
-</span><span data-line="48">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
-</span><span data-line="49">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
-</span><span data-line="50">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
-</span><span data-line="51">            <span class="p">)</span>
-</span><span data-line="52">
-</span><span data-line="53">            <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">pages</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"itemList"</span><span class="p">,</span> <span class="s2">"hasMore"</span><span class="p">):</span>
-</span><span data-line="54">                <span class="k">yield</span> <span class="bp">cls</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span></div>
+</span><span data-line="18">    <span class="nd">@classmethod</span>
+</span><span data-line="19">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">videos</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Video</span><span class="p">]:</span>
+</span><span data-line="20"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="21"><span class="sd">        Returns Videos that are trending on TikTok.</span>
+</span><span data-line="22">
+</span><span data-line="23"><span class="sd">        Args:</span>
+</span><span data-line="24"><span class="sd">            count (int): The amount of videos you want returned.</span>
+</span><span data-line="25">
+</span><span data-line="26"><span class="sd">        Returns:</span>
+</span><span data-line="27"><span class="sd">            async iterator/generator: Yields TikTokApi.video objects.</span>
+</span><span data-line="28">
+</span><span data-line="29"><span class="sd">        Raises:</span>
+</span><span data-line="30"><span class="sd">            EmptyResponseException: If TikTok refuses the request, or sends 5 empty pages in a row.</span>
+</span><span data-line="31"><span class="sd">                Everything found before that was already returned.</span>
+</span><span data-line="32"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
+</span><span data-line="33">
+</span><span data-line="34"><span class="sd">        Example:</span>
+</span><span data-line="35"><span class="sd">            .. code-block:: python</span>
+</span><span data-line="36">
+</span><span data-line="37"><span class="sd">                async for video in api.trending.videos():</span>
+</span><span data-line="38"><span class="sd">                    print(video.id)</span>
+</span><span data-line="39"><span class="sd">        """</span>
+</span><span data-line="40">        <span class="n">pages</span> <span class="o">=</span> <span class="n">_Pages</span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
+</span><span data-line="41">        <span class="k">while</span> <span class="n">pages</span><span class="o">.</span><span class="n">wants_more</span><span class="p">():</span>
+</span><span data-line="42">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="43">                <span class="s2">"from_page"</span><span class="p">:</span> <span class="s2">"fyp"</span><span class="p">,</span>
+</span><span data-line="44">                <span class="s2">"count"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
+</span><span data-line="45">            <span class="p">}</span>
+</span><span data-line="46">
+</span><span data-line="47">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">cls</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
+</span><span data-line="48">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/recommend/item_list/"</span><span class="p">,</span>
+</span><span data-line="49">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
+</span><span data-line="50">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
+</span><span data-line="51">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
+</span><span data-line="52">            <span class="p">)</span>
+</span><span data-line="53">
+</span><span data-line="54">            <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">pages</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"itemList"</span><span class="p">,</span> <span class="s2">"hasMore"</span><span class="p">):</span>
+</span><span data-line="55">                <span class="k">yield</span> <span class="bp">cls</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span></div>
 </div>
 
 </span></pre></div>
