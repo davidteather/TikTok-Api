@@ -55,11 +55,11 @@ class TikTokPlaywrightSession:
     _died: bool = dataclasses.field(
         default=False, init=False, repr=False, compare=False
     )
+    _ignore_https_errors: bool = dataclasses.field(
+        default=False, init=False, repr=False, compare=False
+    )
     _secrets: Callable[[], tuple] = dataclasses.field(
         default=tuple, init=False, repr=False, compare=False
-    )
-    _verify: bool = dataclasses.field(
-        default=True, init=False, repr=False, compare=False
     )
     _watched: bool = dataclasses.field(
         default=False, init=False, repr=False, compare=False
@@ -514,7 +514,7 @@ class TikTokApi:
         try:
             """Create a TikTokPlaywrightSession"""
             if ms_token is not None:
-                cookies = {**(cookies or {}), "msToken": ms_token}
+                cookies = dict((cookies or {}).items(), msToken=ms_token)
 
             if self._proxy_provider is not None:
                 proxy_obj = self._proxy_provider.get_proxy(self._proxy_algorithm)
@@ -606,7 +606,7 @@ class TikTokApi:
             )
             session._secrets = secrets
             session._callers_context = browser_context_factory is not None
-            session._verify = not (
+            session._ignore_https_errors = bool(
                 proxy and (context_options or {}).get("ignore_https_errors")
             )
             session._watch()

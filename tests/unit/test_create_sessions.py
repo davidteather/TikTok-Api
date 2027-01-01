@@ -4,6 +4,7 @@ import asyncio
 from unittest.mock import AsyncMock, MagicMock, call
 
 import pytest
+from requests.cookies import RequestsCookieJar
 
 from TikTokApi import TikTokApi, tiktok
 
@@ -68,6 +69,26 @@ async def test_ms_tokens_accepts_a_string_or_a_list(
 
 
 @pytest.mark.asyncio
+async def test_a_cookie_jar_can_repeat_a_name(page, context):
+    jar = RequestsCookieJar()
+    jar.set("a", "1", domain=".tiktok.com")
+    jar.set("a", "2", domain="www.tiktok.com")
+
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            num_sessions=1,
+            ms_tokens="token",
+            cookies=[jar],
+            sleep_after=0,
+            browser_context_factory=AsyncMock(return_value=context),
+            page_factory=AsyncMock(return_value=page),
+        )
+
+    [sent] = context.add_cookies.await_args.args
+    assert {c["name"]: c["value"] for c in sent} == {"a": "2", "msToken": "token"}
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize(
     "timeout, factory, before, visits",
     [
@@ -119,15 +140,15 @@ async def test_timeout_only_adds_time_while_the_page_opens(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "proxies, ignores, verify",
+    "proxies, ignores, applied",
     [
-        ([{"server": "http://127.0.0.1:9"}], True, False),
-        ([{"server": "http://127.0.0.1:9"}], False, True),
-        (None, True, True),
+        ([{"server": "http://127.0.0.1:9"}], True, True),
+        ([{"server": "http://127.0.0.1:9"}], False, False),
+        (None, True, False),
     ],
 )
 async def test_https_errors_are_ignored_only_through_the_session_proxy(
-    page, context, proxies, ignores, verify
+    page, context, proxies, ignores, applied
 ):
     async with TikTokApi() as api:
         await api.create_sessions(
@@ -139,7 +160,7 @@ async def test_https_errors_are_ignored_only_through_the_session_proxy(
             page_factory=AsyncMock(return_value=page),
         )
 
-        assert api.sessions[0]._verify is verify
+        assert api.sessions[0]._ignore_https_errors is applied
 
 
 async def create_one_session(page, context, sends_requests=True):

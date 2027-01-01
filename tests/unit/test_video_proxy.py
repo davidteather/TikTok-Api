@@ -4,10 +4,7 @@ import asyncio
 import base64
 import json
 import logging
-import subprocess
-import sys
 import threading
-import time
 import traceback
 from types import SimpleNamespace
 
@@ -216,13 +213,24 @@ async def test_an_empty_proxy_skips_the_session_proxy(proxy, call):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("call", ["info", "bytes", "stream"])
-async def test_other_tasks_run_while_a_video_request_waits(proxy, call):
+@pytest.mark.parametrize("call", ["info", "bytes"])
+async def test_requests_in_background_tasks_finish_before_the_program_ends(proxy, call):
+    api = make_api({"server": f"http://{proxy.address}"})
+    tasks = [asyncio.create_task(run(api, call)) for _ in range(3)]
+
+    for _ in range(3):
+        await asyncio.sleep(0)
+
+    assert [task.done() for task in tasks] == [True] * 3
+
+
+@pytest.mark.asyncio
+async def test_other_tasks_run_while_a_video_is_streamed(proxy):
     proxy.release.clear()
     too_late = threading.Timer(5, proxy.release.set)
     too_late.start()
     task = asyncio.create_task(
-        run(make_api({"server": f"http://{proxy.address}"}), call)
+        run(make_api({"server": f"http://{proxy.address}"}), "stream")
     )
 
     async def answer():
@@ -234,82 +242,6 @@ async def test_other_tasks_run_while_a_video_request_waits(proxy, call):
 
     await asyncio.wait_for(answer(), 10)
     await task
-
-
-@pytest.mark.asyncio
-async def test_requests_in_a_thread_run_one_at_a_time_and_in_order(monkeypatch):
-    running = []
-    done = []
-
-    def get(url, **kwargs):
-        running.append(url)
-        assert running == [url]
-        time.sleep(0.05 if url == "0" else 0)
-        running.remove(url)
-        done.append(url)
-        return SimpleNamespace(content=b"")
-
-    monkeypatch.setattr(requests, "get", get)
-    api = make_api(None)
-
-    await asyncio.gather(*(run(api, "bytes", url=str(i)) for i in range(5)))
-
-    assert done == ["0", "1", "2", "3", "4"]
-
-
-@pytest.mark.asyncio
-@pytest.mark.parametrize("call", ["info", "bytes"])
-async def test_a_stuck_request_can_be_cancelled(proxy, call):
-    proxy.release.clear()
-    too_late = threading.Timer(5, proxy.release.set)
-    too_late.start()
-    api = make_api({"server": f"http://{proxy.address}"})
-
-    with pytest.raises(asyncio.TimeoutError):
-        await asyncio.wait_for(run(api, call), 0.3)
-
-    assert not proxy.release.is_set()
-    too_late.cancel()
-    proxy.release.set()
-    assert await run(api, call) in (VIDEO, PAGE)
-
-
-def test_a_stuck_request_does_not_keep_python_running(proxy):
-    proxy.release.clear()
-    script = f"""
-import asyncio
-from tests.unit.test_video_proxy import make_api, run
-
-work = run(make_api({{"server": "http://{proxy.address}"}}), "info")
-try:
-    asyncio.run(asyncio.wait_for(work, 0.3))
-except asyncio.TimeoutError:
-    print("stopped")
-"""
-    result = subprocess.run(
-        [sys.executable, "-c", script], capture_output=True, text=True, timeout=30
-    )
-
-    assert result.stdout.strip() == "stopped", result.stderr
-
-
-def test_video_requests_work_after_the_main_thread_finished(proxy):
-    script = f"""
-import asyncio, threading, time
-from tests.unit.test_video_proxy import make_api, run
-
-def work():
-    time.sleep(0.5)
-    url = "http://localhost:{proxy.address.split(":")[1]}/@me/video/1"
-    print(asyncio.run(run(make_api(None), "info", url=url)))
-
-threading.Thread(target=work).start()
-"""
-    result = subprocess.run(
-        [sys.executable, "-c", script], capture_output=True, text=True, timeout=30
-    )
-
-    assert result.stdout.strip() == str(VIDEO), result.stderr
 
 
 @pytest.mark.asyncio
@@ -357,12 +289,18 @@ async def test_certificates_from_the_environment_are_used(monkeypatch, call, nam
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "ignores, kwargs, verify",
-    [(False, {}, True), (True, {}, False), (True, {"proxy": {}}, True)],
+    "session_proxy, ignores, kwargs, verify, timeout",
+    [
+        (None, False, {}, True, None),
+        ({"server": "http://127.0.0.1:9"}, False, {}, True, (30, 60)),
+        ({"server": "http://127.0.0.1:9"}, True, {}, False, (30, 60)),
+        ({"server": "http://127.0.0.1:9"}, True, {"proxy": {}}, True, None),
+        (None, False, {"proxy": {"http": "http://127.0.0.1:9"}}, True, None),
+    ],
 )
 @pytest.mark.parametrize("call", CALLS)
 async def test_ignored_https_errors_and_time_limits(
-    monkeypatch, call, ignores, kwargs, verify
+    monkeypatch, call, session_proxy, ignores, kwargs, verify, timeout
 ):
     sent = []
 
@@ -378,13 +316,33 @@ async def test_ignored_https_errors_and_time_limits(
     monkeypatch.delenv("CURL_CA_BUNDLE", raising=False)
     monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
     monkeypatch.setattr(httpx, "AsyncHTTPTransport", transport)
-    api = make_api({"server": "http://127.0.0.1:9"})
-    api.sessions[0]._verify = not ignores
+    api = make_api(session_proxy)
+    api.sessions[0]._ignore_https_errors = ignores
 
     with pytest.raises((requests.exceptions.ConnectionError, httpx.ConnectError)):
         await run(api, call, **kwargs)
 
-    assert sent == [(verify, {"url": 10, "stream": 30}.get(call))]
+    assert sent == [(verify, {"url": 10, "stream": 30}.get(call, timeout))]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("call", ["info", "bytes"])
+@pytest.mark.parametrize("scheme", ["http", "https"])
+async def test_a_proxy_that_never_answers_raises_an_error(
+    monkeypatch, proxy, call, scheme
+):
+    send = requests.adapters.HTTPAdapter.send
+
+    def send_sooner(adapter, request, timeout=None, **options):
+        sooner = tuple(seconds / 200 for seconds in timeout)
+        return send(adapter, request, timeout=sooner, **options)
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send_sooner)
+    proxy.release.clear()
+    api = make_api({"server": f"http://{proxy.address}"})
+
+    with pytest.raises((requests.exceptions.Timeout, requests.exceptions.ProxyError)):
+        await run(api, call, url=f"{scheme}://tiktok.invalid/@me/video/1")
 
 
 @pytest.mark.asyncio

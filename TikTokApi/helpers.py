@@ -1,15 +1,10 @@
 from __future__ import annotations
 
-import asyncio
-import concurrent.futures
 import contextlib
-import contextvars
 import dataclasses
 import random
-import threading
 from typing import Any, Iterator
 from urllib.parse import quote
-from weakref import WeakValueDictionary
 
 import httpx
 import requests
@@ -17,19 +12,14 @@ from requests.utils import get_environ_proxies, select_proxy
 
 from .exceptions import EmptyResponseException, InvalidResponseException
 
-_thread_locks: WeakValueDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = (
-    WeakValueDictionary()
-)
 
-
-def extract_video_id_from_url(url, headers=None, proxy=None, verify=True):
+def extract_video_id_from_url(url, headers=None, proxy=None):
     url = requests.head(
         url=url,
         allow_redirects=True,
         headers=headers,
-        proxies=_requests_proxies(proxy),
         timeout=10,
-        verify=verify,
+        **_request_options(proxy),
     ).url
     if "@" in url and "/video/" in url:
         return url.split("/video/")[1].split("?")[0]
@@ -38,22 +28,6 @@ def extract_video_id_from_url(url, headers=None, proxy=None, verify=True):
             "URL format not supported. Below is an example of a supported url.\n"
             "https://www.tiktok.com/@therock/video/6829267836783971589"
         )
-
-
-async def _in_thread(function, *args, **kwargs):
-    future: concurrent.futures.Future = concurrent.futures.Future()
-    future.set_running_or_notify_cancel()
-
-    def run():
-        try:
-            future.set_result(function(*args, **kwargs))
-        except BaseException as error:
-            future.set_exception(error)
-
-    async with _thread_locks.setdefault(asyncio.get_running_loop(), asyncio.Lock()):
-        context = contextvars.copy_context()
-        threading.Thread(target=context.run, args=(run,), daemon=True).start()
-        return await asyncio.wrap_future(future)
 
 
 def _clean_proxy(proxy) -> dict[str, Any]:
@@ -67,21 +41,26 @@ def _clean_proxy(proxy) -> dict[str, Any]:
     return {**proxy, "server": f"{scheme}://{address}"}
 
 
-def _requests_proxies(proxy) -> dict[str, Any]:
+def _request_options(proxy) -> dict[str, Any]:
     proxy = _clean_proxy(proxy)
-    if not proxy.get("server"):
-        return proxy
-    scheme, _, address = proxy["server"].partition("://")
-    login = [proxy.get("username") or "", proxy.get("password") or ""]
-    if any(login):
-        user, password = (quote(x.encode().decode("latin-1"), safe="") for x in login)
-        address = f"{user}:{password}@{address.rpartition('@')[2]}"
-    server = f"{'socks5h' if scheme == 'socks5' else scheme}://{address}"
-    return {"http": server, "https": server}
+    options: dict[str, Any] = {"proxies": proxy}
+    if proxy.get("server"):
+        scheme, _, address = proxy["server"].partition("://")
+        login = [proxy.get("username") or "", proxy.get("password") or ""]
+        if any(login):
+            user, password = (
+                quote(x.encode().decode("latin-1"), safe="") for x in login
+            )
+            address = f"{user}:{password}@{address.rpartition('@')[2]}"
+        server = f"{'socks5h' if scheme == 'socks5' else scheme}://{address}"
+        options["proxies"] = {"http": server, "https": server}
+    if proxy.get("ignore_https_errors"):
+        options["verify"] = False
+    return options
 
 
 def _httpx_proxy(url, proxy):
-    proxy = {**get_environ_proxies(url), **_clean_proxy(proxy)}
+    proxy = {**get_environ_proxies(url), **(proxy or {})}
     server = (proxy.get("server") or select_proxy(url, proxy) or "").strip()
     if not server:
         return None

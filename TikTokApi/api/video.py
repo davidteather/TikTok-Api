@@ -16,9 +16,8 @@ from ..helpers import (
     _clean_proxy,
     _get_data,
     _httpx_proxy,
-    _in_thread,
     _Pages,
-    _requests_proxies,
+    _request_options,
     extract_video_id_from_url,
     requests_cookie_to_playwright_cookie,
 )
@@ -31,11 +30,13 @@ if TYPE_CHECKING:
     from .user import User
 
 
-def _proxy_and_verify(session, kwargs):
+def _get_proxy_and_timeout(session, kwargs):
     if kwargs.get("proxy") is not None:
-        return _clean_proxy(kwargs["proxy"]), True
+        return _clean_proxy(kwargs["proxy"]), None
     proxy = _clean_proxy(getattr(session, "proxy", None))
-    return proxy, getattr(session, "_verify", True)
+    if getattr(session, "_ignore_https_errors", False):
+        proxy = {**proxy, "ignore_https_errors": True}
+    return proxy, (30, 60) if proxy.get("server") else None
 
 
 class Video:
@@ -84,10 +85,10 @@ class Video:
             self.__extract_from_data()
         elif url is not None:
             i, session = self.parent._get_session(**kwargs)
-            proxy, verify = _proxy_and_verify(session, kwargs)
+            proxy, _ = _get_proxy_and_timeout(session, kwargs)
             with _secrets.hiding_secrets(session.headers, proxy):
                 self.id = extract_video_id_from_url(
-                    url, headers=session.headers, proxy=proxy, verify=verify
+                    url, headers=session.headers, proxy=proxy
                 )
 
         if getattr(self, "id", None) is None:
@@ -116,17 +117,16 @@ class Video:
         i, session = self.parent._get_session(**kwargs)
         if getattr(session, "_died", False):
             i, session = await self.parent._pick_session(**kwargs)
-        proxy, verify = _proxy_and_verify(session, kwargs)
+        proxy, timeout = _get_proxy_and_timeout(session, kwargs)
         if self.url is None:
             raise TypeError("To call video.info() you need to set the video's url.")
 
         with _secrets.hiding_secrets(session.headers, proxy):
-            r = await _in_thread(
-                requests.get,
+            r = requests.get(
                 self.url,
                 headers=session.headers,
-                proxies=_requests_proxies(proxy),
-                verify=verify,
+                timeout=timeout,
+                **_request_options(proxy),
             )
         if r.status_code != 200:
             raise InvalidResponseException(
@@ -247,7 +247,7 @@ class Video:
         i, session = self.parent._get_session(**kwargs)
         if getattr(session, "_died", False):
             i, session = await self.parent._pick_session(**kwargs)
-        proxy, verify = _proxy_and_verify(session, kwargs)
+        proxy, timeout = _get_proxy_and_timeout(session, kwargs)
         video_data = self.as_dict.get("video", {})
         downloadAddr = video_data.get("downloadAddr") or video_data.get("playAddr")
 
@@ -264,7 +264,7 @@ class Video:
 
             async def stream_bytes():
                 with _secrets.hiding_secrets(h, cookies, proxy):
-                    proxies = _requests_proxies(proxy)
+                    proxies = _request_options(proxy)["proxies"]
                     if (select_proxy(downloadAddr, proxies) or "").startswith("socks4"):
                         yield await self.bytes(
                             session_index=i, proxy=kwargs.get("proxy")
@@ -272,7 +272,8 @@ class Video:
                         return
                     async with httpx.AsyncClient(
                         transport=httpx.AsyncHTTPTransport(
-                            verify=verify, proxy=_httpx_proxy(downloadAddr, proxy)
+                            verify=not proxy.get("ignore_https_errors"),
+                            proxy=_httpx_proxy(downloadAddr, proxy),
                         ),
                         cookies=cookies,
                         follow_redirects=True,
@@ -287,13 +288,12 @@ class Video:
             return stream_bytes()
         else:
             with _secrets.hiding_secrets(h, cookies, proxy):
-                resp = await _in_thread(
-                    requests.get,
+                resp = requests.get(
                     downloadAddr,
                     headers=h,
                     cookies=cookies,
-                    proxies=_requests_proxies(proxy),
-                    verify=verify,
+                    timeout=timeout,
+                    **_request_options(proxy),
                 )
             return resp.content
 
