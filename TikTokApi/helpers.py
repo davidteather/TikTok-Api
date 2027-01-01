@@ -138,6 +138,20 @@ def _get_data(response, key, found=0):
     return data
 
 
+def _read_details(item, model: str) -> Any:
+    try:
+        import pydantic
+
+        if tuple(map(int, pydantic.VERSION.split(".")[:2])) < (2, 5):
+            raise ImportError(f"Pydantic {pydantic.VERSION} is too old")
+        from . import models
+    except (ImportError, ValueError) as error:
+        raise AttributeError(
+            "details needs Pydantic 2.5 or later. Install it with: pip install 'TikTokApi[models]'"
+        ) from error
+    return getattr(models, model).from_raw_data(getattr(item, "as_dict", None))
+
+
 @dataclasses.dataclass
 class _Pages:
     count: int
