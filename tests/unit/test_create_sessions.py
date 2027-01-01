@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import asyncio
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, call
 
 import pytest
 
@@ -65,6 +65,33 @@ async def test_ms_tokens_accepts_a_string_or_a_list(
     assert len(tokens) == 3
     assert set(tokens) <= allowed
     assert cookies == (tokens if sent else [])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("own_page_factory, visits", [(False, 2), (True, 1)])
+async def test_timeout_applies_while_the_page_opens(
+    page, context, monkeypatch, own_page_factory, visits
+):
+    limits = []
+    page.url = "about:blank"
+    page.goto = AsyncMock(
+        side_effect=lambda url: limits.append(
+            page.set_default_navigation_timeout.call_args
+        )
+    )
+    context.new_page = AsyncMock(return_value=page)
+    monkeypatch.setattr(tiktok, "stealth_async", AsyncMock())
+
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            num_sessions=1,
+            sleep_after=0,
+            timeout=60000,
+            browser_context_factory=AsyncMock(return_value=context),
+            page_factory=AsyncMock(return_value=page) if own_page_factory else None,
+        )
+
+    assert limits == [call(60000)] * visits
 
 
 async def create_one_session(page, context, sends_requests=True):
