@@ -118,6 +118,23 @@ async def test_yields_exactly_count(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "endpoint",
+    [e for e in ENDPOINTS if e not in ("trending.videos", "video.related_videos")],
+)
+async def test_each_request_sends_the_cursor_of_the_page_before(
+    api_with_fake_request, endpoint
+):
+    api, set_pages = api_with_fake_request
+    call, items_key, make_item = ENDPOINTS[endpoint]
+    more = {items_key: [make_item(0)], "hasMore": True, "has_more": True}
+    fake = set_pages([{**more, "cursor": cursor} for cursor in (1797556411992, 7, 8)])
+
+    assert len([item async for item in call(api, 3)]) == 3
+    assert [c["params"]["cursor"] for c in fake.calls] == [0, 1797556411992, 7]
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("endpoint", ENDPOINTS)
 async def test_never_asks_tiktok_for_more_than_30(api_with_fake_request, endpoint):
     api, set_pages = api_with_fake_request
