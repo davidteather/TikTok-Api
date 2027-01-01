@@ -4,6 +4,7 @@ import contextlib
 import dataclasses
 import random
 import re
+import threading
 import warnings
 from typing import Any, Callable, Iterator, TypeVar
 from urllib.parse import quote
@@ -81,12 +82,15 @@ def _socks_session(proxy):
         return _SocksSession()
 
 
+_warnings_lock = threading.Lock()
+
+
 @contextlib.contextmanager
 def _hiding_certificate_warnings(proxy):
     if not proxy.get("ignore_https_errors"):
         yield
         return
-    with warnings.catch_warnings():
+    with _warnings_lock, warnings.catch_warnings():
         warnings.simplefilter("ignore", InsecureRequestWarning)
         yield
 

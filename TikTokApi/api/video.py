@@ -114,7 +114,7 @@ class Video:
     async def from_url(cls, url: str, **kwargs) -> Video:
         """
         Creates a video from its URL, like ``api.video(url=...)``, without holding up your other
-        tasks while it looks up the ID. Short links such as ``https://vm.tiktok.com/...`` work too.
+        tasks while it looks up the ID. Links that redirect, such as ``https://m.tiktok.com/v/...``, work too.
 
         Example:
             .. code-block:: python

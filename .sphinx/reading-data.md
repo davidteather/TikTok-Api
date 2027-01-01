@@ -53,7 +53,7 @@ async for comment in video.comments(count=30):
         print("  ", reply.text)
 ```
 
-Create sessions before you call `api.video(url=...)`, because it uses one to look up the ID. Your other tasks wait during that lookup. `await api.video.from_url(url)` gives the same video without holding them up. Both accept short links such as `https://vm.tiktok.com/...`.
+Create sessions before you call `api.video(url=...)`, because it uses one to look up the ID. Your other tasks wait during that lookup. `await api.video.from_url(url)` gives the same video without holding them up. Both accept links that redirect, such as `https://m.tiktok.com/v/...`.
 
 ## Download a video
 
@@ -111,7 +111,7 @@ print(details.nickname, details.verified, details.stats.follower_count)
 
 Call `info()` first. Before that, a video's author, sound and hashtags have no counts, and nothing is filled in for what you create from a name, ID or URL, or for a user from a search or a comment.
 
-Counts are numbers, so you don't need `int()`. They come from TikTok's newer `statsV2` if it is there, so they can differ from `hashtag.stats`. A field is `None` if TikTok did not send it or changed it, and the rest still work. `details.stats` is always there, so reading a count from it is safe. `details.model_dump()` gives a plain dictionary.
+Counts are numbers, so you don't need `int()`. They come from TikTok's newer `statsV2` if it is there, so they can differ from `sound.stats` and `hashtag.stats`. A field is `None` if TikTok did not send it or changed it, and the rest still work. `details.stats` is always there, so reading a count from it is safe. `details.model_dump()` gives a plain dictionary.
 
 ## Save to a table
 

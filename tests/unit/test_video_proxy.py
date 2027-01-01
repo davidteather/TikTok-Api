@@ -5,6 +5,7 @@ import base64
 import json
 import logging
 import threading
+import time
 import traceback
 import warnings
 from collections import UserDict
@@ -377,7 +378,7 @@ async def test_ignored_https_errors_and_time_limits(
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("call", ["url", "info", "bytes"])
+@pytest.mark.parametrize("call", ["url", "from_url", "info", "bytes"])
 @pytest.mark.parametrize("kwargs, shown", [({}, 0), ({"proxy": {}}, 1)])
 async def test_ignored_https_errors_print_no_warning(monkeypatch, call, kwargs, shown):
     def send(adapter, request, **options):
@@ -394,6 +395,33 @@ async def test_ignored_https_errors_print_no_warning(monkeypatch, call, kwargs, 
             await run(api, call, **kwargs)
 
     assert [item.category for item in caught] == [InsecureRequestWarning] * shown
+
+
+@pytest.mark.asyncio
+async def test_lookups_at_the_same_time_leave_warnings_as_they_were(monkeypatch):
+    delays = iter([0.1, 0.3])
+
+    def send(adapter, request, **options):
+        time.sleep(next(delays))
+        warnings.warn("made to host made-up", InsecureRequestWarning, stacklevel=2)
+        raise requests.exceptions.ConnectionError
+
+    monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
+    api = make_api({"server": "http://127.0.0.1:9"})
+    api.sessions[0]._ignore_https_errors = True
+
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        before = list(warnings.filters)
+        errors = await asyncio.gather(
+            *[api.video.from_url(URL) for _ in range(2)], return_exceptions=True
+        )
+        after = list(warnings.filters)
+
+    assert [type(error) for error in errors] == [
+        requests.exceptions.ConnectionError
+    ] * 2
+    assert (after, caught) == (before, [])
 
 
 @pytest.mark.asyncio
