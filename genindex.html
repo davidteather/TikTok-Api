@@ -70,6 +70,7 @@ data-aria-dark="Switch to auto color mode">
  | <a href="#C"><strong>C</strong></a>
  | <a href="#D"><strong>D</strong></a>
  | <a href="#E"><strong>E</strong></a>
+ | <a href="#F"><strong>F</strong></a>
  | <a href="#G"><strong>G</strong></a>
  | <a href="#H"><strong>H</strong></a>
  | <a href="#I"><strong>I</strong></a>
@@ -165,6 +166,10 @@ data-aria-dark="Switch to auto color mode">
 <h2 id="D">D</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/user.html#TikTokApi.api.user.User.details">details (User attribute)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/sound.html#TikTokApi.api.sound.Sound.duration">duration (Sound attribute)</a>
 </li>
   </ul></td>
@@ -180,6 +185,20 @@ data-aria-dark="Switch to auto color mode">
       <li><a href="TikTokApi.stealth.html#TikTokApi.stealth.stealth.StealthConfig.enabled_scripts">enabled_scripts (StealthConfig property)</a>
 </li>
       <li><a href="TikTokApi.html#TikTokApi.helpers.extract_video_id_from_url">extract_video_id_from_url() (in module TikTokApi.helpers)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="F">F</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/user.html#TikTokApi.models.UserStats.follower_count">follower_count (UserStats attribute)</a>
+</li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/user.html#TikTokApi.models.UserStats.following_count">following_count (UserStats attribute)</a>
+</li>
+      <li><a href="api/user.html#TikTokApi.models.UserDetails.from_raw_data">from_raw_data() (UserDetails class method)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -219,6 +238,8 @@ data-aria-dark="Switch to auto color mode">
 </li>
       <li><a href="TikTokApi.html#TikTokApi.tiktok.TikTokApi.health_check">health_check() (TikTokApi method)</a>
 </li>
+      <li><a href="api/user.html#TikTokApi.models.UserStats.heart_count">heart_count (UserStats attribute)</a>
+</li>
   </ul></td>
 </tr></table>
 
@@ -233,6 +254,8 @@ data-aria-dark="Switch to auto color mode">
         <li><a href="api/playlist.html#TikTokApi.api.playlist.Playlist.id">(Playlist attribute)</a>
 </li>
         <li><a href="api/sound.html#TikTokApi.api.sound.Sound.id">(Sound attribute)</a>
+</li>
+        <li><a href="api/user.html#TikTokApi.models.UserDetails.id">(UserDetails attribute)</a>
 </li>
         <li><a href="api/video.html#TikTokApi.api.video.Video.id">(Video attribute)</a>
 </li>
@@ -338,10 +361,10 @@ data-aria-dark="Switch to auto color mode">
 </li>
       <li><a href="TikTokApi.stealth.html#TikTokApi.stealth.stealth.StealthConfig.navigator_hardware_concurrency">navigator_hardware_concurrency (StealthConfig attribute)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="TikTokApi.stealth.html#TikTokApi.stealth.stealth.StealthConfig.navigator_languages">navigator_languages (StealthConfig attribute)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="TikTokApi.stealth.html#TikTokApi.stealth.stealth.StealthConfig.navigator_permissions">navigator_permissions (StealthConfig attribute)</a>
 </li>
       <li><a href="TikTokApi.stealth.html#TikTokApi.stealth.stealth.StealthConfig.navigator_platform">navigator_platform (StealthConfig attribute)</a>
@@ -351,6 +374,8 @@ data-aria-dark="Switch to auto color mode">
       <li><a href="TikTokApi.stealth.html#TikTokApi.stealth.stealth.StealthConfig.navigator_user_agent">navigator_user_agent (StealthConfig attribute)</a>
 </li>
       <li><a href="TikTokApi.stealth.html#TikTokApi.stealth.stealth.StealthConfig.navigator_vendor">navigator_vendor (StealthConfig attribute)</a>
+</li>
+      <li><a href="api/user.html#TikTokApi.models.UserDetails.nickname">nickname (UserDetails attribute)</a>
 </li>
       <li><a href="TikTokApi.html#TikTokApi.exceptions.NotFoundException">NotFoundException</a>
 </li>
@@ -383,6 +408,8 @@ data-aria-dark="Switch to auto color mode">
       <li><a href="TikTokApi.html#TikTokApi.tiktok.TikTokApi.playlist">playlist (TikTokApi attribute)</a>
 </li>
       <li><a href="api/user.html#TikTokApi.api.user.User.playlists">playlists() (User method)</a>
+</li>
+      <li><a href="api/user.html#TikTokApi.models.UserDetails.private_account">private_account (UserDetails attribute)</a>
 </li>
       <li><a href="TikTokApi.html#TikTokApi.tiktok.TikTokPlaywrightSession.proxy">proxy (TikTokPlaywrightSession attribute)</a>
 </li>
@@ -421,15 +448,21 @@ data-aria-dark="Switch to auto color mode">
       <li><a href="api/search.html#TikTokApi.api.search.Search.search_type">search_type() (Search class method)</a>
 </li>
       <li><a href="api/user.html#TikTokApi.api.user.User.sec_uid">sec_uid (User attribute)</a>
+
+      <ul>
+        <li><a href="api/user.html#TikTokApi.models.UserDetails.sec_uid">(UserDetails attribute)</a>
 </li>
+      </ul></li>
       <li><a href="TikTokApi.html#TikTokApi.tiktok.TikTokApi.set_session_cookies">set_session_cookies() (TikTokApi method)</a>
 </li>
       <li><a href="TikTokApi.html#TikTokApi.tiktok.TikTokApi.sign_url">sign_url() (TikTokApi method)</a>
 </li>
-      <li><a href="api/sound.html#TikTokApi.api.sound.Sound">Sound (class in TikTokApi.api.sound)</a>
+      <li><a href="api/user.html#TikTokApi.models.UserDetails.signature">signature (UserDetails attribute)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/sound.html#TikTokApi.api.sound.Sound">Sound (class in TikTokApi.api.sound)</a>
+</li>
       <li><a href="TikTokApi.html#TikTokApi.tiktok.TikTokApi.sound">sound (TikTokApi attribute)</a>
 
       <ul>
@@ -438,8 +471,12 @@ data-aria-dark="Switch to auto color mode">
       </ul></li>
       <li><a href="TikTokApi.html#TikTokApi.exceptions.SoundRemovedException">SoundRemovedException</a>
 </li>
-      <li><a href="api/video.html#TikTokApi.api.video.Video.stats">stats (Video attribute)</a>
+      <li><a href="api/user.html#TikTokApi.models.UserDetails.stats">stats (UserDetails attribute)</a>
+
+      <ul>
+        <li><a href="api/video.html#TikTokApi.api.video.Video.stats">(Video attribute)</a>
 </li>
+      </ul></li>
       <li><a href="TikTokApi.stealth.html#TikTokApi.stealth.stealth.stealth_async">stealth_async() (in module TikTokApi.stealth.stealth)</a>
 </li>
       <li><a href="TikTokApi.stealth.html#TikTokApi.stealth.stealth.StealthConfig">StealthConfig (class in TikTokApi.stealth.stealth)</a>
@@ -558,6 +595,8 @@ data-aria-dark="Switch to auto color mode">
 <h2 id="U">U</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/user.html#TikTokApi.models.UserDetails.unique_id">unique_id (UserDetails attribute)</a>
+</li>
       <li><a href="api/video.html#TikTokApi.api.video.Video.url">url (Video attribute)</a>
 </li>
       <li><a href="api/user.html#TikTokApi.api.user.User">User (class in TikTokApi.api.user)</a>
@@ -568,9 +607,13 @@ data-aria-dark="Switch to auto color mode">
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="api/user.html#TikTokApi.api.user.User.user_id">user_id (User attribute)</a>
 </li>
+      <li><a href="api/user.html#TikTokApi.models.UserDetails">UserDetails (class in TikTokApi.models)</a>
+</li>
       <li><a href="api/user.html#TikTokApi.api.user.User.username">username (User attribute)</a>
 </li>
       <li><a href="api/search.html#TikTokApi.api.search.Search.users">users() (Search class method)</a>
+</li>
+      <li><a href="api/user.html#TikTokApi.models.UserStats">UserStats (class in TikTokApi.models)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -580,16 +623,22 @@ data-aria-dark="Switch to auto color mode">
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="TikTokApi.stealth.html#TikTokApi.stealth.stealth.StealthConfig.vendor">vendor (StealthConfig attribute)</a>
 </li>
+      <li><a href="api/user.html#TikTokApi.models.UserDetails.verified">verified (UserDetails attribute)</a>
+</li>
       <li><a href="api/video.html#TikTokApi.api.video.Video">Video (class in TikTokApi.api.video)</a>
 </li>
       <li><a href="TikTokApi.html#TikTokApi.tiktok.TikTokApi.video">video (TikTokApi attribute)</a>
 </li>
       <li><a href="api/playlist.html#TikTokApi.api.playlist.Playlist.video_count">video_count (Playlist attribute)</a>
+
+      <ul>
+        <li><a href="api/user.html#TikTokApi.models.UserStats.video_count">(UserStats attribute)</a>
 </li>
-      <li><a href="api/comment.html#TikTokApi.api.comment.Comment.video_id">video_id (Comment attribute)</a>
-</li>
+      </ul></li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="api/comment.html#TikTokApi.api.comment.Comment.video_id">video_id (Comment attribute)</a>
+</li>
       <li><a href="api/hashtag.html#TikTokApi.api.hashtag.Hashtag.videos">videos() (Hashtag method)</a>
 
       <ul>

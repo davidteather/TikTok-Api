@@ -165,282 +165,300 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">AsyncIterator</span><span class="p">,</span> <span class="n">ClassVar</span><span class="p">,</span> <span class="n">Optional</span>
 </span><span data-line="4">
 </span><span data-line="5"><span class="kn">from</span><span class="w"> </span><span class="nn">..exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">InvalidResponseException</span>
-</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">..helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">_get_data</span><span class="p">,</span> <span class="n">_Pages</span>
+</span><span data-line="6"><span class="kn">from</span><span class="w"> </span><span class="nn">..helpers</span><span class="w"> </span><span class="kn">import</span> <span class="n">_get_data</span><span class="p">,</span> <span class="n">_Pages</span><span class="p">,</span> <span class="n">_read_details</span>
 </span><span data-line="7">
 </span><span data-line="8"><span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-</span><span data-line="9">    <span class="kn">from</span><span class="w"> </span><span class="nn">..tiktok</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
-</span><span data-line="10">    <span class="kn">from</span><span class="w"> </span><span class="nn">.playlist</span><span class="w"> </span><span class="kn">import</span> <span class="n">Playlist</span>
-</span><span data-line="11">    <span class="kn">from</span><span class="w"> </span><span class="nn">.video</span><span class="w"> </span><span class="kn">import</span> <span class="n">Video</span>
-</span><span data-line="12">
+</span><span data-line="9">    <span class="kn">from</span><span class="w"> </span><span class="nn">..models</span><span class="w"> </span><span class="kn">import</span> <span class="n">UserDetails</span>
+</span><span data-line="10">    <span class="kn">from</span><span class="w"> </span><span class="nn">..tiktok</span><span class="w"> </span><span class="kn">import</span> <span class="n">TikTokApi</span>
+</span><span data-line="11">    <span class="kn">from</span><span class="w"> </span><span class="nn">.playlist</span><span class="w"> </span><span class="kn">import</span> <span class="n">Playlist</span>
+</span><span data-line="12">    <span class="kn">from</span><span class="w"> </span><span class="nn">.video</span><span class="w"> </span><span class="kn">import</span> <span class="n">Video</span>
 </span><span data-line="13">
+</span><span data-line="14">
 <div class="viewcode-block" id="User">
 <a class="viewcode-back" href="../../../api/user.html#TikTokApi.api.user.User">[docs]</a>
-</span><span data-line="14"><span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">:</span>
-</span><span data-line="15"><span class="w">    </span><span class="sd">"""</span>
-</span><span data-line="16"><span class="sd">    A TikTok User.</span>
-</span><span data-line="17">
-</span><span data-line="18"><span class="sd">    Example:</span>
-</span><span data-line="19"><span class="sd">        .. code-block:: python</span>
-</span><span data-line="20">
-</span><span data-line="21"><span class="sd">            user = api.user(username='therock')</span>
-</span><span data-line="22"><span class="sd">    """</span>
-</span><span data-line="23">
-</span><span data-line="24">    <span class="n">parent</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="n">TikTokApi</span><span class="p">]</span>
-</span><span data-line="25">
-</span><span data-line="26">    <span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span>
-</span><span data-line="27"><span class="w">    </span><span class="sd">"""The  ID of the user."""</span>
-</span><span data-line="28">    <span class="n">sec_uid</span><span class="p">:</span> <span class="nb">str</span>
-</span><span data-line="29"><span class="w">    </span><span class="sd">"""The sec UID of the user."""</span>
-</span><span data-line="30">    <span class="n">username</span><span class="p">:</span> <span class="nb">str</span>
-</span><span data-line="31"><span class="w">    </span><span class="sd">"""The username of the user."""</span>
-</span><span data-line="32">    <span class="n">as_dict</span><span class="p">:</span> <span class="nb">dict</span>
-</span><span data-line="33"><span class="w">    </span><span class="sd">"""The raw data associated with this user."""</span>
-</span><span data-line="34">
-</span><span data-line="35">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span data-line="36">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="37">        <span class="n">username</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="38">        <span class="n">user_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="39">        <span class="n">sec_uid</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="40">        <span class="n">data</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="41">    <span class="p">):</span>
-</span><span data-line="42"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="43"><span class="sd">        You must provide the username or (user_id and sec_uid) otherwise this</span>
-</span><span data-line="44"><span class="sd">        will not function correctly.</span>
-</span><span data-line="45"><span class="sd">        """</span>
-</span><span data-line="46">        <span class="bp">self</span><span class="o">.</span><span class="n">__update_id_sec_uid_username</span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span> <span class="n">sec_uid</span><span class="p">,</span> <span class="n">username</span><span class="p">)</span>
-</span><span data-line="47">        <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="48">            <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span> <span class="o">=</span> <span class="n">data</span>
-</span><span data-line="49">            <span class="bp">self</span><span class="o">.</span><span class="n">__extract_from_data</span><span class="p">()</span>
-</span><span data-line="50">
+</span><span data-line="15"><span class="k">class</span><span class="w"> </span><span class="nc">User</span><span class="p">:</span>
+</span><span data-line="16"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="17"><span class="sd">    A TikTok User.</span>
+</span><span data-line="18">
+</span><span data-line="19"><span class="sd">    Example:</span>
+</span><span data-line="20"><span class="sd">        .. code-block:: python</span>
+</span><span data-line="21">
+</span><span data-line="22"><span class="sd">            user = api.user(username='therock')</span>
+</span><span data-line="23"><span class="sd">    """</span>
+</span><span data-line="24">
+</span><span data-line="25">    <span class="n">parent</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="n">TikTokApi</span><span class="p">]</span>
+</span><span data-line="26">
+</span><span data-line="27">    <span class="n">user_id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span data-line="28"><span class="w">    </span><span class="sd">"""The  ID of the user."""</span>
+</span><span data-line="29">    <span class="n">sec_uid</span><span class="p">:</span> <span class="nb">str</span>
+</span><span data-line="30"><span class="w">    </span><span class="sd">"""The sec UID of the user."""</span>
+</span><span data-line="31">    <span class="n">username</span><span class="p">:</span> <span class="nb">str</span>
+</span><span data-line="32"><span class="w">    </span><span class="sd">"""The username of the user."""</span>
+</span><span data-line="33">    <span class="n">as_dict</span><span class="p">:</span> <span class="nb">dict</span>
+</span><span data-line="34"><span class="w">    </span><span class="sd">"""The raw data associated with this user."""</span>
+</span><span data-line="35">
+</span><span data-line="36">    <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+</span><span data-line="37">        <span class="n">details</span><span class="p">:</span> <span class="n">UserDetails</span>
+</span><span data-line="38"><span class="w">        </span><span class="sd">"""The user's profile as typed fields, read from as_dict each time. Call info() first,</span>
+</span><span data-line="39"><span class="sd">        because most or all of them are None before that. Needs ``pip install "TikTokApi[models]"``."""</span>
+</span><span data-line="40">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="41">
+</span><span data-line="42">        <span class="k">def</span><span class="w"> </span><span class="fm">__getattribute__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+</span><span data-line="43">            <span class="k">try</span><span class="p">:</span>
+</span><span data-line="44">                <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__getattribute__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="45">            <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
+</span><span data-line="46">                <span class="k">if</span> <span class="n">name</span> <span class="o">!=</span> <span class="s2">"details"</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span>
+</span><span data-line="47">                    <span class="nb">vars</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="p">{</span><span class="s2">"details"</span><span class="p">,</span> <span class="s2">"__getattr__"</span><span class="p">}</span>
+</span><span data-line="48">                    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__mro__</span>
+</span><span data-line="49">                <span class="p">):</span>
+</span><span data-line="50">                    <span class="k">raise</span>
+</span><span data-line="51">            <span class="k">return</span> <span class="n">_read_details</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"UserDetails"</span><span class="p">)</span>
+</span><span data-line="52">
+</span><span data-line="53">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span data-line="54">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="55">        <span class="n">username</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="56">        <span class="n">user_id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="57">        <span class="n">sec_uid</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="58">        <span class="n">data</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="59">    <span class="p">):</span>
+</span><span data-line="60"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="61"><span class="sd">        You must provide the username or (user_id and sec_uid) otherwise this</span>
+</span><span data-line="62"><span class="sd">        will not function correctly.</span>
+</span><span data-line="63"><span class="sd">        """</span>
+</span><span data-line="64">        <span class="bp">self</span><span class="o">.</span><span class="n">__update_id_sec_uid_username</span><span class="p">(</span><span class="n">user_id</span><span class="p">,</span> <span class="n">sec_uid</span><span class="p">,</span> <span class="n">username</span><span class="p">)</span>
+</span><span data-line="65">        <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="66">            <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span> <span class="o">=</span> <span class="n">data</span>
+</span><span data-line="67">            <span class="bp">self</span><span class="o">.</span><span class="n">__extract_from_data</span><span class="p">()</span>
+</span><span data-line="68">
 <div class="viewcode-block" id="User.info">
 <a class="viewcode-back" href="../../../api/user.html#TikTokApi.api.user.User.info">[docs]</a>
-</span><span data-line="51">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="52"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="53"><span class="sd">        Returns a dictionary of information associated with this User.</span>
-</span><span data-line="54">
-</span><span data-line="55"><span class="sd">        Returns:</span>
-</span><span data-line="56"><span class="sd">            dict: A dictionary of information associated with this User.</span>
-</span><span data-line="57">
-</span><span data-line="58"><span class="sd">        Raises:</span>
-</span><span data-line="59"><span class="sd">            EmptyResponseException: If TikTok refuses the request.</span>
-</span><span data-line="60"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
-</span><span data-line="61">
-</span><span data-line="62"><span class="sd">        Example:</span>
-</span><span data-line="63"><span class="sd">            .. code-block:: python</span>
-</span><span data-line="64">
-</span><span data-line="65"><span class="sd">                user_data = await api.user(username='therock').info()</span>
-</span><span data-line="66"><span class="sd">        """</span>
-</span><span data-line="67">
-</span><span data-line="68">        <span class="n">username</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"username"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="69">        <span class="k">if</span> <span class="ow">not</span> <span class="n">username</span><span class="p">:</span>
-</span><span data-line="70">            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-</span><span data-line="71">                <span class="s2">"You must provide the username when creating this class to use this method."</span>
-</span><span data-line="72">            <span class="p">)</span>
-</span><span data-line="73">
-</span><span data-line="74">        <span class="n">sec_uid</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"sec_uid"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="75">        <span class="n">url_params</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="76">            <span class="s2">"secUid"</span><span class="p">:</span> <span class="n">sec_uid</span> <span class="k">if</span> <span class="n">sec_uid</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">""</span><span class="p">,</span>
-</span><span data-line="77">            <span class="s2">"uniqueId"</span><span class="p">:</span> <span class="n">username</span><span class="p">,</span>
-</span><span data-line="78">        <span class="p">}</span>
+</span><span data-line="69">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="70"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="71"><span class="sd">        Returns a dictionary of information associated with this User.</span>
+</span><span data-line="72">
+</span><span data-line="73"><span class="sd">        Returns:</span>
+</span><span data-line="74"><span class="sd">            dict: A dictionary of information associated with this User.</span>
+</span><span data-line="75">
+</span><span data-line="76"><span class="sd">        Raises:</span>
+</span><span data-line="77"><span class="sd">            EmptyResponseException: If TikTok refuses the request.</span>
+</span><span data-line="78"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
 </span><span data-line="79">
-</span><span data-line="80">        <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
-</span><span data-line="81">            <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/user/detail/"</span><span class="p">,</span>
-</span><span data-line="82">            <span class="n">params</span><span class="o">=</span><span class="n">url_params</span><span class="p">,</span>
-</span><span data-line="83">            <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
-</span><span data-line="84">            <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
-</span><span data-line="85">        <span class="p">)</span>
-</span><span data-line="86">
-</span><span data-line="87">        <span class="k">if</span> <span class="n">resp</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">_get_data</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"userInfo"</span><span class="p">):</span>
-</span><span data-line="88">            <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span><span class="p">)</span>
-</span><span data-line="89">
-</span><span data-line="90">        <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span> <span class="o">=</span> <span class="n">resp</span>
-</span><span data-line="91">        <span class="bp">self</span><span class="o">.</span><span class="n">__extract_from_data</span><span class="p">()</span>
-</span><span data-line="92">        <span class="k">return</span> <span class="n">resp</span></div>
+</span><span data-line="80"><span class="sd">        Example:</span>
+</span><span data-line="81"><span class="sd">            .. code-block:: python</span>
+</span><span data-line="82">
+</span><span data-line="83"><span class="sd">                user_data = await api.user(username='therock').info()</span>
+</span><span data-line="84"><span class="sd">        """</span>
+</span><span data-line="85">
+</span><span data-line="86">        <span class="n">username</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"username"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="87">        <span class="k">if</span> <span class="ow">not</span> <span class="n">username</span><span class="p">:</span>
+</span><span data-line="88">            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+</span><span data-line="89">                <span class="s2">"You must provide the username when creating this class to use this method."</span>
+</span><span data-line="90">            <span class="p">)</span>
+</span><span data-line="91">
+</span><span data-line="92">        <span class="n">sec_uid</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"sec_uid"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="93">        <span class="n">url_params</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="94">            <span class="s2">"secUid"</span><span class="p">:</span> <span class="n">sec_uid</span> <span class="k">if</span> <span class="n">sec_uid</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="s2">""</span><span class="p">,</span>
+</span><span data-line="95">            <span class="s2">"uniqueId"</span><span class="p">:</span> <span class="n">username</span><span class="p">,</span>
+</span><span data-line="96">        <span class="p">}</span>
+</span><span data-line="97">
+</span><span data-line="98">        <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
+</span><span data-line="99">            <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/user/detail/"</span><span class="p">,</span>
+</span><span data-line="100">            <span class="n">params</span><span class="o">=</span><span class="n">url_params</span><span class="p">,</span>
+</span><span data-line="101">            <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
+</span><span data-line="102">            <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
+</span><span data-line="103">        <span class="p">)</span>
+</span><span data-line="104">
+</span><span data-line="105">        <span class="k">if</span> <span class="n">resp</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">_get_data</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"userInfo"</span><span class="p">):</span>
+</span><span data-line="106">            <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span><span class="p">)</span>
+</span><span data-line="107">
+</span><span data-line="108">        <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span> <span class="o">=</span> <span class="n">resp</span>
+</span><span data-line="109">        <span class="bp">self</span><span class="o">.</span><span class="n">__extract_from_data</span><span class="p">()</span>
+</span><span data-line="110">        <span class="k">return</span> <span class="n">resp</span></div>
 
-</span><span data-line="93">
+</span><span data-line="111">
 <div class="viewcode-block" id="User.playlists">
 <a class="viewcode-back" href="../../../api/user.html#TikTokApi.api.user.User.playlists">[docs]</a>
-</span><span data-line="94">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">playlists</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Playlist</span><span class="p">]:</span>
-</span><span data-line="95"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="96"><span class="sd">        Returns a user's playlists.</span>
-</span><span data-line="97">
-</span><span data-line="98"><span class="sd">        Args:</span>
-</span><span data-line="99"><span class="sd">            count (int): The amount of playlists you want returned.</span>
-</span><span data-line="100"><span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
-</span><span data-line="101"><span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
-</span><span data-line="102">
-</span><span data-line="103"><span class="sd">        Returns:</span>
-</span><span data-line="104"><span class="sd">            async iterator/generator: Yields TikTokApi.playlist objects.</span>
-</span><span data-line="105">
-</span><span data-line="106"><span class="sd">        Raises:</span>
-</span><span data-line="107"><span class="sd">            EmptyResponseException: If TikTok refuses the request, or sends 5 empty pages in a row.</span>
-</span><span data-line="108"><span class="sd">                Everything found before that was already returned.</span>
-</span><span data-line="109"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
-</span><span data-line="110">
-</span><span data-line="111"><span class="sd">        Example:</span>
-</span><span data-line="112"><span class="sd">            .. code-block:: python</span>
-</span><span data-line="113">
-</span><span data-line="114"><span class="sd">                async for playlist in api.user(username='therock').playlists():</span>
-</span><span data-line="115"><span class="sd">                    print(playlist.name)</span>
-</span><span data-line="116"><span class="sd">        """</span>
-</span><span data-line="117">
-</span><span data-line="118">        <span class="n">sec_uid</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"sec_uid"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="119">        <span class="k">if</span> <span class="n">sec_uid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">sec_uid</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
-</span><span data-line="120">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="121">        <span class="n">pages</span> <span class="o">=</span> <span class="n">_Pages</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">cursor</span><span class="p">)</span>
-</span><span data-line="122">        <span class="k">while</span> <span class="n">pages</span><span class="o">.</span><span class="n">wants_more</span><span class="p">():</span>
-</span><span data-line="123">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="124">                <span class="s2">"secUid"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sec_uid</span><span class="p">,</span>
-</span><span data-line="125">                <span class="s2">"count"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
-</span><span data-line="126">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">pages</span><span class="o">.</span><span class="n">cursor</span><span class="p">,</span>
-</span><span data-line="127">            <span class="p">}</span>
+</span><span data-line="112">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">playlists</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Playlist</span><span class="p">]:</span>
+</span><span data-line="113"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="114"><span class="sd">        Returns a user's playlists.</span>
+</span><span data-line="115">
+</span><span data-line="116"><span class="sd">        Args:</span>
+</span><span data-line="117"><span class="sd">            count (int): The amount of playlists you want returned.</span>
+</span><span data-line="118"><span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
+</span><span data-line="119"><span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
+</span><span data-line="120">
+</span><span data-line="121"><span class="sd">        Returns:</span>
+</span><span data-line="122"><span class="sd">            async iterator/generator: Yields TikTokApi.playlist objects.</span>
+</span><span data-line="123">
+</span><span data-line="124"><span class="sd">        Raises:</span>
+</span><span data-line="125"><span class="sd">            EmptyResponseException: If TikTok refuses the request, or sends 5 empty pages in a row.</span>
+</span><span data-line="126"><span class="sd">                Everything found before that was already returned.</span>
+</span><span data-line="127"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
 </span><span data-line="128">
-</span><span data-line="129">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
-</span><span data-line="130">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/user/playlist/"</span><span class="p">,</span>
-</span><span data-line="131">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
-</span><span data-line="132">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
-</span><span data-line="133">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
-</span><span data-line="134">            <span class="p">)</span>
+</span><span data-line="129"><span class="sd">        Example:</span>
+</span><span data-line="130"><span class="sd">            .. code-block:: python</span>
+</span><span data-line="131">
+</span><span data-line="132"><span class="sd">                async for playlist in api.user(username='therock').playlists():</span>
+</span><span data-line="133"><span class="sd">                    print(playlist.name)</span>
+</span><span data-line="134"><span class="sd">        """</span>
 </span><span data-line="135">
-</span><span data-line="136">            <span class="k">for</span> <span class="n">playlist</span> <span class="ow">in</span> <span class="n">pages</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"playList"</span><span class="p">,</span> <span class="s2">"hasMore"</span><span class="p">):</span>
-</span><span data-line="137">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">playlist</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">playlist</span><span class="p">)</span></div>
+</span><span data-line="136">        <span class="n">sec_uid</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"sec_uid"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="137">        <span class="k">if</span> <span class="n">sec_uid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">sec_uid</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
+</span><span data-line="138">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="139">        <span class="n">pages</span> <span class="o">=</span> <span class="n">_Pages</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">cursor</span><span class="p">)</span>
+</span><span data-line="140">        <span class="k">while</span> <span class="n">pages</span><span class="o">.</span><span class="n">wants_more</span><span class="p">():</span>
+</span><span data-line="141">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="142">                <span class="s2">"secUid"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sec_uid</span><span class="p">,</span>
+</span><span data-line="143">                <span class="s2">"count"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span>
+</span><span data-line="144">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">pages</span><span class="o">.</span><span class="n">cursor</span><span class="p">,</span>
+</span><span data-line="145">            <span class="p">}</span>
+</span><span data-line="146">
+</span><span data-line="147">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
+</span><span data-line="148">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/user/playlist/"</span><span class="p">,</span>
+</span><span data-line="149">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
+</span><span data-line="150">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
+</span><span data-line="151">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
+</span><span data-line="152">            <span class="p">)</span>
+</span><span data-line="153">
+</span><span data-line="154">            <span class="k">for</span> <span class="n">playlist</span> <span class="ow">in</span> <span class="n">pages</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"playList"</span><span class="p">,</span> <span class="s2">"hasMore"</span><span class="p">):</span>
+</span><span data-line="155">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">playlist</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">playlist</span><span class="p">)</span></div>
 
-</span><span data-line="138">
+</span><span data-line="156">
 <div class="viewcode-block" id="User.videos">
 <a class="viewcode-back" href="../../../api/user.html#TikTokApi.api.user.User.videos">[docs]</a>
-</span><span data-line="139">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">videos</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Video</span><span class="p">]:</span>
-</span><span data-line="140"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="141"><span class="sd">        Returns a user's videos.</span>
-</span><span data-line="142">
-</span><span data-line="143"><span class="sd">        Args:</span>
-</span><span data-line="144"><span class="sd">            count (int): The amount of videos you want returned.</span>
-</span><span data-line="145"><span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
-</span><span data-line="146"><span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
-</span><span data-line="147"><span class="sd">                On 2026-12-29 it was a timestamp in milliseconds, such as 1797556411992.</span>
-</span><span data-line="148">
-</span><span data-line="149"><span class="sd">        Returns:</span>
-</span><span data-line="150"><span class="sd">            async iterator/generator: Yields TikTokApi.video objects.</span>
-</span><span data-line="151">
-</span><span data-line="152"><span class="sd">        Raises:</span>
-</span><span data-line="153"><span class="sd">            EmptyResponseException: If TikTok refuses the request, or sends 5 empty pages in a row.</span>
-</span><span data-line="154"><span class="sd">                Everything found before that was already returned.</span>
-</span><span data-line="155"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
-</span><span data-line="156">
-</span><span data-line="157"><span class="sd">        Example:</span>
-</span><span data-line="158"><span class="sd">            .. code-block:: python</span>
-</span><span data-line="159">
-</span><span data-line="160"><span class="sd">                async for video in api.user(username="davidteathercodes").videos():</span>
-</span><span data-line="161"><span class="sd">                    print(video.id)</span>
-</span><span data-line="162"><span class="sd">        """</span>
-</span><span data-line="163">        <span class="n">sec_uid</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"sec_uid"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="164">        <span class="k">if</span> <span class="n">sec_uid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">sec_uid</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
-</span><span data-line="165">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="157">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">videos</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Video</span><span class="p">]:</span>
+</span><span data-line="158"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="159"><span class="sd">        Returns a user's videos.</span>
+</span><span data-line="160">
+</span><span data-line="161"><span class="sd">        Args:</span>
+</span><span data-line="162"><span class="sd">            count (int): The amount of videos you want returned.</span>
+</span><span data-line="163"><span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
+</span><span data-line="164"><span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
+</span><span data-line="165"><span class="sd">                On 2026-12-29 it was a timestamp in milliseconds, such as 1797556411992.</span>
 </span><span data-line="166">
-</span><span data-line="167">        <span class="n">pages</span> <span class="o">=</span> <span class="n">_Pages</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">cursor</span><span class="p">)</span>
-</span><span data-line="168">        <span class="k">while</span> <span class="n">pages</span><span class="o">.</span><span class="n">wants_more</span><span class="p">():</span>
-</span><span data-line="169">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="170">                <span class="s2">"secUid"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sec_uid</span><span class="p">,</span>
-</span><span data-line="171">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">30</span><span class="p">,</span>
-</span><span data-line="172">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">pages</span><span class="o">.</span><span class="n">cursor</span><span class="p">,</span>
-</span><span data-line="173">            <span class="p">}</span>
+</span><span data-line="167"><span class="sd">        Returns:</span>
+</span><span data-line="168"><span class="sd">            async iterator/generator: Yields TikTokApi.video objects.</span>
+</span><span data-line="169">
+</span><span data-line="170"><span class="sd">        Raises:</span>
+</span><span data-line="171"><span class="sd">            EmptyResponseException: If TikTok refuses the request, or sends 5 empty pages in a row.</span>
+</span><span data-line="172"><span class="sd">                Everything found before that was already returned.</span>
+</span><span data-line="173"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
 </span><span data-line="174">
-</span><span data-line="175">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
-</span><span data-line="176">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/post/item_list/"</span><span class="p">,</span>
-</span><span data-line="177">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
-</span><span data-line="178">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
-</span><span data-line="179">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
-</span><span data-line="180">            <span class="p">)</span>
-</span><span data-line="181">
-</span><span data-line="182">            <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">pages</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"itemList"</span><span class="p">,</span> <span class="s2">"hasMore"</span><span class="p">):</span>
-</span><span data-line="183">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span></div>
-
+</span><span data-line="175"><span class="sd">        Example:</span>
+</span><span data-line="176"><span class="sd">            .. code-block:: python</span>
+</span><span data-line="177">
+</span><span data-line="178"><span class="sd">                async for video in api.user(username="davidteathercodes").videos():</span>
+</span><span data-line="179"><span class="sd">                    print(video.id)</span>
+</span><span data-line="180"><span class="sd">        """</span>
+</span><span data-line="181">        <span class="n">sec_uid</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"sec_uid"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="182">        <span class="k">if</span> <span class="n">sec_uid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">sec_uid</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
+</span><span data-line="183">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 </span><span data-line="184">
+</span><span data-line="185">        <span class="n">pages</span> <span class="o">=</span> <span class="n">_Pages</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">cursor</span><span class="p">)</span>
+</span><span data-line="186">        <span class="k">while</span> <span class="n">pages</span><span class="o">.</span><span class="n">wants_more</span><span class="p">():</span>
+</span><span data-line="187">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="188">                <span class="s2">"secUid"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sec_uid</span><span class="p">,</span>
+</span><span data-line="189">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">30</span><span class="p">,</span>
+</span><span data-line="190">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">pages</span><span class="o">.</span><span class="n">cursor</span><span class="p">,</span>
+</span><span data-line="191">            <span class="p">}</span>
+</span><span data-line="192">
+</span><span data-line="193">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
+</span><span data-line="194">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/post/item_list/"</span><span class="p">,</span>
+</span><span data-line="195">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
+</span><span data-line="196">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
+</span><span data-line="197">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
+</span><span data-line="198">            <span class="p">)</span>
+</span><span data-line="199">
+</span><span data-line="200">            <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">pages</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"itemList"</span><span class="p">,</span> <span class="s2">"hasMore"</span><span class="p">):</span>
+</span><span data-line="201">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span></div>
+
+</span><span data-line="202">
 <div class="viewcode-block" id="User.liked">
 <a class="viewcode-back" href="../../../api/user.html#TikTokApi.api.user.User.liked">[docs]</a>
-</span><span data-line="185">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">liked</span><span class="p">(</span>
-</span><span data-line="186">        <span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span> <span class="n">cursor</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
-</span><span data-line="187">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Video</span><span class="p">]:</span>
-</span><span data-line="188"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="189"><span class="sd">        Returns a user's liked posts if public. Most users keep them private, which gives no videos.</span>
-</span><span data-line="190"><span class="sd">        They are public when openFavorite is true in the user part of user.info().</span>
-</span><span data-line="191">
-</span><span data-line="192"><span class="sd">        Args:</span>
-</span><span data-line="193"><span class="sd">            count (int): The amount of recent likes you want returned.</span>
-</span><span data-line="194"><span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
-</span><span data-line="195"><span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
-</span><span data-line="196">
-</span><span data-line="197"><span class="sd">        Returns:</span>
-</span><span data-line="198"><span class="sd">            async iterator/generator: Yields TikTokApi.video objects.</span>
-</span><span data-line="199">
-</span><span data-line="200"><span class="sd">        Raises:</span>
-</span><span data-line="201"><span class="sd">            EmptyResponseException: If TikTok refuses the request, or sends 5 empty pages in a row.</span>
-</span><span data-line="202"><span class="sd">                Everything found before that was already returned.</span>
-</span><span data-line="203"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
-</span><span data-line="204">
-</span><span data-line="205"><span class="sd">        Example:</span>
-</span><span data-line="206"><span class="sd">            .. code-block:: python</span>
-</span><span data-line="207">
-</span><span data-line="208"><span class="sd">                async for video in api.user(username="spotify").liked():</span>
-</span><span data-line="209"><span class="sd">                    print(video.id)</span>
-</span><span data-line="210"><span class="sd">        """</span>
-</span><span data-line="211">        <span class="n">sec_uid</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"sec_uid"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="212">        <span class="k">if</span> <span class="n">sec_uid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">sec_uid</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
-</span><span data-line="213">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="203">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">liked</span><span class="p">(</span>
+</span><span data-line="204">        <span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span> <span class="n">cursor</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
+</span><span data-line="205">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Video</span><span class="p">]:</span>
+</span><span data-line="206"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="207"><span class="sd">        Returns a user's liked posts if public. Most users keep them private, which gives no videos.</span>
+</span><span data-line="208"><span class="sd">        They are public when openFavorite is true in the user part of user.info().</span>
+</span><span data-line="209">
+</span><span data-line="210"><span class="sd">        Args:</span>
+</span><span data-line="211"><span class="sd">            count (int): The amount of recent likes you want returned.</span>
+</span><span data-line="212"><span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
+</span><span data-line="213"><span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
 </span><span data-line="214">
-</span><span data-line="215">        <span class="n">pages</span> <span class="o">=</span> <span class="n">_Pages</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">cursor</span><span class="p">)</span>
-</span><span data-line="216">        <span class="k">while</span> <span class="n">pages</span><span class="o">.</span><span class="n">wants_more</span><span class="p">():</span>
-</span><span data-line="217">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="218">                <span class="s2">"secUid"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sec_uid</span><span class="p">,</span>
-</span><span data-line="219">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">30</span><span class="p">,</span>
-</span><span data-line="220">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">pages</span><span class="o">.</span><span class="n">cursor</span><span class="p">,</span>
-</span><span data-line="221">            <span class="p">}</span>
+</span><span data-line="215"><span class="sd">        Returns:</span>
+</span><span data-line="216"><span class="sd">            async iterator/generator: Yields TikTokApi.video objects.</span>
+</span><span data-line="217">
+</span><span data-line="218"><span class="sd">        Raises:</span>
+</span><span data-line="219"><span class="sd">            EmptyResponseException: If TikTok refuses the request, or sends 5 empty pages in a row.</span>
+</span><span data-line="220"><span class="sd">                Everything found before that was already returned.</span>
+</span><span data-line="221"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
 </span><span data-line="222">
-</span><span data-line="223">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
-</span><span data-line="224">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/favorite/item_list/"</span><span class="p">,</span>
-</span><span data-line="225">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
-</span><span data-line="226">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
-</span><span data-line="227">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
-</span><span data-line="228">            <span class="p">)</span>
-</span><span data-line="229">
-</span><span data-line="230">            <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">pages</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"itemList"</span><span class="p">,</span> <span class="s2">"hasMore"</span><span class="p">):</span>
-</span><span data-line="231">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span></div>
-
+</span><span data-line="223"><span class="sd">        Example:</span>
+</span><span data-line="224"><span class="sd">            .. code-block:: python</span>
+</span><span data-line="225">
+</span><span data-line="226"><span class="sd">                async for video in api.user(username="spotify").liked():</span>
+</span><span data-line="227"><span class="sd">                    print(video.id)</span>
+</span><span data-line="228"><span class="sd">        """</span>
+</span><span data-line="229">        <span class="n">sec_uid</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"sec_uid"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="230">        <span class="k">if</span> <span class="n">sec_uid</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">sec_uid</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
+</span><span data-line="231">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 </span><span data-line="232">
-</span><span data-line="233">    <span class="k">def</span><span class="w"> </span><span class="nf">__extract_from_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="234">        <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span>
-</span><span data-line="235">        <span class="n">keys</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span>
-</span><span data-line="236">
-</span><span data-line="237">        <span class="k">if</span> <span class="s2">"userInfo"</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
-</span><span data-line="238">            <span class="bp">self</span><span class="o">.</span><span class="n">__update_id_sec_uid_username</span><span class="p">(</span>
-</span><span data-line="239">                <span class="n">data</span><span class="p">[</span><span class="s2">"userInfo"</span><span class="p">][</span><span class="s2">"user"</span><span class="p">][</span><span class="s2">"id"</span><span class="p">],</span>
-</span><span data-line="240">                <span class="n">data</span><span class="p">[</span><span class="s2">"userInfo"</span><span class="p">][</span><span class="s2">"user"</span><span class="p">][</span><span class="s2">"secUid"</span><span class="p">],</span>
-</span><span data-line="241">                <span class="n">data</span><span class="p">[</span><span class="s2">"userInfo"</span><span class="p">][</span><span class="s2">"user"</span><span class="p">][</span><span class="s2">"uniqueId"</span><span class="p">],</span>
-</span><span data-line="242">            <span class="p">)</span>
-</span><span data-line="243">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="244">            <span class="bp">self</span><span class="o">.</span><span class="n">__update_id_sec_uid_username</span><span class="p">(</span>
-</span><span data-line="245">                <span class="n">data</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span>
-</span><span data-line="246">                <span class="n">data</span><span class="p">[</span><span class="s2">"secUid"</span><span class="p">],</span>
-</span><span data-line="247">                <span class="n">data</span><span class="p">[</span><span class="s2">"uniqueId"</span><span class="p">],</span>
-</span><span data-line="248">            <span class="p">)</span>
-</span><span data-line="249">
-</span><span data-line="250">        <span class="k">if</span> <span class="kc">None</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">username</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">user_id</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sec_uid</span><span class="p">):</span>
-</span><span data-line="251">            <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-</span><span data-line="252">                <span class="sa">f</span><span class="s2">"Failed to create User with data: </span><span class="si">{</span><span class="n">data</span><span class="si">}</span><span class="se">\n</span><span class="s2">which has keys </span><span class="si">{</span><span class="n">data</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
-</span><span data-line="253">            <span class="p">)</span>
+</span><span data-line="233">        <span class="n">pages</span> <span class="o">=</span> <span class="n">_Pages</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">cursor</span><span class="p">)</span>
+</span><span data-line="234">        <span class="k">while</span> <span class="n">pages</span><span class="o">.</span><span class="n">wants_more</span><span class="p">():</span>
+</span><span data-line="235">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="236">                <span class="s2">"secUid"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">sec_uid</span><span class="p">,</span>
+</span><span data-line="237">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">30</span><span class="p">,</span>
+</span><span data-line="238">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">pages</span><span class="o">.</span><span class="n">cursor</span><span class="p">,</span>
+</span><span data-line="239">            <span class="p">}</span>
+</span><span data-line="240">
+</span><span data-line="241">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
+</span><span data-line="242">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/favorite/item_list/"</span><span class="p">,</span>
+</span><span data-line="243">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
+</span><span data-line="244">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
+</span><span data-line="245">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
+</span><span data-line="246">            <span class="p">)</span>
+</span><span data-line="247">
+</span><span data-line="248">            <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">pages</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"itemList"</span><span class="p">,</span> <span class="s2">"hasMore"</span><span class="p">):</span>
+</span><span data-line="249">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span></div>
+
+</span><span data-line="250">
+</span><span data-line="251">    <span class="k">def</span><span class="w"> </span><span class="nf">__extract_from_data</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="252">        <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span>
+</span><span data-line="253">        <span class="n">keys</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span>
 </span><span data-line="254">
-</span><span data-line="255">    <span class="k">def</span><span class="w"> </span><span class="nf">__update_id_sec_uid_username</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">id</span><span class="p">,</span> <span class="n">sec_uid</span><span class="p">,</span> <span class="n">username</span><span class="p">):</span>
-</span><span data-line="256">        <span class="bp">self</span><span class="o">.</span><span class="n">user_id</span> <span class="o">=</span> <span class="nb">id</span>
-</span><span data-line="257">        <span class="bp">self</span><span class="o">.</span><span class="n">sec_uid</span> <span class="o">=</span> <span class="n">sec_uid</span>
-</span><span data-line="258">        <span class="bp">self</span><span class="o">.</span><span class="n">username</span> <span class="o">=</span> <span class="n">username</span>
-</span><span data-line="259">
-</span><span data-line="260">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="261">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__str__</span><span class="p">()</span>
-</span><span data-line="262">
-</span><span data-line="263">    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="264">        <span class="n">username</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"username"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="265">        <span class="n">user_id</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"user_id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="266">        <span class="n">sec_uid</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"sec_uid"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="267">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"TikTokApi.user(username='</span><span class="si">{</span><span class="n">username</span><span class="si">}</span><span class="s2">', user_id='</span><span class="si">{</span><span class="n">user_id</span><span class="si">}</span><span class="s2">', sec_uid='</span><span class="si">{</span><span class="n">sec_uid</span><span class="si">}</span><span class="s2">')"</span></div>
+</span><span data-line="255">        <span class="k">if</span> <span class="s2">"userInfo"</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
+</span><span data-line="256">            <span class="bp">self</span><span class="o">.</span><span class="n">__update_id_sec_uid_username</span><span class="p">(</span>
+</span><span data-line="257">                <span class="n">data</span><span class="p">[</span><span class="s2">"userInfo"</span><span class="p">][</span><span class="s2">"user"</span><span class="p">][</span><span class="s2">"id"</span><span class="p">],</span>
+</span><span data-line="258">                <span class="n">data</span><span class="p">[</span><span class="s2">"userInfo"</span><span class="p">][</span><span class="s2">"user"</span><span class="p">][</span><span class="s2">"secUid"</span><span class="p">],</span>
+</span><span data-line="259">                <span class="n">data</span><span class="p">[</span><span class="s2">"userInfo"</span><span class="p">][</span><span class="s2">"user"</span><span class="p">][</span><span class="s2">"uniqueId"</span><span class="p">],</span>
+</span><span data-line="260">            <span class="p">)</span>
+</span><span data-line="261">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="262">            <span class="bp">self</span><span class="o">.</span><span class="n">__update_id_sec_uid_username</span><span class="p">(</span>
+</span><span data-line="263">                <span class="n">data</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span>
+</span><span data-line="264">                <span class="n">data</span><span class="p">[</span><span class="s2">"secUid"</span><span class="p">],</span>
+</span><span data-line="265">                <span class="n">data</span><span class="p">[</span><span class="s2">"uniqueId"</span><span class="p">],</span>
+</span><span data-line="266">            <span class="p">)</span>
+</span><span data-line="267">
+</span><span data-line="268">        <span class="k">if</span> <span class="kc">None</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">username</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">user_id</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sec_uid</span><span class="p">):</span>
+</span><span data-line="269">            <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
+</span><span data-line="270">                <span class="sa">f</span><span class="s2">"Failed to create User with data: </span><span class="si">{</span><span class="n">data</span><span class="si">}</span><span class="se">\n</span><span class="s2">which has keys </span><span class="si">{</span><span class="n">data</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="271">            <span class="p">)</span>
+</span><span data-line="272">
+</span><span data-line="273">    <span class="k">def</span><span class="w"> </span><span class="nf">__update_id_sec_uid_username</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="nb">id</span><span class="p">,</span> <span class="n">sec_uid</span><span class="p">,</span> <span class="n">username</span><span class="p">):</span>
+</span><span data-line="274">        <span class="bp">self</span><span class="o">.</span><span class="n">user_id</span> <span class="o">=</span> <span class="nb">id</span>
+</span><span data-line="275">        <span class="bp">self</span><span class="o">.</span><span class="n">sec_uid</span> <span class="o">=</span> <span class="n">sec_uid</span>
+</span><span data-line="276">        <span class="bp">self</span><span class="o">.</span><span class="n">username</span> <span class="o">=</span> <span class="n">username</span>
+</span><span data-line="277">
+</span><span data-line="278">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="279">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__str__</span><span class="p">()</span>
+</span><span data-line="280">
+</span><span data-line="281">    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="282">        <span class="n">username</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"username"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="283">        <span class="n">user_id</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"user_id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="284">        <span class="n">sec_uid</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"sec_uid"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="285">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"TikTokApi.user(username='</span><span class="si">{</span><span class="n">username</span><span class="si">}</span><span class="s2">', user_id='</span><span class="si">{</span><span class="n">user_id</span><span class="si">}</span><span class="s2">', sec_uid='</span><span class="si">{</span><span class="n">sec_uid</span><span class="si">}</span><span class="s2">')"</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">

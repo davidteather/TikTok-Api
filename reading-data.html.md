@@ -86,6 +86,28 @@ Here is [an example of a full video](https://gist.github.com/davidteather/7c3078
 
 `video.stats` has `playCount`, `diggCount` (likes), `commentCount`, `shareCount` and `collectCount` (saves). The values can be text, so convert them with `int()`.
 
+<a id="typed-fields"></a>
+
+## Typed fields
+
+`user.details` has the main profile fields with fixed names and types. Version 7.6.0 and earlier do not have it. It needs Pydantic 2.5 or later, which this adds:
+
+```sh
+pip install "TikTokApi[models]"
+```
+
+```python
+user = api.user("therock")
+await user.info()
+
+details = user.details
+print(details.nickname, details.verified, details.stats.follower_count)
+```
+
+Call `info()` first. Before that, a video's author has no counts, and every field is `None` for a user from `api.user()`, a search or a comment.
+
+Counts are numbers, so you don't need `int()`. A field is `None` if TikTok did not send it or changed it, and the rest still work. `details.model_dump()` gives a plain dictionary. Only users have `details` so far.
+
 ## Save to a table
 
 This needs `pip install pandas`.

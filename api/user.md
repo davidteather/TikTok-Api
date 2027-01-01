@@ -38,6 +38,13 @@ The sec UID of the user.
 
 The username of the user.
 
+<a id="TikTokApi.api.user.User.details"></a>
+
+#### details *: [UserDetails](#TikTokApi.models.UserDetails)*
+
+The user's profile as typed fields, read from as_dict each time. Call info() first,
+because most or all of them are None before that. Needs `pip install "TikTokApi[models]"`.
+
 <a id="TikTokApi.api.user.User.as_dict"></a>
 
 #### as_dict *: dict*
@@ -143,3 +150,83 @@ They are public when openFavorite is true in the user part of user.info().
 async for video in api.user(username="spotify").liked():
     print(video.id)
 ```
+
+## Details
+
+[`User.details`](#TikTokApi.api.user.User.details) gives you these. [Typed fields](../reading-data.md#typed-fields) shows how to use them.
+
+<a id="TikTokApi.models.UserDetails"></a>
+
+### *class* UserDetails
+
+The fields of a user's profile.
+
+<a id="TikTokApi.models.UserDetails.id"></a>
+
+#### id *: str | None*
+
+<a id="TikTokApi.models.UserDetails.sec_uid"></a>
+
+#### sec_uid *: str | None*
+
+<a id="TikTokApi.models.UserDetails.unique_id"></a>
+
+#### unique_id *: str | None*
+
+The username.
+
+<a id="TikTokApi.models.UserDetails.nickname"></a>
+
+#### nickname *: str | None*
+
+The display name.
+
+<a id="TikTokApi.models.UserDetails.signature"></a>
+
+#### signature *: str | None*
+
+The bio.
+
+<a id="TikTokApi.models.UserDetails.verified"></a>
+
+#### verified *: bool | None*
+
+<a id="TikTokApi.models.UserDetails.private_account"></a>
+
+#### private_account *: bool | None*
+
+<a id="TikTokApi.models.UserDetails.stats"></a>
+
+#### stats *: [UserStats](#TikTokApi.models.UserStats)*
+
+Only filled after [`User.info()`](#TikTokApi.api.user.User.info).
+
+<a id="TikTokApi.models.UserDetails.from_raw_data"></a>
+
+#### *classmethod* from_raw_data(data: Any) → Self
+
+Reads the data of an `as_dict`. It never raises for missing or unexpected fields.
+
+<a id="TikTokApi.models.UserStats"></a>
+
+### *class* UserStats
+
+The counts on a user's profile.
+
+<a id="TikTokApi.models.UserStats.follower_count"></a>
+
+#### follower_count *: int | None*
+
+<a id="TikTokApi.models.UserStats.following_count"></a>
+
+#### following_count *: int | None*
+
+<a id="TikTokApi.models.UserStats.heart_count"></a>
+
+#### heart_count *: int | None*
+
+Likes on all of the user's videos.
+
+<a id="TikTokApi.models.UserStats.video_count"></a>
+
+#### video_count *: int | None*

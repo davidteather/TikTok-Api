@@ -115,11 +115,34 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#TikTokApi.api.user.User.user_id"><code class="docutils literal notranslate"><span class="pre">User.user_id</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.user.User.sec_uid"><code class="docutils literal notranslate"><span class="pre">User.sec_uid</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.user.User.username"><code class="docutils literal notranslate"><span class="pre">User.username</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.api.user.User.details"><code class="docutils literal notranslate"><span class="pre">User.details</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.user.User.as_dict"><code class="docutils literal notranslate"><span class="pre">User.as_dict</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.user.User.info"><code class="docutils literal notranslate"><span class="pre">User.info()</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.user.User.playlists"><code class="docutils literal notranslate"><span class="pre">User.playlists()</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.user.User.videos"><code class="docutils literal notranslate"><span class="pre">User.videos()</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.user.User.liked"><code class="docutils literal notranslate"><span class="pre">User.liked()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#details">Details</a><ul>
+<li><a class="reference internal" href="#TikTokApi.models.UserDetails"><code class="docutils literal notranslate"><span class="pre">UserDetails</span></code></a><ul>
+<li><a class="reference internal" href="#TikTokApi.models.UserDetails.id"><code class="docutils literal notranslate"><span class="pre">UserDetails.id</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.UserDetails.sec_uid"><code class="docutils literal notranslate"><span class="pre">UserDetails.sec_uid</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.UserDetails.unique_id"><code class="docutils literal notranslate"><span class="pre">UserDetails.unique_id</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.UserDetails.nickname"><code class="docutils literal notranslate"><span class="pre">UserDetails.nickname</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.UserDetails.signature"><code class="docutils literal notranslate"><span class="pre">UserDetails.signature</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.UserDetails.verified"><code class="docutils literal notranslate"><span class="pre">UserDetails.verified</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.UserDetails.private_account"><code class="docutils literal notranslate"><span class="pre">UserDetails.private_account</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.UserDetails.stats"><code class="docutils literal notranslate"><span class="pre">UserDetails.stats</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.UserDetails.from_raw_data"><code class="docutils literal notranslate"><span class="pre">UserDetails.from_raw_data()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#TikTokApi.models.UserStats"><code class="docutils literal notranslate"><span class="pre">UserStats</span></code></a><ul>
+<li><a class="reference internal" href="#TikTokApi.models.UserStats.follower_count"><code class="docutils literal notranslate"><span class="pre">UserStats.follower_count</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.UserStats.following_count"><code class="docutils literal notranslate"><span class="pre">UserStats.following_count</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.UserStats.heart_count"><code class="docutils literal notranslate"><span class="pre">UserStats.heart_count</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.UserStats.video_count"><code class="docutils literal notranslate"><span class="pre">UserStats.video_count</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -238,6 +261,13 @@ data-aria-dark="Switch to auto color mode">
 <dt class="sig sig-object py" id="TikTokApi.api.user.User.username">
 <span class="sig-name descname"><span class="pre">username</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#TikTokApi.api.user.User.username" title="Link to this definition">#</a></dt>
 <dd><p>The username of the user.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.api.user.User.details">
+<span class="sig-name descname"><span class="pre">details</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#TikTokApi.models.UserDetails" title="TikTokApi.models.UserDetails"><span class="pre">UserDetails</span></a></span><a class="headerlink" href="#TikTokApi.api.user.User.details" title="Link to this definition">#</a></dt>
+<dd><p>The user's profile as typed fields, read from as_dict each time. Call info() first,
+because most or all of them are None before that. Needs <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;TikTokApi[models]&quot;</span></code>.</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -373,6 +403,93 @@ endpoint and can change. Most people should leave this alone and raise count.</p
 
 </dd></dl>
 
+<section id="details">
+<h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="#TikTokApi.api.user.User.details" title="TikTokApi.api.user.User.details"><code class="xref py py-attr docutils literal notranslate"><span class="pre">User.details</span></code></a> gives you these. <a class="reference internal" href="../reading-data.html#typed-fields"><span class="std std-ref">Typed fields</span></a> shows how to use them.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="TikTokApi.models.UserDetails">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">UserDetails</span></span><a class="reference internal" href="../_modules/TikTokApi/models.html#UserDetails"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.models.UserDetails" title="Link to this definition">#</a></dt>
+<dd><p>The fields of a user's profile.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.UserDetails.id">
+<span class="sig-name descname"><span class="pre">id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.UserDetails.id" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.UserDetails.sec_uid">
+<span class="sig-name descname"><span class="pre">sec_uid</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.UserDetails.sec_uid" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.UserDetails.unique_id">
+<span class="sig-name descname"><span class="pre">unique_id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.UserDetails.unique_id" title="Link to this definition">#</a></dt>
+<dd><p>The username.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.UserDetails.nickname">
+<span class="sig-name descname"><span class="pre">nickname</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.UserDetails.nickname" title="Link to this definition">#</a></dt>
+<dd><p>The display name.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.UserDetails.signature">
+<span class="sig-name descname"><span class="pre">signature</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.UserDetails.signature" title="Link to this definition">#</a></dt>
+<dd><p>The bio.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.UserDetails.verified">
+<span class="sig-name descname"><span class="pre">verified</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.UserDetails.verified" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.UserDetails.private_account">
+<span class="sig-name descname"><span class="pre">private_account</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.UserDetails.private_account" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.UserDetails.stats">
+<span class="sig-name descname"><span class="pre">stats</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#TikTokApi.models.UserStats" title="TikTokApi.models.UserStats"><span class="pre">UserStats</span></a></span><a class="headerlink" href="#TikTokApi.models.UserDetails.stats" title="Link to this definition">#</a></dt>
+<dd><p>Only filled after <a class="reference internal" href="#TikTokApi.api.user.User.info" title="TikTokApi.api.user.User.info"><code class="xref py py-meth docutils literal notranslate"><span class="pre">User.info()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="TikTokApi.models.UserDetails.from_raw_data">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_raw_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="reference internal" href="../_modules/TikTokApi/models.html#UserDetails.from_raw_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.models.UserDetails.from_raw_data" title="Link to this definition">#</a></dt>
+<dd><p>Reads the data of an <code class="docutils literal notranslate"><span class="pre">as_dict</span></code>. It never raises for missing or unexpected fields.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="TikTokApi.models.UserStats">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">UserStats</span></span><a class="reference internal" href="../_modules/TikTokApi/models.html#UserStats"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.models.UserStats" title="Link to this definition">#</a></dt>
+<dd><p>The counts on a user's profile.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.UserStats.follower_count">
+<span class="sig-name descname"><span class="pre">follower_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.UserStats.follower_count" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.UserStats.following_count">
+<span class="sig-name descname"><span class="pre">following_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.UserStats.following_count" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.UserStats.heart_count">
+<span class="sig-name descname"><span class="pre">heart_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.UserStats.heart_count" title="Link to this definition">#</a></dt>
+<dd><p>Likes on all of the user's videos.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.UserStats.video_count">
+<span class="sig-name descname"><span class="pre">video_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.UserStats.video_count" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
 </section>
 
         </article><button class="back-to-top" type="button">
