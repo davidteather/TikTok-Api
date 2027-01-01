@@ -64,7 +64,7 @@ Versions run at the same time, each in its own window. Compare them within one r
 
 ## Status page
 
-The docs page "Is TikTokApi working today?" shows results from the `status` branch. Until that branch exists it says "No results yet". Only a maintainer creates the branch, publishes to it or decides how often the check runs.
+The docs page "Is TikTokApi working?" shows results from the `status` branch. Until that branch exists it says "No results yet". Only a maintainer creates the branch, publishes to it or decides how often the check runs.
 
 `--unattended` takes one `--code` with no uncommitted library changes. It tries each check through the library, then sends failed checks through TikTok's page, then tries the library once more. A captcha stops the run. The run file has the commit, version, time and one status for each check. Errors stay in the terminal and the output folder.
 

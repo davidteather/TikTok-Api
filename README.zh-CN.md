@@ -75,7 +75,7 @@
 
 完整文档见：[文档站点](https://davidteather.github.io/TikTok-Api)
 
-**今天能用吗？** [状态页面（英文）](https://davidteather.github.io/TikTok-Api/status.html)显示近期实测中每项功能的情况。
+**能正常使用吗？** [状态页面（英文）](https://davidteather.github.io/TikTok-Api/status.html)显示近期实测中每项功能的情况。
 
 <a name="getting-started"></a>
 ## 快速开始

@@ -66,7 +66,7 @@ These sponsors have paid to be placed here or are my own affiliate links which I
 
 You can find the full documentation [here](https://davidteather.github.io/TikTok-Api)
 
-**Is it working today?** The [status page](https://davidteather.github.io/TikTok-Api/status.html) shows what recent live checks found for each feature.
+**Is it working?** The [status page](https://davidteather.github.io/TikTok-Api/status.html) shows what recent live checks found for each feature.
 
 ## Getting Started
 
