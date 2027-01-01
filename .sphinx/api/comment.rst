@@ -12,3 +12,13 @@ You get these from :meth:`Video.comments() <TikTokApi.api.video.Video.comments>`
    :members:
    :undoc-members:
    :show-inheritance:
+
+Details
+-------
+
+:attr:`Comment.details <TikTokApi.api.comment.Comment.details>` gives you these. :ref:`typed-fields` shows how to use them.
+
+.. autoclass:: TikTokApi.models.CommentDetails()
+   :members:
+   :undoc-members:
+   :exclude-members: model_config

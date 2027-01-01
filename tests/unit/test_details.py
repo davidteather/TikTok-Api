@@ -11,11 +11,13 @@ from typing import Callable, NamedTuple
 import pytest
 
 from TikTokApi import TikTokApi
+from TikTokApi.api.comment import Comment
 from TikTokApi.api.hashtag import Hashtag
 from TikTokApi.api.sound import Sound
 from TikTokApi.api.user import User
 from TikTokApi.api.video import Video
 from TikTokApi.models import (
+    CommentDetails,
     HashtagDetails,
     HashtagStats,
     SoundDetails,
@@ -109,12 +111,31 @@ ITEMS = {
         },
         {"id": "id"},
     ),
+    Comment: Case(
+        CommentDetails,
+        lambda: load("video_comments")["comments"][0],
+        {
+            "cid": "1484",
+            "text": "text485",
+            "create_time": datetime(2023, 11, 14, 22, 13, 20, tzinfo=timezone.utc),
+            "digg_count": 7,
+            "reply_comment_total": 8,
+            "reply_id": "1004",
+            "aweme_id": "1486",
+        },
+        {"id": "cid", "text": "text", "likes_count": "digg_count"},
+    ),
 }
 
 
 @pytest.fixture(params=ITEMS, ids=lambda item_class: item_class.__name__)
 def item_class(request):
     return request.param
+
+
+@pytest.fixture
+def args(item_class):
+    return () if item_class is Comment else ("1",)
 
 
 @pytest.fixture
@@ -183,6 +204,15 @@ def test_video_details_are_the_same_moment_as_the_older_create_time():
     assert video.details.create_time.timestamp() == video.create_time.timestamp()
 
 
+def test_comment_details_of_a_reply():
+    raw = load("comment_replies")["comments"][0]
+
+    details = TikTokApi().comment(data=raw).details
+
+    assert details.reply_id == raw["reply_id"]
+    assert details.reply_comment_total is None
+
+
 def test_sound_details_and_older_attributes_prefer_the_same_music():
     raw = load("sound_info")
     raw["music"] = {"id": "2", "title": "other"}
@@ -222,6 +252,7 @@ def test_stats_are_used_when_there_is_no_stats_v2():
         {"createTime": "text", "desc": ["text"], "statsV2": "text"},
         {"createTime": 10**30, "statsV2": {"playCount": "1.2M"}},
         {"music": {"id": None, "title": ["text"], "duration": "text"}},
+        {"cid": None, "text": ["text"], "create_time": "text", "digg_count": "1.2M"},
     ],
 )
 def test_unexpected_data_gives_none(raw):
@@ -229,6 +260,7 @@ def test_unexpected_data_gives_none(raw):
     assert SoundDetails.from_raw_data(raw) == SoundDetails()
     assert HashtagDetails.from_raw_data(raw) == HashtagDetails()
     assert VideoDetails.from_raw_data(raw) == VideoDetails()
+    assert CommentDetails.from_raw_data(raw) == CommentDetails()
 
 
 def test_one_bad_field_does_not_lose_the_others():
@@ -268,15 +300,15 @@ def test_incomplete_data_still_raises_key_error(missing):
 def test_details_cannot_be_changed(item_class):
     details = ITEMS[item_class].model()
 
-    with pytest.raises(ValueError, match="frozen"):
-        details.id = "1"
-    with pytest.raises(ValueError, match="frozen"):
-        del details.id
-    with pytest.raises(ValueError, match="frozen"):
-        details.stats.video_count = 1
+    for model in (details, getattr(details, "stats", details)):
+        name = next(iter(type(model).model_fields))
+        with pytest.raises(ValueError, match="frozen"):
+            setattr(model, name, 1)
+        with pytest.raises(ValueError, match="frozen"):
+            delattr(model, name)
 
 
-def test_a_script_can_use_the_name_details_for_itself(item_class):
+def test_a_script_can_use_the_name_details_for_itself(item_class, args):
     class MyItem(item_class):
         def __init__(self, *args, **kwargs):
             self.details = "mine"
@@ -287,10 +319,10 @@ def test_a_script_can_use_the_name_details_for_itself(item_class):
         details: str
         score: int
 
-    item = item_class("1")
+    item = item_class(*args)
     item.details = "mine"
 
-    assert MyItem("1").details == item.details == Row("mine", 1).details == "mine"
+    assert MyItem(*args).details == item.details == Row("mine", 1).details == "mine"
 
 
 class LazyProperty:
@@ -304,7 +336,7 @@ class LazyProperty:
 @pytest.mark.parametrize("decorator", [property, LazyProperty])
 @pytest.mark.parametrize("from_a_mixin", [False, True])
 def test_an_error_in_a_scripts_own_details_is_not_hidden(
-    decorator, from_a_mixin, item_class
+    decorator, from_a_mixin, item_class, args
 ):
     runs = []
 
@@ -320,7 +352,7 @@ def test_an_error_in_a_scripts_own_details_is_not_hidden(
     class Defines(item_class):
         details = vars(Mine)["details"]
 
-    item = (Inherits if from_a_mixin else Defines)("1")
+    item = (Inherits if from_a_mixin else Defines)(*args)
 
     with pytest.raises(AttributeError, match="'as_dict'"):
         _ = item.details
@@ -329,14 +361,14 @@ def test_an_error_in_a_scripts_own_details_is_not_hidden(
     assert item.details == "mine"
 
 
-def test_a_loop_over_all_attributes_does_not_find_details(item_class):
-    item = item_class("1")
+def test_a_loop_over_all_attributes_does_not_find_details(item_class, args):
+    item = item_class(*args)
 
     assert "details" not in dir(item)
     assert "details" not in item_class.__annotations__
 
 
-def test_other_missing_attributes_behave_as_before(item_class):
+def test_other_missing_attributes_behave_as_before(item_class, args):
     class Fallback:
         def __getattr__(self, name):
             return f"fallback {name}"
@@ -352,14 +384,14 @@ def test_other_missing_attributes_behave_as_before(item_class):
     with pytest.raises(
         AttributeError, match=f"'{item_class.__name__}' object has no attribute 'nope'"
     ):
-        _ = item_class("1").nope
+        _ = item_class(*args).nope
     with pytest.raises(AttributeError, match="real_problem"):
-        _ = Broken("1").broken
-    assert MyItem("1").nope == "fallback nope"
-    assert MyItem("1").details == "fallback details"
+        _ = Broken(*args).broken
+    assert MyItem(*args).nope == "fallback nope"
+    assert MyItem(*args).details == "fallback details"
 
 
-def test_a_mixin_with_its_own_lookup_is_still_used(item_class):
+def test_a_mixin_with_its_own_lookup_is_still_used(item_class, args):
     class Mixin:
         def __getattribute__(self, name):
             return "mixed" if name == "extra" else super().__getattribute__(name)
@@ -367,11 +399,11 @@ def test_a_mixin_with_its_own_lookup_is_still_used(item_class):
     class MyItem(item_class, Mixin):
         pass
 
-    assert MyItem("1").extra == "mixed"
-    assert MyItem("1").details == ITEMS[item_class].model()
+    assert MyItem(*args).extra == "mixed"
+    assert MyItem(*args).details == ITEMS[item_class].model()
 
 
-def test_a_failing_property_runs_only_once(item_class):
+def test_a_failing_property_runs_only_once(item_class, args):
     class MyItem(item_class):
         runs = 0
 
@@ -380,21 +412,21 @@ def test_a_failing_property_runs_only_once(item_class):
             self.runs += 1
             return self.as_dict["followers"]
 
-    item = MyItem("1")
+    item = MyItem(*args)
 
     assert getattr(item, "followers", "missing") == "missing"
     assert item.runs == 1
 
 
 @pytest.mark.parametrize("error", [AttributeError, PermissionError])
-def test_a_script_that_blocks_special_names_still_works(error, item_class):
+def test_a_script_that_blocks_special_names_still_works(error, item_class, args):
     class MyItem(item_class):
         def __getattribute__(self, name):
             if name.startswith("__"):
                 raise error(f"{name} is private")
             return super().__getattribute__(name)
 
-    item = MyItem("1")
+    item = MyItem(*args)
 
     assert getattr(item, "as_dict", None) is None
     assert item.details == ITEMS[item_class].model()
@@ -402,7 +434,7 @@ def test_a_script_that_blocks_special_names_still_works(error, item_class):
         _ = item.__other__
 
 
-def test_a_script_that_hides_attributes_keeps_them_hidden(item_class):
+def test_a_script_that_hides_attributes_keeps_them_hidden(item_class, args):
     class MyItem(item_class):
         sec_uid = "s"
 
@@ -411,16 +443,16 @@ def test_a_script_that_hides_attributes_keeps_them_hidden(item_class):
                 raise AttributeError("sec_uid is private")
             return super().__getattribute__(name)
 
-    item = MyItem("1")
+    item = MyItem(*args)
 
     with pytest.raises(AttributeError, match="sec_uid is private"):
         _ = item.sec_uid
     assert item.details == ITEMS[item_class].model()
 
 
-def test_details_without_pydantic(monkeypatch, item_class):
+def test_details_without_pydantic(monkeypatch, item_class, args):
     monkeypatch.setitem(sys.modules, "pydantic", None)
-    item = item_class("1")
+    item = item_class(*args)
 
     assert not hasattr(item, "details")
     with pytest.raises(AttributeError, match=r"pip install 'TikTokApi\[models\]'"):
@@ -428,11 +460,11 @@ def test_details_without_pydantic(monkeypatch, item_class):
 
 
 @pytest.mark.parametrize("version", ["1.10.26", "2.0b3", "2.4.2"])
-def test_details_with_an_old_pydantic(monkeypatch, version, item_class):
+def test_details_with_an_old_pydantic(monkeypatch, version, item_class, args):
     monkeypatch.setattr("pydantic.VERSION", version)
 
     with pytest.raises(AttributeError, match="needs Pydantic 2.5 or later"):
-        _ = item_class("1").details
+        _ = item_class(*args).details
 
 
 def test_pydantic_is_only_imported_when_details_are_read():

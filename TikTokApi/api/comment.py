@@ -3,13 +3,15 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, AsyncIterator, ClassVar, Optional
 
 from TikTokApi.exceptions import InvalidResponseException as InvalidResponseException
-from TikTokApi.helpers import _Pages
+from TikTokApi.helpers import _Pages, _with_details
 
 if TYPE_CHECKING:
+    from ..models import CommentDetails
     from ..tiktok import TikTokApi
     from .user import User
 
 
+@_with_details("CommentDetails")
 class Comment:
     """
     A TikTok Comment.
@@ -42,6 +44,11 @@ class Comment:
     """The ID of the video this comment is on. Needed by replies()"""
     as_dict: dict
     """The raw data associated with this comment"""
+
+    if TYPE_CHECKING:
+        details: CommentDetails
+        """The comment as typed fields, read from as_dict each time.
+        Needs ``pip install "TikTokApi[models]"``."""
 
     def __init__(self, data: Optional[dict] = None, video_id: Optional[str] = None):
         self.video_id = video_id

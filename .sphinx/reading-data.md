@@ -95,7 +95,7 @@ Here is [an example of a full video](https://gist.github.com/davidteather/7c3078
 (typed-fields)=
 ## Typed fields
 
-Users, videos, sounds and hashtags have `details`, the main fields with fixed names and types. Version 7.6.0 and earlier do not have them. They need Pydantic 2.5 or later, which this adds:
+Users, videos, sounds, hashtags and comments have `details`, the main fields with fixed names and types. Version 7.6.0 and earlier do not have them. They need Pydantic 2.5 or later, which this adds:
 
 ```sh
 pip install "TikTokApi[models]"
@@ -111,7 +111,9 @@ print(details.nickname, details.verified, details.stats.follower_count)
 
 Call `info()` first. Before that, a video's author, sound and hashtags have no counts, and nothing is filled in for what you create from a name, ID or URL, or for a user from a search or a comment.
 
-Counts are numbers, so you don't need `int()`. They come from TikTok's newer `statsV2` if it is there, so they can differ from `sound.stats` and `hashtag.stats`. A field is `None` if TikTok did not send it or changed it, and the rest still work. `details.stats` is always there, so reading a count from it is safe. `details.model_dump()` gives a plain dictionary.
+A comment has no `info()`. Its `details` are filled in when you get it, and its counts are not under `stats`: use `details.digg_count` for likes and `details.reply_comment_total` for replies.
+
+Counts are numbers, so you don't need `int()`. They come from TikTok's newer `statsV2` if it is there, so they can differ from `sound.stats` and `hashtag.stats`. A field is `None` if TikTok did not send it or changed it, and the rest still work. Except for comments, `details.stats` is always there, so reading a count from it is safe. `details.model_dump()` gives a plain dictionary.
 
 ## Save to a table
 
@@ -134,7 +136,7 @@ async for video in api.hashtag(name="cooking").videos(count=100):
 pd.DataFrame(rows).to_csv("videos.csv", index=False)
 ```
 
-`create_time` is in your computer's time zone. `video.details.create_time` is the same moment in UTC. For a comment's date, use `comment.as_dict["create_time"]`, which is in seconds since 1970 (UTC).
+`create_time` is in your computer's time zone. `video.details.create_time` is the same moment in UTC. For a comment's date, use `comment.details.create_time`, also in UTC, or `comment.as_dict["create_time"]`, which is in seconds since 1970 (UTC).
 
 ## Know the limits of the data
 
