@@ -545,8 +545,10 @@ class TikTokApi:
 
             if page_factory:
                 page = await page_factory(context)
+                page.set_default_navigation_timeout(timeout)
             else:
                 page = await context.new_page()
+                page.set_default_navigation_timeout(timeout)
                 await stealth_async(page)
                 await _apply_suppression(page)
                 _ = await page.goto(url)
@@ -565,9 +567,6 @@ class TikTokApi:
 
             if page_factory:
                 await _apply_suppression(page)
-
-            # Set the navigation timeout
-            page.set_default_navigation_timeout(timeout)
 
             # by doing this, we are simulate scroll event using mouse to `avoid` bot detection
             x, y = random.randint(0, 50), random.randint(0, 50)
