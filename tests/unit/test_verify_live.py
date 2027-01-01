@@ -110,7 +110,8 @@ async def test_comment_replies_checks_the_item_id_sent(checks, item_id, prefix):
         (b"<html></html>", False, "error"),
     ],
 )
-async def test_video_bytes_checks_file_and_headers(checks, data, leaks, result):
+@pytest.mark.parametrize("name", ["video_bytes", "video_bytes_from_list"])
+async def test_video_bytes_checks_file_and_headers(checks, name, data, leaks, result):
     async def info():
         pass
 
@@ -119,8 +120,22 @@ async def test_video_bytes_checks_file_and_headers(checks, data, leaks, result):
             checks.api.sessions[0].headers["range"] = "bytes=0-"
         return data
 
-    checks.api.video = lambda url: SimpleNamespace(info=info, bytes=download)
-    assert (await checks.video_bytes()).split(":")[0] == result
+    post = SimpleNamespace(as_dict={"imagePost": {}})
+    video = SimpleNamespace(info=info, bytes=download, as_dict={"video": {"size": 1}})
+    bigger = SimpleNamespace(as_dict={"video": {"size": 2}})
+    checks.api.video = lambda url: video
+    checks.api.hashtag = lambda id: SimpleNamespace(
+        videos=lambda count: stream([post, bigger, video])
+    )
+    assert (await getattr(checks, name)()).split(":")[0] == result
+
+
+@pytest.mark.asyncio
+async def test_a_list_without_videos_proves_nothing_about_downloads(checks):
+    checks.api.hashtag = lambda id: SimpleNamespace(videos=lambda count: stream([]))
+    result = await checks.video_bytes_from_list()
+    results = {f"{path}/video_bytes_from_list": result for path in ("library", "retry")}
+    assert verify_live.public_status("video_bytes_from_list", results) == "unknown"
 
 
 @pytest.mark.asyncio
@@ -412,7 +427,7 @@ def test_public_status(library, page, retry, status):
     assert verify_live.public_status("user_videos", results) == status
 
 
-@pytest.mark.parametrize("name", ["video_info", "video_bytes", "video_image_urls"])
+@pytest.mark.parametrize("name", verify_live.NO_PAGE_PATH)
 @pytest.mark.parametrize(
     "result, status",
     [

@@ -33,7 +33,7 @@ git worktree remove ../tiktok-api-release
 | Path | What it proves |
 | --- | --- |
 | Library requests | What a user of the package gets today |
-| TikTok page requests | The endpoint code handles real data, even when signing is broken. It skips `make_request`, so it never proves the library works for users. `video.info()`, `video.bytes()` and `video.image_urls` never use `make_request`, so their two rows test the same thing |
+| TikTok page requests | The endpoint code handles real data, even when signing is broken. It skips `make_request`, so it never proves the library works for users. `video.info()`, `video.bytes()` and `video.image_urls` never use `make_request`, so their two rows test the same thing. In `video_bytes_from_list` only the list uses it |
 
 | Result | Meaning |
 | --- | --- |
