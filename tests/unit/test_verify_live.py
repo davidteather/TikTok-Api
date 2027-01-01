@@ -120,12 +120,14 @@ async def test_video_bytes_checks_file_and_headers(checks, name, data, leaks, re
             checks.api.sessions[0].headers["range"] = "bytes=0-"
         return data
 
-    post = SimpleNamespace(as_dict={"imagePost": {}})
-    video = SimpleNamespace(info=info, bytes=download, as_dict={"video": {"size": 1}})
-    bigger = SimpleNamespace(as_dict={"video": {"size": 2}})
+    small = {"playAddr": "https://a", "size": 1}
+    video = SimpleNamespace(info=info, bytes=download, as_dict={"video": small})
+    bigger = SimpleNamespace(as_dict={"video": {**small, "size": 2}})
+    post = SimpleNamespace(as_dict={"video": small, "imagePost": {}})
+    no_address = SimpleNamespace(as_dict={"video": {"playAddr": ""}})
     checks.api.video = lambda url: video
     checks.api.hashtag = lambda id: SimpleNamespace(
-        videos=lambda count: stream([post, bigger, video])
+        videos=lambda count: stream([post, no_address, bigger, video])
     )
     assert (await getattr(checks, name)()).split(":")[0] == result
 

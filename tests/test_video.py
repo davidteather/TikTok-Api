@@ -127,7 +127,7 @@ async def test_video_bytes_of_a_video_from_a_list():
         videos = [
             video
             async for video in api.hashtag(name="cooking", id="18973").videos(count=10)
-            if not video.image_urls
+            if video.as_dict["video"].get("playAddr")
         ]
 
         video = min(videos, key=lambda video: video.as_dict["video"]["size"])

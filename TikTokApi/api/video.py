@@ -386,9 +386,7 @@ class Video:
                         start, chunks = await start_stream(opened, address)
                         if _is_refused(start):
                             for other in other_addresses:
-                                with contextlib.suppress(
-                                    httpx.HTTPError, httpx.InvalidURL, ValueError
-                                ):
+                                with contextlib.suppress(Exception):
                                     other_start, other_chunks = await start_stream(
                                         opened, other, chunk_size=65536
                                     )
@@ -419,7 +417,7 @@ class Video:
                     return content
                 options["timeout"] = (30, 60)
                 for other in other_addresses:
-                    with contextlib.suppress(requests.RequestException):
+                    with contextlib.suppress(Exception):
                         other_content = client.get(other, **options).content
                         if other_content[4:8] == b"ftyp":
                             return other_content

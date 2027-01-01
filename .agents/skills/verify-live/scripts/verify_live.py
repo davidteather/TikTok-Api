@@ -208,10 +208,11 @@ class Checks:
             video
             async for video in self.api.hashtag(id=HASHTAG_ID).videos(count=10)
             if "imagePost" not in video.as_dict
+            and video.as_dict["video"].get("playAddr")
         ]
         if not videos:
             return "short: TikTok returned no videos"
-        smallest = min(videos, key=lambda v: v.as_dict["video"].get("size") or 0)
+        smallest = min(videos, key=lambda video: video.as_dict["video"]["size"])
         return self._file(await smallest.bytes())
 
     def _file(self, data):

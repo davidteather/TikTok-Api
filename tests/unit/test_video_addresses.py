@@ -14,6 +14,7 @@ OTHER_MP4 = b"\x00\x00\x00\x20ftypmp42" + b"another video" * 10
 DENIED = (403, b"<HTML><HEAD><TITLE>Access Denied</TITLE></HEAD></HTML>")
 DOWNLOAD = "https://v16.tiktok.invalid/download?sig=made-up"
 PLAY = "https://v16.tiktok.invalid/play?sig=made-up"
+BAD_PORT = "https://tiktok.invalid:99999/"
 LISTED = [f"https://tiktok.invalid/{name}?sig=made-up" for name in "abc"]
 
 
@@ -45,7 +46,10 @@ class FakeTikTok:
         self.requests.append(
             SimpleNamespace(url=url, headers=dict(headers), timeout=timeout)
         )
-        return self.answers.get(url, DENIED)
+        answer = self.answers.get(url, DENIED)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
 
     def send(self, adapter, request, timeout=None, **options):
         answer = self.answer(request.url, request.headers, timeout)
@@ -272,9 +276,15 @@ async def test_a_network_error_at_the_first_address_is_still_raised(tiktok, stre
 
 @pytest.mark.asyncio
 @both
-@pytest.mark.parametrize("bad", [PLAY, "https://[bad", "https://a\x00b/", "https://"])
+@pytest.mark.parametrize(
+    "bad", [PLAY, "https://[bad", "https://a\x00b/", "https://a..b/", BAD_PORT]
+)
 async def test_an_error_at_a_later_address_is_skipped(tiktok, stream, bad):
-    tiktok.answers = {PLAY: None, LISTED[0]: (206, MP4)}
+    tiktok.answers = {
+        PLAY: None,
+        BAD_PORT: OverflowError("port must be 0-65535"),
+        LISTED[0]: (206, MP4),
+    }
     video = make_video(
         downloadAddr=DOWNLOAD, playAddr=bad, bitrateInfo=bitrates(LISTED[0])
     )
