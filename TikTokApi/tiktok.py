@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import dataclasses
+import datetime
 import json
 import logging
 import random
@@ -550,10 +551,13 @@ class TikTokApi:
                 page = await page_factory(context)
             else:
                 page = await context.new_page()
+                limit = timeout
+                if isinstance(timeout, datetime.timedelta):
+                    limit = timeout / datetime.timedelta(milliseconds=1)
                 if browser_context_factory is None and (
-                    timeout == 0 or 30000 < (timeout or 0) < 2**31
+                    limit == 0 or 30000 < (limit or 0) < 2**31
                 ):
-                    page.set_default_navigation_timeout(float(timeout))
+                    page.set_default_navigation_timeout(float(limit))
                 await stealth_async(page)
                 await _apply_suppression(page)
                 _ = await page.goto(url)

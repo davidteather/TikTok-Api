@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import timedelta
 from unittest.mock import AsyncMock, MagicMock, call
 
 import pytest
@@ -108,6 +109,8 @@ def launch_fake_browser(monkeypatch, context):
         (60000, None, call(60000.0), 2),
         (0, None, call(0.0), 2),
         (False, None, call(0.0), 2),
+        (timedelta(seconds=60), None, call(60000.0), 2),
+        (timedelta(seconds=5), None, None, 2),
         (5000, None, None, 2),
         (30000, None, None, 2),
         (None, None, None, 2),

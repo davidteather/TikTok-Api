@@ -52,6 +52,8 @@ await api.create_sessions(
 
 `api.video(url=...)`, `video.info()` and `video.bytes()` connect outside the browser, but they also use the proxy you gave `create_sessions()`. In 7.5.0 and earlier they ignored it and used your own address.
 
+They don't know about a proxy you set in your own `browser_context_factory` or with Chromium's `--proxy-server`. Pass that one to each call with `proxy=`, or your own address is used.
+
 Video files are large, so they can use a lot of paid proxy traffic. To download one without the session's proxy, pass an empty proxy:
 
 ```python

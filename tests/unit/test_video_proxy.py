@@ -538,7 +538,7 @@ async def test_a_socks_login_goes_only_to_the_proxy(monkeypatch, proxy, call, so
     if source == "session":
         api = make_api({"server": f"socks5://{proxy.address}", **login})
     elif source == "call":
-        kwargs = {"proxy": {"http": server}}
+        kwargs = {"proxy": {"http": server.replace("socks", "SOCKS")}}
     else:
         monkeypatch.delenv("NO_PROXY")
         monkeypatch.setenv("http_proxy", server)
