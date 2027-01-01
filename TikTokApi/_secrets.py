@@ -6,6 +6,7 @@ import logging
 import re
 import types
 from collections import deque
+from collections.abc import Mapping
 from typing import Any
 from urllib.parse import quote, quote_plus, unquote
 
@@ -64,7 +65,7 @@ def _strings(values: Any) -> set[str]:
         ):
             continue
         seen.add(id(value))
-        if isinstance(value, dict):
+        if isinstance(value, Mapping):
             queue += [(item, depth) for item in list(value.values())]
         elif isinstance(value, (list, tuple, set, frozenset, deque)):
             queue += [(item, depth) for item in list(value)]
