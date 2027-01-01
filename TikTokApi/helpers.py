@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 import httpx
 import requests
-from requests.utils import get_environ_proxies, select_proxy
+from requests.utils import select_proxy
 
 from .exceptions import EmptyResponseException, InvalidResponseException
 
@@ -43,7 +43,7 @@ def _clean_proxy(proxy) -> dict[str, Any]:
 
 def _request_options(proxy) -> dict[str, Any]:
     proxy = _clean_proxy(proxy)
-    options: dict[str, Any] = {"proxies": proxy} if proxy else {}
+    options: dict[str, Any] = {"proxies": proxy}
     if proxy.get("server"):
         scheme, _, address = proxy["server"].partition("://")
         login = [proxy.get("username") or "", proxy.get("password") or ""]
@@ -60,7 +60,6 @@ def _request_options(proxy) -> dict[str, Any]:
 
 
 def _httpx_proxy(url, proxy):
-    proxy = {**get_environ_proxies(url), **(proxy or {})}
     server = (proxy.get("server") or select_proxy(url, proxy) or "").strip()
     if not server:
         return None

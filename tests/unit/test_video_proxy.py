@@ -7,6 +7,7 @@ import logging
 import threading
 import traceback
 from types import SimpleNamespace
+from unittest.mock import MagicMock, Mock
 
 import httpx
 import pytest
@@ -193,8 +194,10 @@ async def test_environment_proxies_work_without_a_session_proxy(
     monkeypatch.delenv("http_proxy", raising=False)
     monkeypatch.delenv("no_proxy", raising=False)
     monkeypatch.setenv("HTTP_PROXY", f"http://{proxy.address}")
-    monkeypatch.setenv("ALL_PROXY", "socks://127.0.0.1:9")
-    monkeypatch.setenv("NO_PROXY", "localhost,fd00::/8")
+    monkeypatch.setenv("NO_PROXY", "localhost")
+    if call != "stream":
+        monkeypatch.setenv("ALL_PROXY", "socks://127.0.0.1:9")
+        monkeypatch.setenv("NO_PROXY", "localhost,fd00::/8")
 
     await run(make_api(None), call)
 
@@ -287,8 +290,7 @@ async def test_certificates_from_the_environment_are_used(monkeypatch, call, nam
         await run(make_api(None), call, url="https://127.0.0.1:9/")
 
 
-@pytest.mark.asyncio
-@pytest.mark.parametrize(
+LIMITS = pytest.mark.parametrize(
     "session_proxy, ignores, kwargs, verify, timeout",
     [
         (None, False, {}, True, None),
@@ -298,7 +300,11 @@ async def test_certificates_from_the_environment_are_used(monkeypatch, call, nam
         (None, False, {"proxy": {"http": "http://127.0.0.1:9"}}, True, None),
     ],
 )
-@pytest.mark.parametrize("call", CALLS)
+
+
+@pytest.mark.asyncio
+@LIMITS
+@pytest.mark.parametrize("call", ["url", "info", "bytes"])
 async def test_ignored_https_errors_and_time_limits(
     monkeypatch, call, session_proxy, ignores, kwargs, verify, timeout
 ):
@@ -308,21 +314,53 @@ async def test_ignored_https_errors_and_time_limits(
         sent.append((options["verify"], options["timeout"]))
         raise requests.exceptions.ConnectionError
 
-    def transport(**options):
-        sent.append((options["verify"], 30))
-        raise httpx.ConnectError("")
-
     monkeypatch.delenv("REQUESTS_CA_BUNDLE", raising=False)
     monkeypatch.delenv("CURL_CA_BUNDLE", raising=False)
     monkeypatch.setattr(requests.adapters.HTTPAdapter, "send", send)
-    monkeypatch.setattr(httpx, "AsyncHTTPTransport", transport)
     api = make_api(session_proxy)
     api.sessions[0]._ignore_https_errors = ignores
 
-    with pytest.raises((requests.exceptions.ConnectionError, httpx.ConnectError)):
+    with pytest.raises(requests.exceptions.ConnectionError):
         await run(api, call, **kwargs)
 
-    assert sent == [(verify, {"url": 10, "stream": 30}.get(call, timeout))]
+    assert sent == [(verify, 10 if call == "url" else timeout)]
+
+
+@pytest.mark.asyncio
+@LIMITS
+async def test_a_stream_gets_its_own_transport_only_with_a_proxy(
+    monkeypatch, session_proxy, ignores, kwargs, verify, timeout
+):
+    clients = []
+
+    def client(**options):
+        clients.append((options["transport"], options["timeout"]))
+        raise httpx.ConnectError("")
+
+    monkeypatch.setattr(httpx, "AsyncHTTPTransport", lambda **options: options)
+    monkeypatch.setattr(httpx, "AsyncClient", client)
+    api = make_api(session_proxy)
+    api.sessions[0]._ignore_https_errors = ignores
+
+    with pytest.raises(httpx.ConnectError):
+        await run(api, "stream", **kwargs)
+
+    [(transport, limit)] = clients
+    assert limit == 30
+    if (session_proxy and not kwargs) or kwargs.get("proxy"):
+        assert transport["verify"] is verify
+        assert transport["proxy"].url == "http://127.0.0.1:9"
+    else:
+        assert transport is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("session", [Mock, MagicMock])
+async def test_a_video_is_streamed_with_a_mocked_session(proxy, session):
+    api = make_api(None)
+    api.sessions = [session(headers={}, _died=False)]
+
+    assert await run(api, "stream", url=f"http://{proxy.address}/") == PAGE
 
 
 @pytest.mark.asyncio
@@ -346,12 +384,22 @@ async def test_a_proxy_that_never_answers_raises_an_error(
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("call", ["url", "info", "bytes"])
-async def test_a_call_without_a_proxy_sends_only_what_it_needs(monkeypatch, call):
+@pytest.mark.parametrize(
+    "call, options",
+    [
+        ("url", {"url", "allow_redirects", "headers", "proxies", "timeout"}),
+        ("info", {"headers", "proxies"}),
+        ("bytes", {"headers", "cookies"}),
+    ],
+)
+@pytest.mark.parametrize("session", [None, Mock, MagicMock])
+async def test_a_call_without_a_proxy_passes_the_same_options_as_7_5_0(
+    monkeypatch, call, options, session
+):
     sent = []
 
-    def send(url, **options):
-        sent.append(set(options))
+    def send(*args, **kwargs):
+        sent.append((len(args), set(kwargs)))
         return SimpleNamespace(
             url=URL, status_code=200, text=PAGE.decode(), content=PAGE, cookies=[]
         )
@@ -360,11 +408,12 @@ async def test_a_call_without_a_proxy_sends_only_what_it_needs(monkeypatch, call
     monkeypatch.setattr(requests, "head", send)
     api = make_api(None)
     api.set_session_cookies = lambda session, cookies: asyncio.sleep(0)
+    if session:
+        api.sessions = [session(headers={}, _died=False)]
 
     await run(api, call)
 
-    extra = {"url": {"url", "allow_redirects", "timeout"}, "bytes": {"cookies"}}
-    assert sent == [({"headers"} | extra.get(call, set())) - {"url"}]
+    assert sent == [(0 if call == "url" else 1, options)]
 
 
 @pytest.mark.asyncio

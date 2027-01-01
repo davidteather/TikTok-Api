@@ -62,7 +62,7 @@ These three ignore Playwright's `bypass` setting, so they use the proxy for ever
 
 If the proxy stops answering, `video.info()` and `video.bytes()` raise a `requests` error after 30 seconds while connecting, or after 60 seconds without data.
 
-Some proxies replace TikTok's certificate with their own. If yours does, either pass `context_options={"ignore_https_errors": True}` to `create_sessions()`, or set `REQUESTS_CA_BUNDLE` to the proxy's certificate file. `video.bytes(stream=True)` reads `SSL_CERT_FILE` instead.
+Some proxies replace TikTok's certificate with their own. If yours does, either pass `context_options={"ignore_https_errors": True}` to `create_sessions()` (the Chromium argument `--ignore-certificate-errors` does the same), or set `REQUESTS_CA_BUNDLE` to the proxy's certificate file. `video.bytes(stream=True)` reads `SSL_CERT_FILE` instead.
 
 ## Which kind to buy
 

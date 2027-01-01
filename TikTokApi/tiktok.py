@@ -760,6 +760,8 @@ class TikTokApi:
                 self.browser = await browser_context_factory(playwright)
             elif browser == "chromium":
                 context_options = context_options or {}
+                if "--ignore-certificate-errors" in (override_browser_args or []):
+                    context_options = {"ignore_https_errors": True, **context_options}
                 hide_headless = headless and "user_agent" not in context_options
                 if headless and override_browser_args is None:
                     override_browser_args = ["--headless=new"]

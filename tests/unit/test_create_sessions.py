@@ -88,6 +88,19 @@ async def test_a_cookie_jar_can_repeat_a_name(page, context):
     assert {c["name"]: c["value"] for c in sent} == {"a": "2", "msToken": "token"}
 
 
+def launch_fake_browser(monkeypatch, context):
+    browser = MagicMock(new_context=AsyncMock(return_value=context), close=AsyncMock())
+    playwright = MagicMock(stop=AsyncMock())
+    playwright.chromium.launch = AsyncMock(return_value=browser)
+    monkeypatch.setattr(
+        tiktok,
+        "async_playwright",
+        lambda: MagicMock(start=AsyncMock(return_value=playwright)),
+    )
+    monkeypatch.setattr(tiktok, "stealth_async", AsyncMock())
+    return browser
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     "timeout, factory, before, visits",
@@ -114,15 +127,7 @@ async def test_timeout_only_adds_time_while_the_page_opens(
         )
     )
     context.new_page = AsyncMock(return_value=page)
-    browser = MagicMock(new_context=AsyncMock(return_value=context), close=AsyncMock())
-    playwright = MagicMock(stop=AsyncMock())
-    playwright.chromium.launch = AsyncMock(return_value=browser)
-    monkeypatch.setattr(
-        tiktok,
-        "async_playwright",
-        lambda: MagicMock(start=AsyncMock(return_value=playwright)),
-    )
-    monkeypatch.setattr(tiktok, "stealth_async", AsyncMock())
+    launch_fake_browser(monkeypatch, context)
     made = {"page_factory": page, "browser_context_factory": context}
     factories = {factory: AsyncMock(return_value=made[factory])} if factory else {}
 
@@ -162,6 +167,36 @@ async def test_https_errors_are_ignored_only_through_the_session_proxy(
         )
 
         assert api.sessions[0]._ignore_https_errors is applied
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "args, options, ignores",
+    [
+        (["--ignore-certificate-errors"], None, True),
+        (["--ignore-certificate-errors"], {"ignore_https_errors": False}, False),
+        (["--mute-audio"], None, None),
+        (None, None, None),
+    ],
+)
+async def test_the_browser_argument_also_ignores_https_errors(
+    page, context, monkeypatch, args, options, ignores
+):
+    browser = launch_fake_browser(monkeypatch, context)
+
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            num_sessions=1,
+            headless=False,
+            sleep_after=0,
+            proxies=[{"server": "http://127.0.0.1:9"}],
+            override_browser_args=args,
+            context_options=options,
+            page_factory=AsyncMock(return_value=page),
+        )
+
+        assert api.sessions[0]._ignore_https_errors is bool(ignores)
+    assert browser.new_context.await_args.kwargs.get("ignore_https_errors") is ignores
 
 
 async def create_one_session(page, context, sends_requests=True):

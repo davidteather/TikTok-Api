@@ -33,8 +33,9 @@ if TYPE_CHECKING:
 def _get_proxy_and_limit(session, kwargs):
     if kwargs.get("proxy") is not None:
         return _clean_proxy(kwargs["proxy"]), {}
-    proxy = _clean_proxy(getattr(session, "proxy", None))
-    if getattr(session, "_ignore_https_errors", False):
+    proxy = getattr(session, "proxy", None)
+    proxy = _clean_proxy(proxy if isinstance(proxy, (str, dict)) else None)
+    if proxy and getattr(session, "_ignore_https_errors", False):
         proxy = {**proxy, "ignore_https_errors": True}
     return proxy, {"timeout": (30, 60)} if proxy.get("server") else {}
 
@@ -264,17 +265,20 @@ class Video:
 
             async def stream_bytes():
                 with _secrets.hiding_secrets(h, cookies, proxy):
-                    proxies = _request_options(proxy).get("proxies")
+                    proxies = _request_options(proxy)["proxies"]
                     if (select_proxy(downloadAddr, proxies) or "").startswith("socks4"):
                         yield await self.bytes(
                             session_index=i, proxy=kwargs.get("proxy")
                         )
                         return
+                    httpx_proxy = _httpx_proxy(downloadAddr, proxy)
                     async with httpx.AsyncClient(
                         transport=httpx.AsyncHTTPTransport(
                             verify=not proxy.get("ignore_https_errors"),
-                            proxy=_httpx_proxy(downloadAddr, proxy),
-                        ),
+                            proxy=httpx_proxy,
+                        )
+                        if httpx_proxy
+                        else None,
                         cookies=cookies,
                         follow_redirects=True,
                         timeout=30,
@@ -292,7 +296,7 @@ class Video:
                     downloadAddr,
                     headers=h,
                     cookies=cookies,
-                    **_request_options(proxy),
+                    **(_request_options(proxy) if proxy else {}),
                     **limit,
                 )
             return resp.content
