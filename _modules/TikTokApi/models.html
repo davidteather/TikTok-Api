@@ -240,6 +240,51 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="71">        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">from_raw_data</span><span class="p">(</span><span class="n">data</span><span class="p">)</span></div>
 </div>
 
+</span><span data-line="72">
+</span><span data-line="73">
+<div class="viewcode-block" id="SoundStats">
+<a class="viewcode-back" href="../../api/sound.html#TikTokApi.models.SoundStats">[docs]</a>
+</span><span data-line="74"><span class="k">class</span><span class="w"> </span><span class="nc">SoundStats</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
+</span><span data-line="75"><span class="w">    </span><span class="sd">"""The counts on a sound's page."""</span>
+</span><span data-line="76">
+</span><span data-line="77">    <span class="n">video_count</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span></div>
+
+</span><span data-line="78">
+</span><span data-line="79">
+<div class="viewcode-block" id="SoundDetails">
+<a class="viewcode-back" href="../../api/sound.html#TikTokApi.models.SoundDetails">[docs]</a>
+</span><span data-line="80"><span class="k">class</span><span class="w"> </span><span class="nc">SoundDetails</span><span class="p">(</span><span class="n">TikTokModel</span><span class="p">):</span>
+</span><span data-line="81"><span class="w">    </span><span class="sd">"""The fields of a sound."""</span>
+</span><span data-line="82">
+</span><span data-line="83">    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="84">    <span class="n">title</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="85">    <span class="n">author_name</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="86">    <span class="n">album</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="87">    <span class="n">duration</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="88"><span class="w">    </span><span class="sd">"""The length in seconds."""</span>
+</span><span data-line="89">    <span class="n">original</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">bool</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="90">    <span class="n">play_url</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="91">    <span class="n">cover_large</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="92">    <span class="n">stats</span><span class="p">:</span> <span class="n">SoundStats</span> <span class="o">=</span> <span class="n">SoundStats</span><span class="p">()</span>
+</span><span data-line="93"><span class="w">    </span><span class="sd">"""Only filled after :meth:`Sound.info() &lt;TikTokApi.api.sound.Sound.info&gt;`."""</span>
+</span><span data-line="94">
+<div class="viewcode-block" id="SoundDetails.from_raw_data">
+<a class="viewcode-back" href="../../api/sound.html#TikTokApi.models.SoundDetails.from_raw_data">[docs]</a>
+</span><span data-line="95">    <span class="nd">@classmethod</span>
+</span><span data-line="96">    <span class="k">def</span><span class="w"> </span><span class="nf">from_raw_data</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Self</span><span class="p">:</span>
+</span><span data-line="97">        <span class="n">data</span> <span class="o">=</span> <span class="n">data</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="p">{}</span>
+</span><span data-line="98">        <span class="n">info</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"musicInfo"</span><span class="p">)</span>
+</span><span data-line="99">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">info</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+</span><span data-line="100">            <span class="n">info</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"music"</span><span class="p">:</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"music"</span><span class="p">)}</span>
+</span><span data-line="101">        <span class="n">music</span> <span class="o">=</span> <span class="n">info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"music"</span><span class="p">)</span>
+</span><span data-line="102">        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">from_raw_data</span><span class="p">(</span>
+</span><span data-line="103">            <span class="p">{</span>
+</span><span data-line="104">                <span class="o">**</span><span class="p">(</span><span class="n">music</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">music</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="k">else</span> <span class="p">{}),</span>
+</span><span data-line="105">                <span class="s2">"stats"</span><span class="p">:</span> <span class="n">info</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stats"</span><span class="p">),</span>
+</span><span data-line="106">            <span class="p">}</span>
+</span><span data-line="107">        <span class="p">)</span></div>
+</div>
+
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">

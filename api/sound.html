@@ -116,9 +116,30 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#TikTokApi.api.sound.Sound.author"><code class="docutils literal notranslate"><span class="pre">Sound.author</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.sound.Sound.duration"><code class="docutils literal notranslate"><span class="pre">Sound.duration</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.sound.Sound.original"><code class="docutils literal notranslate"><span class="pre">Sound.original</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.api.sound.Sound.details"><code class="docutils literal notranslate"><span class="pre">Sound.details</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.sound.Sound.id"><code class="docutils literal notranslate"><span class="pre">Sound.id</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.sound.Sound.info"><code class="docutils literal notranslate"><span class="pre">Sound.info()</span></code></a></li>
 <li><a class="reference internal" href="#TikTokApi.api.sound.Sound.videos"><code class="docutils literal notranslate"><span class="pre">Sound.videos()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#details">Details</a><ul>
+<li><a class="reference internal" href="#TikTokApi.models.SoundDetails"><code class="docutils literal notranslate"><span class="pre">SoundDetails</span></code></a><ul>
+<li><a class="reference internal" href="#TikTokApi.models.SoundDetails.id"><code class="docutils literal notranslate"><span class="pre">SoundDetails.id</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.SoundDetails.title"><code class="docutils literal notranslate"><span class="pre">SoundDetails.title</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.SoundDetails.author_name"><code class="docutils literal notranslate"><span class="pre">SoundDetails.author_name</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.SoundDetails.album"><code class="docutils literal notranslate"><span class="pre">SoundDetails.album</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.SoundDetails.duration"><code class="docutils literal notranslate"><span class="pre">SoundDetails.duration</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.SoundDetails.original"><code class="docutils literal notranslate"><span class="pre">SoundDetails.original</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.SoundDetails.play_url"><code class="docutils literal notranslate"><span class="pre">SoundDetails.play_url</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.SoundDetails.cover_large"><code class="docutils literal notranslate"><span class="pre">SoundDetails.cover_large</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.SoundDetails.stats"><code class="docutils literal notranslate"><span class="pre">SoundDetails.stats</span></code></a></li>
+<li><a class="reference internal" href="#TikTokApi.models.SoundDetails.from_raw_data"><code class="docutils literal notranslate"><span class="pre">SoundDetails.from_raw_data()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#TikTokApi.models.SoundStats"><code class="docutils literal notranslate"><span class="pre">SoundStats</span></code></a><ul>
+<li><a class="reference internal" href="#TikTokApi.models.SoundStats.video_count"><code class="docutils literal notranslate"><span class="pre">SoundStats.video_count</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -246,6 +267,13 @@ data-aria-dark="Switch to auto color mode">
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.api.sound.Sound.details">
+<span class="sig-name descname"><span class="pre">details</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#TikTokApi.models.SoundDetails" title="TikTokApi.models.SoundDetails"><span class="pre">SoundDetails</span></a></span><a class="headerlink" href="#TikTokApi.api.sound.Sound.details" title="Link to this definition">#</a></dt>
+<dd><p>The sound as typed fields, read from as_dict each time. Nothing is filled in for
+a sound from api.sound() until info() is called. Needs <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">&quot;TikTokApi[models]&quot;</span></code>.</p>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="TikTokApi.api.sound.Sound.id">
 <span class="sig-name descname"><span class="pre">id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#TikTokApi.api.sound.Sound.id" title="Link to this definition">#</a></dt>
 <dd><p>TikTok's ID for the sound</p>
@@ -310,6 +338,80 @@ endpoint and can change. Most people should leave this alone and raise count.</p
 
 </dd></dl>
 
+<section id="details">
+<h2>Details<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="#TikTokApi.api.sound.Sound.details" title="TikTokApi.api.sound.Sound.details"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Sound.details</span></code></a> gives you these. <a class="reference internal" href="../reading-data.html#typed-fields"><span class="std std-ref">Typed fields</span></a> shows how to use them.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="TikTokApi.models.SoundDetails">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">SoundDetails</span></span><a class="reference internal" href="../_modules/TikTokApi/models.html#SoundDetails"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.models.SoundDetails" title="Link to this definition">#</a></dt>
+<dd><p>The fields of a sound.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.SoundDetails.id">
+<span class="sig-name descname"><span class="pre">id</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.SoundDetails.id" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.SoundDetails.title">
+<span class="sig-name descname"><span class="pre">title</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.SoundDetails.title" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.SoundDetails.author_name">
+<span class="sig-name descname"><span class="pre">author_name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.SoundDetails.author_name" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.SoundDetails.album">
+<span class="sig-name descname"><span class="pre">album</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.SoundDetails.album" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.SoundDetails.duration">
+<span class="sig-name descname"><span class="pre">duration</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.SoundDetails.duration" title="Link to this definition">#</a></dt>
+<dd><p>The length in seconds.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.SoundDetails.original">
+<span class="sig-name descname"><span class="pre">original</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.SoundDetails.original" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.SoundDetails.play_url">
+<span class="sig-name descname"><span class="pre">play_url</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.SoundDetails.play_url" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.SoundDetails.cover_large">
+<span class="sig-name descname"><span class="pre">cover_large</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.SoundDetails.cover_large" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.SoundDetails.stats">
+<span class="sig-name descname"><span class="pre">stats</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#TikTokApi.models.SoundStats" title="TikTokApi.models.SoundStats"><span class="pre">SoundStats</span></a></span><a class="headerlink" href="#TikTokApi.models.SoundDetails.stats" title="Link to this definition">#</a></dt>
+<dd><p>Only filled after <a class="reference internal" href="#TikTokApi.api.sound.Sound.info" title="TikTokApi.api.sound.Sound.info"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Sound.info()</span></code></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="TikTokApi.models.SoundDetails.from_raw_data">
+<span class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">from_raw_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Self</span></span></span><a class="reference internal" href="../_modules/TikTokApi/models.html#SoundDetails.from_raw_data"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.models.SoundDetails.from_raw_data" title="Link to this definition">#</a></dt>
+<dd><p>Reads the data of an <code class="docutils literal notranslate"><span class="pre">as_dict</span></code>. It never raises for missing or unexpected fields.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="TikTokApi.models.SoundStats">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">SoundStats</span></span><a class="reference internal" href="../_modules/TikTokApi/models.html#SoundStats"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#TikTokApi.models.SoundStats" title="Link to this definition">#</a></dt>
+<dd><p>The counts on a sound's page.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="TikTokApi.models.SoundStats.video_count">
+<span class="sig-name descname"><span class="pre">video_count</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#TikTokApi.models.SoundStats.video_count" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+</section>
 </section>
 
         </article><button class="back-to-top" type="button">

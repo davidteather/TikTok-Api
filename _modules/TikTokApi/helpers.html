@@ -167,7 +167,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="5"><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
 </span><span data-line="6"><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 </span><span data-line="7"><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
-</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Iterator</span>
+</span><span data-line="8"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">TypeVar</span>
 </span><span data-line="9"><span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">quote</span>
 </span><span data-line="10"><span class="kn">from</span><span class="w"> </span><span class="nn">urllib.request</span><span class="w"> </span><span class="kn">import</span> <span class="n">getproxies</span>
 </span><span data-line="11">
@@ -323,43 +323,65 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="152">    <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">models</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span><span class="o">.</span><span class="n">from_raw_data</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="s2">"as_dict"</span><span class="p">,</span> <span class="kc">None</span><span class="p">))</span>
 </span><span data-line="153">
 </span><span data-line="154">
-</span><span data-line="155"><span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span>
-</span><span data-line="156"><span class="k">class</span><span class="w"> </span><span class="nc">_Pages</span><span class="p">:</span>
-</span><span data-line="157">    <span class="n">count</span><span class="p">:</span> <span class="nb">int</span>
-</span><span data-line="158">    <span class="n">cursor</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="159">    <span class="n">found</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-</span><span data-line="160">    <span class="n">empty_pages</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
-</span><span data-line="161">    <span class="n">has_more</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
-</span><span data-line="162">
-</span><span data-line="163">    <span class="k">def</span><span class="w"> </span><span class="nf">wants_more</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="164">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_more</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">found</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span>
-</span><span data-line="165">
-</span><span data-line="166">    <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span>
-</span><span data-line="167">        <span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">items_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">has_more_key</span><span class="p">:</span> <span class="nb">str</span>
-</span><span data-line="168">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
-</span><span data-line="169">        <span class="k">if</span> <span class="n">response</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="170">            <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
-</span><span data-line="171">                <span class="n">response</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span>
-</span><span data-line="172">            <span class="p">)</span>
+</span><span data-line="155"><span class="n">_Item</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">"_Item"</span><span class="p">)</span>
+</span><span data-line="156">
+</span><span data-line="157">
+</span><span data-line="158"><span class="k">def</span><span class="w"> </span><span class="nf">_with_details</span><span class="p">(</span><span class="n">model</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">type</span><span class="p">[</span><span class="n">_Item</span><span class="p">]],</span> <span class="nb">type</span><span class="p">[</span><span class="n">_Item</span><span class="p">]]:</span>
+</span><span data-line="159">    <span class="k">def</span><span class="w"> </span><span class="nf">add_details</span><span class="p">(</span><span class="bp">cls</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="160">        <span class="k">def</span><span class="w"> </span><span class="fm">__getattribute__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">):</span>
+</span><span data-line="161">            <span class="k">try</span><span class="p">:</span>
+</span><span data-line="162">                <span class="k">return</span> <span class="nb">super</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__getattribute__</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="163">            <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span>
+</span><span data-line="164">                <span class="k">if</span> <span class="n">name</span> <span class="o">!=</span> <span class="s2">"details"</span> <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span>
+</span><span data-line="165">                    <span class="nb">vars</span><span class="p">(</span><span class="n">c</span><span class="p">)</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&amp;</span> <span class="p">{</span><span class="s2">"details"</span><span class="p">,</span> <span class="s2">"__getattr__"</span><span class="p">}</span>
+</span><span data-line="166">                    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__mro__</span>
+</span><span data-line="167">                <span class="p">):</span>
+</span><span data-line="168">                    <span class="k">raise</span>
+</span><span data-line="169">            <span class="k">return</span> <span class="n">_read_details</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model</span><span class="p">)</span>
+</span><span data-line="170">
+</span><span data-line="171">        <span class="bp">cls</span><span class="o">.</span><span class="fm">__getattribute__</span> <span class="o">=</span> <span class="fm">__getattribute__</span>
+</span><span data-line="172">        <span class="k">return</span> <span class="bp">cls</span>
 </span><span data-line="173">
-</span><span data-line="174">        <span class="n">items</span> <span class="o">=</span> <span class="n">_get_data</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">items_key</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">found</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
-</span><span data-line="175">        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
-</span><span data-line="176">            <span class="k">yield</span> <span class="n">item</span>
-</span><span data-line="177">            <span class="bp">self</span><span class="o">.</span><span class="n">found</span> <span class="o">+=</span> <span class="mi">1</span>
-</span><span data-line="178">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">found</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="p">:</span>
-</span><span data-line="179">                <span class="k">return</span>
-</span><span data-line="180">
-</span><span data-line="181">        <span class="bp">self</span><span class="o">.</span><span class="n">has_more</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">found</span> <span class="ow">and</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">has_more_key</span><span class="p">))</span>
-</span><span data-line="182">        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_more</span><span class="p">:</span>
-</span><span data-line="183">            <span class="k">return</span>
+</span><span data-line="174">    <span class="k">return</span> <span class="n">add_details</span>
+</span><span data-line="175">
+</span><span data-line="176">
+</span><span data-line="177"><span class="nd">@dataclasses</span><span class="o">.</span><span class="n">dataclass</span>
+</span><span data-line="178"><span class="k">class</span><span class="w"> </span><span class="nc">_Pages</span><span class="p">:</span>
+</span><span data-line="179">    <span class="n">count</span><span class="p">:</span> <span class="nb">int</span>
+</span><span data-line="180">    <span class="n">cursor</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="181">    <span class="n">found</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span data-line="182">    <span class="n">empty_pages</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span data-line="183">    <span class="n">has_more</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span>
 </span><span data-line="184">
-</span><span data-line="185">        <span class="bp">self</span><span class="o">.</span><span class="n">empty_pages</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">items</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">empty_pages</span> <span class="o">+</span> <span class="mi">1</span>
-</span><span data-line="186">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">empty_pages</span> <span class="o">==</span> <span class="mi">5</span><span class="p">:</span>
-</span><span data-line="187">            <span class="k">raise</span> <span class="n">EmptyResponseException</span><span class="p">(</span>
-</span><span data-line="188">                <span class="n">response</span><span class="p">,</span>
-</span><span data-line="189">                <span class="sa">f</span><span class="s2">"TikTok sent 5 empty pages in a row but says there are more. You already got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">found</span><span class="si">}</span><span class="s2"> items from this list."</span><span class="p">,</span>
-</span><span data-line="190">            <span class="p">)</span>
-</span><span data-line="191">        <span class="bp">self</span><span class="o">.</span><span class="n">cursor</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cursor"</span><span class="p">)</span>
+</span><span data-line="185">    <span class="k">def</span><span class="w"> </span><span class="nf">wants_more</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="186">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_more</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">found</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span>
+</span><span data-line="187">
+</span><span data-line="188">    <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span>
+</span><span data-line="189">        <span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">items_key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">has_more_key</span><span class="p">:</span> <span class="nb">str</span>
+</span><span data-line="190">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="191">        <span class="k">if</span> <span class="n">response</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="192">            <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
+</span><span data-line="193">                <span class="n">response</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span>
+</span><span data-line="194">            <span class="p">)</span>
+</span><span data-line="195">
+</span><span data-line="196">        <span class="n">items</span> <span class="o">=</span> <span class="n">_get_data</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">items_key</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">found</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+</span><span data-line="197">        <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">items</span><span class="p">:</span>
+</span><span data-line="198">            <span class="k">yield</span> <span class="n">item</span>
+</span><span data-line="199">            <span class="bp">self</span><span class="o">.</span><span class="n">found</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span data-line="200">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">found</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="p">:</span>
+</span><span data-line="201">                <span class="k">return</span>
+</span><span data-line="202">
+</span><span data-line="203">        <span class="bp">self</span><span class="o">.</span><span class="n">has_more</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">found</span> <span class="ow">and</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">has_more_key</span><span class="p">))</span>
+</span><span data-line="204">        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">has_more</span><span class="p">:</span>
+</span><span data-line="205">            <span class="k">return</span>
+</span><span data-line="206">
+</span><span data-line="207">        <span class="bp">self</span><span class="o">.</span><span class="n">empty_pages</span> <span class="o">=</span> <span class="mi">0</span> <span class="k">if</span> <span class="n">items</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">empty_pages</span> <span class="o">+</span> <span class="mi">1</span>
+</span><span data-line="208">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">empty_pages</span> <span class="o">==</span> <span class="mi">5</span><span class="p">:</span>
+</span><span data-line="209">            <span class="k">raise</span> <span class="n">EmptyResponseException</span><span class="p">(</span>
+</span><span data-line="210">                <span class="n">response</span><span class="p">,</span>
+</span><span data-line="211">                <span class="sa">f</span><span class="s2">"TikTok sent 5 empty pages in a row but says there are more. You already got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">found</span><span class="si">}</span><span class="s2"> items from this list."</span><span class="p">,</span>
+</span><span data-line="212">            <span class="p">)</span>
+</span><span data-line="213">        <span class="bp">self</span><span class="o">.</span><span class="n">cursor</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"cursor"</span><span class="p">)</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">

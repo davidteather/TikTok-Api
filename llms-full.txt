@@ -389,7 +389,7 @@ Here is [an example of a full video](https://gist.github.com/davidteather/7c3078
 
 ## Typed fields
 
-`user.details` has the main profile fields with fixed names and types. Version 7.6.0 and earlier do not have it. It needs Pydantic 2.5 or later, which this adds:
+`user.details` and `sound.details` have the main fields with fixed names and types. Version 7.6.0 and earlier do not have them. They need Pydantic 2.5 or later, which this adds:
 
 ```sh
 pip install "TikTokApi[models]"
@@ -403,9 +403,9 @@ details = user.details
 print(details.nickname, details.verified, details.stats.follower_count)
 ```
 
-Call `info()` first. Before that, a video's author has no counts, and every field is `None` for a user from `api.user()`, a search or a comment.
+Call `info()` first. Before that, a video's author and sound have no counts, and nothing is filled in for a sound from `api.sound()` or a user from `api.user()`, a search or a comment.
 
-Counts are numbers, so you don't need `int()`. A field is `None` if TikTok did not send it or changed it, and the rest still work. `details.model_dump()` gives a plain dictionary. Only users have `details` so far.
+Counts are numbers, so you don't need `int()`. A field is `None` if TikTok did not send it or changed it, and the rest still work. `details.stats` is always there, so reading a count from it is safe. `details.model_dump()` gives a plain dictionary. Only users and sounds have `details` so far.
 
 ## Save to a table
 
@@ -2155,6 +2155,13 @@ The duration of the song in seconds.
 
 Whether the song is original or not.
 
+<a id="TikTokApi.api.sound.Sound.details"></a>
+
+#### details *: [SoundDetails](api/sound.html.md#TikTokApi.models.SoundDetails)*
+
+The sound as typed fields, read from as_dict each time. Nothing is filled in for
+a sound from api.sound() until info() is called. Needs `pip install "TikTokApi[models]"`.
+
 <a id="TikTokApi.api.sound.Sound.id"></a>
 
 #### id *: str*
@@ -2206,6 +2213,72 @@ Returns Video objects of videos created with this sound.
 async for video in api.sound(id='7016547803243022337').videos():
     print(video.id)
 ```
+
+## Details
+
+[`Sound.details`](api/sound.html.md#TikTokApi.api.sound.Sound.details) gives you these. [Typed fields](reading-data.html.md#typed-fields) shows how to use them.
+
+<a id="TikTokApi.models.SoundDetails"></a>
+
+### *class* SoundDetails
+
+The fields of a sound.
+
+<a id="TikTokApi.models.SoundDetails.id"></a>
+
+#### id *: str | None*
+
+<a id="TikTokApi.models.SoundDetails.title"></a>
+
+#### title *: str | None*
+
+<a id="TikTokApi.models.SoundDetails.author_name"></a>
+
+#### author_name *: str | None*
+
+<a id="TikTokApi.models.SoundDetails.album"></a>
+
+#### album *: str | None*
+
+<a id="TikTokApi.models.SoundDetails.duration"></a>
+
+#### duration *: int | None*
+
+The length in seconds.
+
+<a id="TikTokApi.models.SoundDetails.original"></a>
+
+#### original *: bool | None*
+
+<a id="TikTokApi.models.SoundDetails.play_url"></a>
+
+#### play_url *: str | None*
+
+<a id="TikTokApi.models.SoundDetails.cover_large"></a>
+
+#### cover_large *: str | None*
+
+<a id="TikTokApi.models.SoundDetails.stats"></a>
+
+#### stats *: [SoundStats](api/sound.html.md#TikTokApi.models.SoundStats)*
+
+Only filled after [`Sound.info()`](api/sound.html.md#TikTokApi.api.sound.Sound.info).
+
+<a id="TikTokApi.models.SoundDetails.from_raw_data"></a>
+
+#### *classmethod* from_raw_data(data: Any) → Self
+
+Reads the data of an `as_dict`. It never raises for missing or unexpected fields.
+
+<a id="TikTokApi.models.SoundStats"></a>
+
+### *class* SoundStats
+
+The counts on a sound's page.
+
+<a id="TikTokApi.models.SoundStats.video_count"></a>
+
+#### video_count *: int | None*
 
 
 # api/playlist.html.md
