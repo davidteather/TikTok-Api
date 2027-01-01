@@ -45,7 +45,7 @@ git worktree remove ../tiktok-api-release
 | `leak` | `video.bytes()` changed the shared session headers |
 | `timeout` | One request had no answer within a minute. `video.info()`, `video.bytes()` and `video.image_urls` have only the 30 minute run limit |
 | `error` | The method failed, sent the wrong id, got no usable data or returned items without a key field such as `user_id`. An exception has its traceback in the terminal |
-| `did not run` | This version does not have the feature, setup failed, an earlier check closed the page, the captcha was not solved or the run reached its 30 minute limit. The terminal says which |
+| `did not run` | This version does not have the feature. Otherwise setup failed, an earlier check closed the page, the captcha was not solved or the run reached its 30 minute limit, and the terminal says which |
 
 Versions run at the same time, each in its own window. Compare them within one run only. TikTok sends different page sizes from one request to the next, so a single `ok` on the old version does not mean the bug is gone.
 

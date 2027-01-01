@@ -83,6 +83,7 @@ def api():
     [
         (PHOTO_LINK, [VIDEO_LINK]),
         (f"{PHOTO_LINK}?lang=en", [f"{VIDEO_LINK}?lang=en"]),
+        (f"{PHOTO_LINK}?from=/video/1", [f"{VIDEO_LINK}?from=/video/1"]),
         (VIDEO_LINK, [VIDEO_LINK]),
         (SHORT_LINK, [SHORT_LINK, f"{VIDEO_LINK}?_r=1"]),
     ],
@@ -107,6 +108,11 @@ async def test_a_video_link_that_mentions_a_photo_is_requested_unchanged(api, ti
 
     assert video.id == POST_ID
     assert tiktok == [link]
+
+
+def test_a_profile_link_that_mentions_a_photo_is_still_refused(api, tiktok):
+    with pytest.raises(TypeError, match="URL format not supported"):
+        api.video(url="https://www.tiktok.com/@user?next=/photo/1")
 
 
 def test_image_urls_follow_as_dict():
@@ -190,6 +196,18 @@ def test_an_image_without_a_usable_first_link_uses_the_next(unusable):
     video = TikTokApi().video(data={**POST, "imagePost": post})
 
     assert video.image_urls == ["https://backup/1.jpg", "https://cdn/2.jpg"]
+
+
+def test_an_error_in_a_scripts_own_image_urls_is_not_hidden(monkeypatch):
+    class WithBrokenProperty(Video):
+        @property
+        def image_urls(self):
+            return self.missing
+
+    monkeypatch.setattr(TikTokApi, "video", WithBrokenProperty)
+
+    with pytest.raises(AttributeError, match="missing"):
+        _ = TikTokApi().video(data=POST).image_urls
 
 
 def test_image_urls_are_not_stored():

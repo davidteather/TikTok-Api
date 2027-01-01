@@ -496,7 +496,8 @@ async def test_attended_captcha_still_ends_the_run(run, page, monkeypatch):
 @pytest.fixture
 def checkout(tmp_path):
     code = tmp_path / "checkout"
-    (code / "TikTokApi").mkdir(parents=True)
+    (code / "TikTokApi" / "api").mkdir(parents=True)
+    (code / "TikTokApi" / "api" / "video.py").write_text("class Video: pass")
     (code / "TikTokApi" / "__init__.py").write_text("raise ValueError('ms_token=x')")
     (code / "pyproject.toml").write_text('[project]\nversion = "1.2.3"\n')
     git = ["git", "-C", str(code), "-c", "user.name=t", "-c", "user.email=t"]
@@ -535,7 +536,6 @@ def test_run_file_has_only_public_fields(unattended, tmp_path, checkout):
 
 @pytest.fixture
 def checkout_with_photos(checkout):
-    (checkout / "TikTokApi" / "api").mkdir()
     (checkout / "TikTokApi" / "api" / "video.py").write_text("image_urls = []")
     git = ["git", "-C", str(checkout), "-c", "user.name=t", "-c", "user.email=t"]
     subprocess.run([*git, "add", "."], check=True)
@@ -546,6 +546,11 @@ def only_photos_and_users(unattended, tmp_path):
     unattended("--only", "user_info", "video_image_urls")
     [path] = (tmp_path / "runs").iterdir()
     return json.loads(path.read_text())["results"]
+
+
+def test_this_version_has_every_feature():
+    repo = Path(__file__).parents[2]
+    assert verify_live.available(repo, verify_live.CHECKS) == verify_live.CHECKS
 
 
 def test_a_feature_the_version_does_not_have_is_left_out(unattended, tmp_path):

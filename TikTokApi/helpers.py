@@ -37,9 +37,12 @@ def extract_video_id_from_url(url, headers=None, proxy=None):
 
 
 def _video_page(url):
-    if isinstance(url, str) and "/video/" not in url:
-        return url.replace("/photo/", "/video/", 1)
-    return url
+    if not isinstance(url, str):
+        return url
+    page, mark, query = url.partition("?")
+    if "/video/" not in page:
+        page = page.replace("/photo/", "/video/", 1)
+    return page + mark + query
 
 
 def _clean_proxy(proxy) -> dict[str, Any]:
