@@ -38,7 +38,7 @@ print(stats["followerCount"], stats["followingCount"])
 (region)=
 ### Can I choose a country, or see where a video is from?
 
-There is no setting that picks a country. A different language and time zone can change which videos TikTok sends, but don't count on it. Set them when you create your sessions:
+There is no setting that picks a country. A different language and time zone can change which videos TikTok sends, but don't count on it. Put this in place of the `create_sessions` line in the script:
 
 ```python
 await api.create_sessions(
@@ -50,9 +50,9 @@ await api.create_sessions(
 )
 ```
 
-On January 1, 2027, three tries gave 17, 12 and 8 Portuguese videos out of 40 trending ones. One try with `ja-JP` still gave mostly English videos. We have not tested a proxy in another country.
+On January 1, 2027, three tries gave 17, 12 and 8 Portuguese videos out of 40 trending ones, and one try without it gave none. Two tries with `ja-JP` still gave mostly English videos. We have not tested a proxy in another country.
 
-To see where a video was made, call `await video.info()` and read `video.as_dict.get("locationCreated")`, which is a country code such as `US`. Videos from a list don't have it. We found no country for a user in any of TikTok's answers.
+To see where a video was made, call `await video.info()` and read `video.as_dict.get("locationCreated")`, which is a country code such as `US`. Videos from a list don't have it. The user profiles we checked had no country.
 
 (captions)=
 ### Can I get captions or a transcript?
@@ -100,12 +100,12 @@ No. Each session uses the one TikTok gives its browser. If your requests return 
 (need-video-info)=
 ### Do I need to call video.info()?
 
-Not for videos from a list, such as `user.videos()` or `hashtag.videos()`. They already have their description, author, date and stats. Call it for a video you made from a link, or when you need a field that lists leave out, such as [`locationCreated`](#region).
+Not for videos from a list, such as `user.videos()` or `hashtag.videos()`. They already have their description, author, date and stats. Call it for a video you made from a link, or when you need a field that lists leave out, such as [`locationCreated`](faq.md#region).
 
 (info-blocks)=
 ### Why do my other tasks stop while video.info() runs?
 
-`video.info()` makes a blocking request, so nothing else in your program runs until TikTok answers. That also means `asyncio.gather()` doesn't make it faster, and `asyncio.wait_for()` can't interrupt it. Skip it when [you don't need it](#need-video-info).
+`video.info()` makes a blocking request, so nothing else in your program runs until TikTok answers. That also means `asyncio.gather()` doesn't make it faster, and `asyncio.wait_for()` can't interrupt it. Skip it when [you don't need it](faq.md#need-video-info).
 
 `video.bytes()` blocks too. To let other tasks run during a download, stream it:
 
@@ -144,7 +144,7 @@ Write plain `NAME=value` lines in the file, without quotes, because Docker keeps
 (status-codes)=
 ### What do TikTok's status codes mean?
 
-We know of no official list. TikTok puts the code in `statusCode` or `status_code`, and the library puts it in `error.error_code` when you catch an `InvalidResponseException`. For `video.info()`, `error_code` is the HTTP status instead.
+We know of no official list. TikTok puts the code in `statusCode` or `status_code`, and the library puts it in `error.error_code` when you catch an `InvalidResponseException`. It is `None` if TikTok sent no error code. For `video.info()`, it is the HTTP status instead.
 
 We got these on January 1, 2027. The words in quotes are TikTok's own.
 

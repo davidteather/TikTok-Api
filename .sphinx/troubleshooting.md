@@ -121,7 +121,7 @@ For some hashtags, TikTok only shows a few videos to people who aren't logged in
 
 If your browser shows more than the loop returned, wait a few minutes and run it again.
 
-If the first page has no items, the list ends even if TikTok says there are more. Five empty pages in a row later on raise [an error](#a-list-stops-with-5-empty-pages-in-a-row) instead.
+If the first page has no items, the list ends even if TikTok says there are more. Five empty pages in a row later on raise [an error](troubleshooting.md#a-list-stops-with-5-empty-pages-in-a-row) instead.
 
 ## Still stuck?
 

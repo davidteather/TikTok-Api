@@ -387,7 +387,7 @@ def test_every_question_has_a_link_that_opens_it_without_javascript(browser, sit
         page.goto(f"{sites['empty']}faq.html#{label}", wait_until="domcontentloaded")
         expect(page.locator("details")).to_have_count(len(questions))
         opened = page.locator("details[open]")
-        expect(opened.locator("summary")).to_have_text(f"{question}¶")
+        expect(opened.locator("summary")).to_have_text(question)
         expect(opened.locator(f"#{label}")).to_be_in_viewport()
         page.close()
 
@@ -396,9 +396,9 @@ def test_every_question_has_a_link_that_opens_it_without_javascript(browser, sit
 def test_markdown_copies_have_every_question_and_answer(built_docs, name):
     source = (REPO / ".sphinx/faq.md").read_text().split("\n# ")[1]
     copy = (built_docs["empty"] / name).read_text()
-    lines = [
-        line for line in source.splitlines() if not re.search(r"\]\(|\)=$|^\|", line)
-    ]
+    assert "]()" not in copy
+    source, copy = (re.sub(r"\]\(\S+\)", "]", text) for text in (source, copy))
+    lines = [line for line in source.splitlines() if not re.search(r"\)=$|^\|", line)]
     assert [line for line in lines if line not in copy] == []
     codes = re.findall(r"^\| (`\d+`)", source, re.M)
     assert [code for code in codes if f"| {code}" not in copy] == []

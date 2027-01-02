@@ -154,7 +154,7 @@ def collapse_questions(app, doctree):
         answer["ids"] = question["ids"]
         title += nodes.reference(
             "",
-            "¶",
+            "",
             refid=answer["ids"][0],
             internal=True,
             classes=["headerlink"],

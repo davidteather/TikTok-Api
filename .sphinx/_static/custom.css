@@ -166,6 +166,9 @@ details.question::after {
 .yue details.question > [id] {
   scroll-margin-top: calc(var(--sy-s-offset-top) + 120px);
 }
+.yue details.question > summary a.headerlink::before {
+  content: "¶";
+}
 .yue details.question > summary:is(:hover, :focus-within) a.headerlink {
   visibility: visible;
 }
