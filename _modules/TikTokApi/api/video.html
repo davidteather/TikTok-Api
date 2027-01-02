@@ -225,462 +225,515 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="63">    <span class="k">return</span> <span class="n">urls</span>
 </span><span data-line="64">
 </span><span data-line="65">
+</span><span data-line="66"><span class="k">def</span><span class="w"> </span><span class="nf">_get_addresses</span><span class="p">(</span><span class="n">video_data</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="67">    <span class="n">play_address</span> <span class="o">=</span> <span class="n">video_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"playAddr"</span><span class="p">)</span>
+</span><span data-line="68">    <span class="n">first</span> <span class="o">=</span> <span class="n">video_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"downloadAddr"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">play_address</span>
+</span><span data-line="69">    <span class="n">files</span> <span class="o">=</span> <span class="p">[[</span><span class="n">play_address</span><span class="p">]]</span>
+</span><span data-line="70">    <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">KeyError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+</span><span data-line="71">        <span class="k">for</span> <span class="n">quality</span> <span class="ow">in</span> <span class="n">video_data</span><span class="p">[</span><span class="s2">"bitrateInfo"</span><span class="p">]:</span>
+</span><span data-line="72">            <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">KeyError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
+</span><span data-line="73">                <span class="n">files</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="o">*</span><span class="nb">reversed</span><span class="p">(</span><span class="n">quality</span><span class="p">[</span><span class="s2">"PlayAddr"</span><span class="p">][</span><span class="s2">"UrlList"</span><span class="p">])])</span>
+</span><span data-line="74">    <span class="n">files</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">links</span><span class="p">:</span> <span class="n">play_address</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">links</span><span class="p">)</span>
+</span><span data-line="75">    <span class="n">others</span> <span class="o">=</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span>
+</span><span data-line="76">        <span class="n">link</span>
+</span><span data-line="77">        <span class="k">for</span> <span class="n">links</span> <span class="ow">in</span> <span class="n">files</span>
+</span><span data-line="78">        <span class="k">for</span> <span class="n">link</span> <span class="ow">in</span> <span class="n">links</span>
+</span><span data-line="79">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">link</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">link</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"http"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">link</span> <span class="o">!=</span> <span class="n">first</span>
+</span><span data-line="80">    <span class="p">)</span>
+</span><span data-line="81">    <span class="k">return</span> <span class="p">[</span><span class="n">first</span><span class="p">,</span> <span class="o">*</span><span class="n">others</span><span class="p">][:</span><span class="mi">5</span><span class="p">]</span>
+</span><span data-line="82">
+</span><span data-line="83">
+</span><span data-line="84"><span class="k">def</span><span class="w"> </span><span class="nf">_is_refused</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="85">    <span class="k">return</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">builtins</span><span class="o">.</span><span class="n">bytes</span><span class="p">)</span> <span class="ow">and</span> <span class="p">(</span>
+</span><span data-line="86">        <span class="n">data</span><span class="p">[:</span><span class="mi">99</span><span class="p">]</span><span class="o">.</span><span class="n">lstrip</span><span class="p">()[:</span><span class="mi">1</span><span class="p">]</span> <span class="ow">in</span> <span class="p">(</span><span class="sa">b</span><span class="s2">""</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"&lt;"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"{"</span><span class="p">)</span>
+</span><span data-line="87">    <span class="p">)</span>
+</span><span data-line="88">
+</span><span data-line="89">
 <div class="viewcode-block" id="Video">
 <a class="viewcode-back" href="../../../api/video.html#TikTokApi.api.video.Video">[docs]</a>
-</span><span data-line="66"><span class="nd">@_with_details</span><span class="p">(</span><span class="s2">"VideoDetails"</span><span class="p">,</span> <span class="n">image_urls</span><span class="o">=</span><span class="n">_read_image_urls</span><span class="p">)</span>
-</span><span data-line="67"><span class="k">class</span><span class="w"> </span><span class="nc">Video</span><span class="p">:</span>
-</span><span data-line="68"><span class="w">    </span><span class="sd">"""</span>
-</span><span data-line="69"><span class="sd">    A TikTok Video class</span>
-</span><span data-line="70">
-</span><span data-line="71"><span class="sd">    Example:</span>
-</span><span data-line="72"><span class="sd">        .. code-block:: python</span>
-</span><span data-line="73">
-</span><span data-line="74"><span class="sd">            video = api.video(id='7041997751718137094')</span>
-</span><span data-line="75"><span class="sd">    """</span>
-</span><span data-line="76">
-</span><span data-line="77">    <span class="n">parent</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="n">TikTokApi</span><span class="p">]</span>
-</span><span data-line="78">
-</span><span data-line="79">    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
-</span><span data-line="80"><span class="w">    </span><span class="sd">"""TikTok's ID of the Video"""</span>
-</span><span data-line="81">    <span class="n">url</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
-</span><span data-line="82"><span class="w">    </span><span class="sd">"""The URL of the Video"""</span>
-</span><span data-line="83">    <span class="n">create_time</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">datetime</span><span class="p">]</span>
-</span><span data-line="84"><span class="w">    </span><span class="sd">"""The creation time of the Video"""</span>
-</span><span data-line="85">    <span class="n">stats</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span>
-</span><span data-line="86"><span class="w">    </span><span class="sd">"""TikTok's stats of the Video"""</span>
-</span><span data-line="87">    <span class="n">author</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">User</span><span class="p">]</span>
-</span><span data-line="88"><span class="w">    </span><span class="sd">"""The User who created the Video"""</span>
-</span><span data-line="89">    <span class="n">sound</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sound</span><span class="p">]</span>
-</span><span data-line="90"><span class="w">    </span><span class="sd">"""The Sound that is associated with the Video"""</span>
-</span><span data-line="91">    <span class="n">hashtags</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">Hashtag</span><span class="p">]]</span>
-</span><span data-line="92"><span class="w">    </span><span class="sd">"""A List of Hashtags on the Video"""</span>
-</span><span data-line="93">    <span class="n">as_dict</span><span class="p">:</span> <span class="nb">dict</span>
-</span><span data-line="94"><span class="w">    </span><span class="sd">"""The raw data associated with this Video."""</span>
-</span><span data-line="95">
-</span><span data-line="96">    <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
-</span><span data-line="97">        <span class="n">details</span><span class="p">:</span> <span class="n">VideoDetails</span>
-</span><span data-line="98"><span class="w">        </span><span class="sd">"""The video as typed fields, read from as_dict each time. Nothing is filled in for a</span>
-</span><span data-line="99"><span class="sd">        video from api.video() until info() is called. Needs ``pip install "TikTokApi[models]"``."""</span>
-</span><span data-line="100">        <span class="n">image_urls</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
-</span><span data-line="101"><span class="w">        </span><span class="sd">"""The links to the images of a photo post, in order, read from as_dict each time. Empty for</span>
-</span><span data-line="102"><span class="sd">        a normal video, and for a video from api.video() until info() is called."""</span>
-</span><span data-line="103">
-</span><span data-line="104">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span data-line="105">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="106">        <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="107">        <span class="n">url</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="108">        <span class="n">data</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="109">        <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span data-line="110">    <span class="p">):</span>
-</span><span data-line="111"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="112"><span class="sd">        You must provide the id or a valid url, else this will fail.</span>
-</span><span data-line="113"><span class="sd">        """</span>
-</span><span data-line="114">        <span class="bp">self</span><span class="o">.</span><span class="n">id</span> <span class="o">=</span> <span class="nb">id</span>
-</span><span data-line="115">        <span class="bp">self</span><span class="o">.</span><span class="n">url</span> <span class="o">=</span> <span class="n">url</span>
-</span><span data-line="116">        <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="117">            <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span> <span class="o">=</span> <span class="n">data</span>
-</span><span data-line="118">            <span class="bp">self</span><span class="o">.</span><span class="n">__extract_from_data</span><span class="p">()</span>
-</span><span data-line="119">        <span class="k">elif</span> <span class="n">url</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="120">            <span class="n">i</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">_get_session</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="121">            <span class="n">proxy</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_get_proxy_and_limit</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="122">            <span class="k">with</span> <span class="p">(</span>
-</span><span data-line="123">                <span class="n">_secrets</span><span class="o">.</span><span class="n">hiding_secrets</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">proxy</span><span class="p">),</span>
-</span><span data-line="124">                <span class="n">_hiding_certificate_warnings</span><span class="p">(</span><span class="n">proxy</span><span class="p">),</span>
-</span><span data-line="125">            <span class="p">):</span>
-</span><span data-line="126">                <span class="bp">self</span><span class="o">.</span><span class="n">id</span> <span class="o">=</span> <span class="n">extract_video_id_from_url</span><span class="p">(</span>
-</span><span data-line="127">                    <span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">proxy</span><span class="o">=</span><span class="n">proxy</span>
-</span><span data-line="128">                <span class="p">)</span>
-</span><span data-line="129">
-</span><span data-line="130">        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="131">            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"You must provide id or url parameter."</span><span class="p">)</span>
-</span><span data-line="132">
+</span><span data-line="90"><span class="nd">@_with_details</span><span class="p">(</span><span class="s2">"VideoDetails"</span><span class="p">,</span> <span class="n">image_urls</span><span class="o">=</span><span class="n">_read_image_urls</span><span class="p">)</span>
+</span><span data-line="91"><span class="k">class</span><span class="w"> </span><span class="nc">Video</span><span class="p">:</span>
+</span><span data-line="92"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="93"><span class="sd">    A TikTok Video class</span>
+</span><span data-line="94">
+</span><span data-line="95"><span class="sd">    Example:</span>
+</span><span data-line="96"><span class="sd">        .. code-block:: python</span>
+</span><span data-line="97">
+</span><span data-line="98"><span class="sd">            video = api.video(id='7041997751718137094')</span>
+</span><span data-line="99"><span class="sd">    """</span>
+</span><span data-line="100">
+</span><span data-line="101">    <span class="n">parent</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="n">TikTokApi</span><span class="p">]</span>
+</span><span data-line="102">
+</span><span data-line="103">    <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+</span><span data-line="104"><span class="w">    </span><span class="sd">"""TikTok's ID of the Video"""</span>
+</span><span data-line="105">    <span class="n">url</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+</span><span data-line="106"><span class="w">    </span><span class="sd">"""The URL of the Video"""</span>
+</span><span data-line="107">    <span class="n">create_time</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">datetime</span><span class="p">]</span>
+</span><span data-line="108"><span class="w">    </span><span class="sd">"""The creation time of the Video"""</span>
+</span><span data-line="109">    <span class="n">stats</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span>
+</span><span data-line="110"><span class="w">    </span><span class="sd">"""TikTok's stats of the Video"""</span>
+</span><span data-line="111">    <span class="n">author</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">User</span><span class="p">]</span>
+</span><span data-line="112"><span class="w">    </span><span class="sd">"""The User who created the Video"""</span>
+</span><span data-line="113">    <span class="n">sound</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Sound</span><span class="p">]</span>
+</span><span data-line="114"><span class="w">    </span><span class="sd">"""The Sound that is associated with the Video"""</span>
+</span><span data-line="115">    <span class="n">hashtags</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">Hashtag</span><span class="p">]]</span>
+</span><span data-line="116"><span class="w">    </span><span class="sd">"""A List of Hashtags on the Video"""</span>
+</span><span data-line="117">    <span class="n">as_dict</span><span class="p">:</span> <span class="nb">dict</span>
+</span><span data-line="118"><span class="w">    </span><span class="sd">"""The raw data associated with this Video."""</span>
+</span><span data-line="119">
+</span><span data-line="120">    <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+</span><span data-line="121">        <span class="n">details</span><span class="p">:</span> <span class="n">VideoDetails</span>
+</span><span data-line="122"><span class="w">        </span><span class="sd">"""The video as typed fields, read from as_dict each time. Nothing is filled in for a</span>
+</span><span data-line="123"><span class="sd">        video from api.video() until info() is called. Needs ``pip install "TikTokApi[models]"``."""</span>
+</span><span data-line="124">        <span class="n">image_urls</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
+</span><span data-line="125"><span class="w">        </span><span class="sd">"""The links to the images of a photo post, in order, read from as_dict each time. Empty for</span>
+</span><span data-line="126"><span class="sd">        a normal video, and for a video from api.video() until info() is called."""</span>
+</span><span data-line="127">
+</span><span data-line="128">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span data-line="129">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="130">        <span class="nb">id</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="131">        <span class="n">url</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="132">        <span class="n">data</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="133">        <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span data-line="134">    <span class="p">):</span>
+</span><span data-line="135"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="136"><span class="sd">        You must provide the id or a valid url, else this will fail.</span>
+</span><span data-line="137"><span class="sd">        """</span>
+</span><span data-line="138">        <span class="bp">self</span><span class="o">.</span><span class="n">id</span> <span class="o">=</span> <span class="nb">id</span>
+</span><span data-line="139">        <span class="bp">self</span><span class="o">.</span><span class="n">url</span> <span class="o">=</span> <span class="n">url</span>
+</span><span data-line="140">        <span class="k">if</span> <span class="n">data</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="141">            <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span> <span class="o">=</span> <span class="n">data</span>
+</span><span data-line="142">            <span class="bp">self</span><span class="o">.</span><span class="n">__extract_from_data</span><span class="p">()</span>
+</span><span data-line="143">        <span class="k">elif</span> <span class="n">url</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="144">            <span class="n">i</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">_get_session</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="145">            <span class="n">proxy</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_get_proxy_and_limit</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="146">            <span class="k">with</span> <span class="p">(</span>
+</span><span data-line="147">                <span class="n">_secrets</span><span class="o">.</span><span class="n">hiding_secrets</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">proxy</span><span class="p">),</span>
+</span><span data-line="148">                <span class="n">_hiding_certificate_warnings</span><span class="p">(</span><span class="n">proxy</span><span class="p">),</span>
+</span><span data-line="149">            <span class="p">):</span>
+</span><span data-line="150">                <span class="bp">self</span><span class="o">.</span><span class="n">id</span> <span class="o">=</span> <span class="n">extract_video_id_from_url</span><span class="p">(</span>
+</span><span data-line="151">                    <span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">proxy</span><span class="o">=</span><span class="n">proxy</span>
+</span><span data-line="152">                <span class="p">)</span>
+</span><span data-line="153">
+</span><span data-line="154">        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="155">            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"You must provide id or url parameter."</span><span class="p">)</span>
+</span><span data-line="156">
 <div class="viewcode-block" id="Video.from_url">
 <a class="viewcode-back" href="../../../api/video.html#TikTokApi.api.video.Video.from_url">[docs]</a>
-</span><span data-line="133">    <span class="nd">@classmethod</span>
-</span><span data-line="134">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">from_url</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Video</span><span class="p">:</span>
-</span><span data-line="135"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="136"><span class="sd">        Creates a video from its URL, like ``api.video(url=...)``, without holding up your other</span>
-</span><span data-line="137"><span class="sd">        tasks while it looks up the ID. Links that redirect, such as ``https://m.tiktok.com/v/...``, work too.</span>
-</span><span data-line="138"><span class="sd">        If your proxy needs ``ignore_https_errors``, your other tasks still wait.</span>
-</span><span data-line="139">
-</span><span data-line="140"><span class="sd">        Example:</span>
-</span><span data-line="141"><span class="sd">            .. code-block:: python</span>
-</span><span data-line="142">
-</span><span data-line="143"><span class="sd">                video = await api.video.from_url('https://www.tiktok.com/@davidteathercodes/video/7074717081563942186')</span>
-</span><span data-line="144"><span class="sd">                await video.info()</span>
-</span><span data-line="145"><span class="sd">        """</span>
-</span><span data-line="146">        <span class="n">i</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">_get_session</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="147">        <span class="n">proxy</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_get_proxy_and_limit</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="148">        <span class="k">if</span> <span class="n">proxy</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ignore_https_errors"</span><span class="p">):</span>
-</span><span data-line="149">            <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="n">url</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="o">**</span><span class="n">kwargs</span><span class="p">,</span> <span class="s2">"session_index"</span><span class="p">:</span> <span class="n">i</span><span class="p">})</span>
-</span><span data-line="150">        <span class="k">with</span> <span class="n">_secrets</span><span class="o">.</span><span class="n">hiding_secrets</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">proxy</span><span class="p">):</span>
-</span><span data-line="151">            <span class="n">video_id</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">to_thread</span><span class="p">(</span>
-</span><span data-line="152">                <span class="n">extract_video_id_from_url</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">proxy</span><span class="o">=</span><span class="n">proxy</span>
-</span><span data-line="153">            <span class="p">)</span>
-</span><span data-line="154">        <span class="n">video</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">video_id</span><span class="p">)</span>
-</span><span data-line="155">        <span class="n">video</span><span class="o">.</span><span class="n">url</span> <span class="o">=</span> <span class="n">url</span>
-</span><span data-line="156">        <span class="k">return</span> <span class="n">video</span></div>
+</span><span data-line="157">    <span class="nd">@classmethod</span>
+</span><span data-line="158">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">from_url</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Video</span><span class="p">:</span>
+</span><span data-line="159"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="160"><span class="sd">        Creates a video from its URL, like ``api.video(url=...)``, without holding up your other</span>
+</span><span data-line="161"><span class="sd">        tasks while it looks up the ID. Links that redirect, such as ``https://m.tiktok.com/v/...``, work too.</span>
+</span><span data-line="162"><span class="sd">        If your proxy needs ``ignore_https_errors``, your other tasks still wait.</span>
+</span><span data-line="163">
+</span><span data-line="164"><span class="sd">        Example:</span>
+</span><span data-line="165"><span class="sd">            .. code-block:: python</span>
+</span><span data-line="166">
+</span><span data-line="167"><span class="sd">                video = await api.video.from_url('https://www.tiktok.com/@davidteathercodes/video/7074717081563942186')</span>
+</span><span data-line="168"><span class="sd">                await video.info()</span>
+</span><span data-line="169"><span class="sd">        """</span>
+</span><span data-line="170">        <span class="n">i</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">_get_session</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="171">        <span class="n">proxy</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_get_proxy_and_limit</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="172">        <span class="k">if</span> <span class="n">proxy</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ignore_https_errors"</span><span class="p">):</span>
+</span><span data-line="173">            <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="n">url</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="o">**</span><span class="n">kwargs</span><span class="p">,</span> <span class="s2">"session_index"</span><span class="p">:</span> <span class="n">i</span><span class="p">})</span>
+</span><span data-line="174">        <span class="k">with</span> <span class="n">_secrets</span><span class="o">.</span><span class="n">hiding_secrets</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">proxy</span><span class="p">):</span>
+</span><span data-line="175">            <span class="n">video_id</span> <span class="o">=</span> <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">to_thread</span><span class="p">(</span>
+</span><span data-line="176">                <span class="n">extract_video_id_from_url</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">proxy</span><span class="o">=</span><span class="n">proxy</span>
+</span><span data-line="177">            <span class="p">)</span>
+</span><span data-line="178">        <span class="n">video</span> <span class="o">=</span> <span class="bp">cls</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">video_id</span><span class="p">)</span>
+</span><span data-line="179">        <span class="n">video</span><span class="o">.</span><span class="n">url</span> <span class="o">=</span> <span class="n">url</span>
+</span><span data-line="180">        <span class="k">return</span> <span class="n">video</span></div>
 
-</span><span data-line="157">
+</span><span data-line="181">
 <div class="viewcode-block" id="Video.info">
 <a class="viewcode-back" href="../../../api/video.html#TikTokApi.api.video.Video.info">[docs]</a>
-</span><span data-line="158">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="159"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="160"><span class="sd">        Returns a dictionary of all data associated with a TikTok Video.</span>
-</span><span data-line="161">
-</span><span data-line="162"><span class="sd">        The video needs its url to be set.</span>
-</span><span data-line="163">
-</span><span data-line="164"><span class="sd">        Note: This is slow since it requires an HTTP request, avoid using this if possible.</span>
-</span><span data-line="165"><span class="sd">        Note: TikTok's page for a photo link has no data, so this asks for the same post's video page.</span>
-</span><span data-line="166">
-</span><span data-line="167"><span class="sd">        Returns:</span>
-</span><span data-line="168"><span class="sd">            dict: A dictionary of all data associated with a TikTok Video.</span>
-</span><span data-line="169">
-</span><span data-line="170"><span class="sd">        Raises:</span>
-</span><span data-line="171"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
-</span><span data-line="172">
-</span><span data-line="173"><span class="sd">        Example:</span>
-</span><span data-line="174"><span class="sd">            .. code-block:: python</span>
-</span><span data-line="175">
-</span><span data-line="176"><span class="sd">                url = "https://www.tiktok.com/@davidteathercodes/video/7106686413101468970"</span>
-</span><span data-line="177"><span class="sd">                video_info = await api.video(url=url).info()</span>
-</span><span data-line="178"><span class="sd">        """</span>
-</span><span data-line="179">        <span class="n">i</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">_get_session</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="180">        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="s2">"_died"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-</span><span data-line="181">            <span class="n">i</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">_pick_session</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="182">        <span class="n">proxy</span><span class="p">,</span> <span class="n">limit</span> <span class="o">=</span> <span class="n">_get_proxy_and_limit</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="183">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">url</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="184">            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"To call video.info() you need to set the video's url."</span><span class="p">)</span>
+</span><span data-line="182">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">info</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="183"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="184"><span class="sd">        Returns a dictionary of all data associated with a TikTok Video.</span>
 </span><span data-line="185">
-</span><span data-line="186">        <span class="k">with</span> <span class="p">(</span>
-</span><span data-line="187">            <span class="n">_secrets</span><span class="o">.</span><span class="n">hiding_secrets</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">proxy</span><span class="p">),</span>
-</span><span data-line="188">            <span class="n">_hiding_certificate_warnings</span><span class="p">(</span><span class="n">proxy</span><span class="p">),</span>
-</span><span data-line="189">        <span class="p">):</span>
-</span><span data-line="190">            <span class="n">client</span> <span class="o">=</span> <span class="n">_socks_session</span><span class="p">(</span><span class="n">proxy</span><span class="p">)</span> <span class="ow">or</span> <span class="n">requests</span>
-</span><span data-line="191">            <span class="n">options</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="192">                <span class="s2">"headers"</span><span class="p">:</span> <span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">,</span>
-</span><span data-line="193">                <span class="o">**</span><span class="n">_request_options</span><span class="p">(</span><span class="n">proxy</span><span class="p">),</span>
-</span><span data-line="194">                <span class="o">**</span><span class="n">limit</span><span class="p">,</span>
-</span><span data-line="195">            <span class="p">}</span>
-</span><span data-line="196">            <span class="n">r</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">_video_page</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">url</span><span class="p">),</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
-</span><span data-line="197">            <span class="n">page</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"url"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="198">            <span class="k">if</span> <span class="n">page</span> <span class="o">!=</span> <span class="n">_video_page</span><span class="p">(</span><span class="n">page</span><span class="p">):</span>
-</span><span data-line="199">                <span class="n">r</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">_video_page</span><span class="p">(</span><span class="n">page</span><span class="p">),</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
-</span><span data-line="200">        <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
-</span><span data-line="201">            <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
-</span><span data-line="202">                <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span><span class="p">,</span> <span class="n">error_code</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span>
-</span><span data-line="203">            <span class="p">)</span>
-</span><span data-line="204">
-</span><span data-line="205">        <span class="c1"># Try SIGI_STATE first</span>
-</span><span data-line="206">        <span class="c1"># extract tag &lt;script id="SIGI_STATE" type="application/json"&gt;{..}&lt;/script&gt;</span>
-</span><span data-line="207">        <span class="c1"># extract json in the middle</span>
-</span><span data-line="208">
-</span><span data-line="209">        <span class="n">video_info</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="210">        <span class="n">start</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">'&lt;script id="SIGI_STATE" type="application/json"&gt;'</span><span class="p">)</span>
-</span><span data-line="211">        <span class="k">if</span> <span class="n">start</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
-</span><span data-line="212">            <span class="n">start</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="s1">'&lt;script id="SIGI_STATE" type="application/json"&gt;'</span><span class="p">)</span>
-</span><span data-line="213">            <span class="n">end</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"&lt;/script&gt;"</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span>
-</span><span data-line="214">
-</span><span data-line="215">            <span class="k">if</span> <span class="n">end</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
-</span><span data-line="216">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
-</span><span data-line="217">                    <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
-</span><span data-line="218">                    <span class="s2">"TikTok returned an invalid response."</span><span class="p">,</span>
-</span><span data-line="219">                    <span class="n">error_code</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span>
-</span><span data-line="220">                <span class="p">)</span>
-</span><span data-line="221">
-</span><span data-line="222">            <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">])</span>
-</span><span data-line="223">            <span class="n">video_info</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ItemModule"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>
-</span><span data-line="224">
-</span><span data-line="225">        <span class="k">if</span> <span class="n">video_info</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="226">            <span class="c1"># Try __UNIVERSAL_DATA_FOR_REHYDRATION__ next</span>
-</span><span data-line="227">
-</span><span data-line="228">            <span class="c1"># extract tag &lt;script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json"&gt;{..}&lt;/script&gt;</span>
-</span><span data-line="229">            <span class="c1"># extract json in the middle</span>
-</span><span data-line="230">
-</span><span data-line="231">            <span class="n">start</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">find</span><span class="p">(</span>
-</span><span data-line="232">                <span class="s1">'&lt;script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json"&gt;'</span>
-</span><span data-line="233">            <span class="p">)</span>
-</span><span data-line="234">            <span class="k">if</span> <span class="n">start</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
-</span><span data-line="235">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
-</span><span data-line="236">                    <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
-</span><span data-line="237">                    <span class="s2">"TikTok returned an invalid response."</span><span class="p">,</span>
-</span><span data-line="238">                    <span class="n">error_code</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span>
-</span><span data-line="239">                <span class="p">)</span>
-</span><span data-line="240">
-</span><span data-line="241">            <span class="n">start</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span>
-</span><span data-line="242">                <span class="s1">'&lt;script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json"&gt;'</span>
-</span><span data-line="243">            <span class="p">)</span>
-</span><span data-line="244">            <span class="n">end</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"&lt;/script&gt;"</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span>
+</span><span data-line="186"><span class="sd">        The video needs its url to be set.</span>
+</span><span data-line="187">
+</span><span data-line="188"><span class="sd">        Note: This is slow since it requires an HTTP request, avoid using this if possible.</span>
+</span><span data-line="189"><span class="sd">        Note: TikTok's page for a photo link has no data, so this asks for the same post's video page.</span>
+</span><span data-line="190">
+</span><span data-line="191"><span class="sd">        Returns:</span>
+</span><span data-line="192"><span class="sd">            dict: A dictionary of all data associated with a TikTok Video.</span>
+</span><span data-line="193">
+</span><span data-line="194"><span class="sd">        Raises:</span>
+</span><span data-line="195"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
+</span><span data-line="196">
+</span><span data-line="197"><span class="sd">        Example:</span>
+</span><span data-line="198"><span class="sd">            .. code-block:: python</span>
+</span><span data-line="199">
+</span><span data-line="200"><span class="sd">                url = "https://www.tiktok.com/@davidteathercodes/video/7106686413101468970"</span>
+</span><span data-line="201"><span class="sd">                video_info = await api.video(url=url).info()</span>
+</span><span data-line="202"><span class="sd">        """</span>
+</span><span data-line="203">        <span class="n">i</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">_get_session</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="204">        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="s2">"_died"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+</span><span data-line="205">            <span class="n">i</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">_pick_session</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="206">        <span class="n">proxy</span><span class="p">,</span> <span class="n">limit</span> <span class="o">=</span> <span class="n">_get_proxy_and_limit</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="207">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">url</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="208">            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"To call video.info() you need to set the video's url."</span><span class="p">)</span>
+</span><span data-line="209">
+</span><span data-line="210">        <span class="k">with</span> <span class="p">(</span>
+</span><span data-line="211">            <span class="n">_secrets</span><span class="o">.</span><span class="n">hiding_secrets</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">,</span> <span class="n">proxy</span><span class="p">),</span>
+</span><span data-line="212">            <span class="n">_hiding_certificate_warnings</span><span class="p">(</span><span class="n">proxy</span><span class="p">),</span>
+</span><span data-line="213">        <span class="p">):</span>
+</span><span data-line="214">            <span class="n">client</span> <span class="o">=</span> <span class="n">_socks_session</span><span class="p">(</span><span class="n">proxy</span><span class="p">)</span> <span class="ow">or</span> <span class="n">requests</span>
+</span><span data-line="215">            <span class="n">options</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="216">                <span class="s2">"headers"</span><span class="p">:</span> <span class="n">session</span><span class="o">.</span><span class="n">headers</span><span class="p">,</span>
+</span><span data-line="217">                <span class="o">**</span><span class="n">_request_options</span><span class="p">(</span><span class="n">proxy</span><span class="p">),</span>
+</span><span data-line="218">                <span class="o">**</span><span class="n">limit</span><span class="p">,</span>
+</span><span data-line="219">            <span class="p">}</span>
+</span><span data-line="220">            <span class="n">r</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">_video_page</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">url</span><span class="p">),</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+</span><span data-line="221">            <span class="n">page</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"url"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="222">            <span class="k">if</span> <span class="n">page</span> <span class="o">!=</span> <span class="n">_video_page</span><span class="p">(</span><span class="n">page</span><span class="p">):</span>
+</span><span data-line="223">                <span class="n">r</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">_video_page</span><span class="p">(</span><span class="n">page</span><span class="p">),</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span>
+</span><span data-line="224">        <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">status_code</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
+</span><span data-line="225">            <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
+</span><span data-line="226">                <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span><span class="p">,</span> <span class="n">error_code</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span>
+</span><span data-line="227">            <span class="p">)</span>
+</span><span data-line="228">
+</span><span data-line="229">        <span class="c1"># Try SIGI_STATE first</span>
+</span><span data-line="230">        <span class="c1"># extract tag &lt;script id="SIGI_STATE" type="application/json"&gt;{..}&lt;/script&gt;</span>
+</span><span data-line="231">        <span class="c1"># extract json in the middle</span>
+</span><span data-line="232">
+</span><span data-line="233">        <span class="n">video_info</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="234">        <span class="n">start</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s1">'&lt;script id="SIGI_STATE" type="application/json"&gt;'</span><span class="p">)</span>
+</span><span data-line="235">        <span class="k">if</span> <span class="n">start</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+</span><span data-line="236">            <span class="n">start</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="s1">'&lt;script id="SIGI_STATE" type="application/json"&gt;'</span><span class="p">)</span>
+</span><span data-line="237">            <span class="n">end</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"&lt;/script&gt;"</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span>
+</span><span data-line="238">
+</span><span data-line="239">            <span class="k">if</span> <span class="n">end</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+</span><span data-line="240">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
+</span><span data-line="241">                    <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
+</span><span data-line="242">                    <span class="s2">"TikTok returned an invalid response."</span><span class="p">,</span>
+</span><span data-line="243">                    <span class="n">error_code</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span>
+</span><span data-line="244">                <span class="p">)</span>
 </span><span data-line="245">
-</span><span data-line="246">            <span class="k">if</span> <span class="n">end</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
-</span><span data-line="247">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
-</span><span data-line="248">                    <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
-</span><span data-line="249">                    <span class="s2">"TikTok returned an invalid response."</span><span class="p">,</span>
-</span><span data-line="250">                    <span class="n">error_code</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span>
-</span><span data-line="251">                <span class="p">)</span>
-</span><span data-line="252">
-</span><span data-line="253">            <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">])</span>
-</span><span data-line="254">            <span class="n">default_scope</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"__DEFAULT_SCOPE__"</span><span class="p">,</span> <span class="p">{})</span>
-</span><span data-line="255">            <span class="n">video_detail</span> <span class="o">=</span> <span class="n">default_scope</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"webapp.video-detail"</span><span class="p">,</span> <span class="p">{})</span>
-</span><span data-line="256">            <span class="k">if</span> <span class="n">video_detail</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"statusCode"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>  <span class="c1"># assume 0 if not present</span>
-</span><span data-line="257">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
-</span><span data-line="258">                    <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
-</span><span data-line="259">                    <span class="s2">"TikTok returned an invalid response structure."</span><span class="p">,</span>
-</span><span data-line="260">                    <span class="n">error_code</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span>
-</span><span data-line="261">                <span class="p">)</span>
-</span><span data-line="262">            <span class="n">video_info</span> <span class="o">=</span> <span class="n">video_detail</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"itemInfo"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"itemStruct"</span><span class="p">)</span>
-</span><span data-line="263">            <span class="k">if</span> <span class="n">video_info</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="264">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
-</span><span data-line="265">                    <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
-</span><span data-line="266">                    <span class="s2">"TikTok returned an invalid response structure."</span><span class="p">,</span>
-</span><span data-line="267">                    <span class="n">error_code</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span>
-</span><span data-line="268">                <span class="p">)</span>
+</span><span data-line="246">            <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">])</span>
+</span><span data-line="247">            <span class="n">video_info</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ItemModule"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>
+</span><span data-line="248">
+</span><span data-line="249">        <span class="k">if</span> <span class="n">video_info</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="250">            <span class="c1"># Try __UNIVERSAL_DATA_FOR_REHYDRATION__ next</span>
+</span><span data-line="251">
+</span><span data-line="252">            <span class="c1"># extract tag &lt;script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json"&gt;{..}&lt;/script&gt;</span>
+</span><span data-line="253">            <span class="c1"># extract json in the middle</span>
+</span><span data-line="254">
+</span><span data-line="255">            <span class="n">start</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">find</span><span class="p">(</span>
+</span><span data-line="256">                <span class="s1">'&lt;script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json"&gt;'</span>
+</span><span data-line="257">            <span class="p">)</span>
+</span><span data-line="258">            <span class="k">if</span> <span class="n">start</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+</span><span data-line="259">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
+</span><span data-line="260">                    <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
+</span><span data-line="261">                    <span class="s2">"TikTok returned an invalid response."</span><span class="p">,</span>
+</span><span data-line="262">                    <span class="n">error_code</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span>
+</span><span data-line="263">                <span class="p">)</span>
+</span><span data-line="264">
+</span><span data-line="265">            <span class="n">start</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span>
+</span><span data-line="266">                <span class="s1">'&lt;script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="application/json"&gt;'</span>
+</span><span data-line="267">            <span class="p">)</span>
+</span><span data-line="268">            <span class="n">end</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="s2">"&lt;/script&gt;"</span><span class="p">,</span> <span class="n">start</span><span class="p">)</span>
 </span><span data-line="269">
-</span><span data-line="270">        <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span> <span class="o">=</span> <span class="n">video_info</span>
-</span><span data-line="271">        <span class="bp">self</span><span class="o">.</span><span class="n">__extract_from_data</span><span class="p">()</span>
-</span><span data-line="272">
-</span><span data-line="273">        <span class="n">cookies</span> <span class="o">=</span> <span class="p">[</span><span class="n">requests_cookie_to_playwright_cookie</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">cookies</span><span class="p">]</span>
-</span><span data-line="274">
-</span><span data-line="275">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="276">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">set_session_cookies</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">cookies</span><span class="p">)</span>
-</span><span data-line="277">        <span class="k">except</span> <span class="n">PlaywrightError</span><span class="p">:</span>
-</span><span data-line="278">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">_replace_session</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span>
-</span><span data-line="279">                <span class="n">session</span><span class="p">,</span> <span class="s2">"_died"</span><span class="p">,</span> <span class="kc">False</span>
-</span><span data-line="280">            <span class="p">):</span>
-</span><span data-line="281">                <span class="k">raise</span>
-</span><span data-line="282">        <span class="k">return</span> <span class="n">video_info</span></div>
+</span><span data-line="270">            <span class="k">if</span> <span class="n">end</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">:</span>
+</span><span data-line="271">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
+</span><span data-line="272">                    <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
+</span><span data-line="273">                    <span class="s2">"TikTok returned an invalid response."</span><span class="p">,</span>
+</span><span data-line="274">                    <span class="n">error_code</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span>
+</span><span data-line="275">                <span class="p">)</span>
+</span><span data-line="276">
+</span><span data-line="277">            <span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">])</span>
+</span><span data-line="278">            <span class="n">default_scope</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"__DEFAULT_SCOPE__"</span><span class="p">,</span> <span class="p">{})</span>
+</span><span data-line="279">            <span class="n">video_detail</span> <span class="o">=</span> <span class="n">default_scope</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"webapp.video-detail"</span><span class="p">,</span> <span class="p">{})</span>
+</span><span data-line="280">            <span class="k">if</span> <span class="n">video_detail</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"statusCode"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>  <span class="c1"># assume 0 if not present</span>
+</span><span data-line="281">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
+</span><span data-line="282">                    <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
+</span><span data-line="283">                    <span class="s2">"TikTok returned an invalid response structure."</span><span class="p">,</span>
+</span><span data-line="284">                    <span class="n">error_code</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span>
+</span><span data-line="285">                <span class="p">)</span>
+</span><span data-line="286">            <span class="n">video_info</span> <span class="o">=</span> <span class="n">video_detail</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"itemInfo"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"itemStruct"</span><span class="p">)</span>
+</span><span data-line="287">            <span class="k">if</span> <span class="n">video_info</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="288">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
+</span><span data-line="289">                    <span class="n">r</span><span class="o">.</span><span class="n">text</span><span class="p">,</span>
+</span><span data-line="290">                    <span class="s2">"TikTok returned an invalid response structure."</span><span class="p">,</span>
+</span><span data-line="291">                    <span class="n">error_code</span><span class="o">=</span><span class="n">r</span><span class="o">.</span><span class="n">status_code</span><span class="p">,</span>
+</span><span data-line="292">                <span class="p">)</span>
+</span><span data-line="293">
+</span><span data-line="294">        <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span> <span class="o">=</span> <span class="n">video_info</span>
+</span><span data-line="295">        <span class="bp">self</span><span class="o">.</span><span class="n">__extract_from_data</span><span class="p">()</span>
+</span><span data-line="296">
+</span><span data-line="297">        <span class="n">cookies</span> <span class="o">=</span> <span class="p">[</span><span class="n">requests_cookie_to_playwright_cookie</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">cookies</span><span class="p">]</span>
+</span><span data-line="298">
+</span><span data-line="299">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="300">            <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">set_session_cookies</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">cookies</span><span class="p">)</span>
+</span><span data-line="301">        <span class="k">except</span> <span class="n">PlaywrightError</span><span class="p">:</span>
+</span><span data-line="302">            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">_replace_session</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span>
+</span><span data-line="303">                <span class="n">session</span><span class="p">,</span> <span class="s2">"_died"</span><span class="p">,</span> <span class="kc">False</span>
+</span><span data-line="304">            <span class="p">):</span>
+</span><span data-line="305">                <span class="k">raise</span>
+</span><span data-line="306">        <span class="k">return</span> <span class="n">video_info</span></div>
 
-</span><span data-line="283">
+</span><span data-line="307">
 <div class="viewcode-block" id="Video.bytes">
 <a class="viewcode-back" href="../../../api/video.html#TikTokApi.api.video.Video.bytes">[docs]</a>
-</span><span data-line="284">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">bytes</span><span class="p">(</span>
-</span><span data-line="285">        <span class="bp">self</span><span class="p">,</span> <span class="n">stream</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
-</span><span data-line="286">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">builtins</span><span class="o">.</span><span class="n">bytes</span><span class="p">,</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">builtins</span><span class="o">.</span><span class="n">bytes</span><span class="p">]]:</span>
-</span><span data-line="287"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="288"><span class="sd">        Returns the bytes of a TikTok Video.</span>
-</span><span data-line="289">
-</span><span data-line="290"><span class="sd">        The video needs its data first. Call info() before this, or use a video that another method returned.</span>
-</span><span data-line="291">
-</span><span data-line="292"><span class="sd">        Args:</span>
-</span><span data-line="293"><span class="sd">            stream (bool): If True, returns an async iterator of chunks instead of all the bytes.</span>
-</span><span data-line="294">
-</span><span data-line="295"><span class="sd">        Returns:</span>
-</span><span data-line="296"><span class="sd">            bytes: The video file, or an async iterator of bytes if stream is True.</span>
-</span><span data-line="297">
-</span><span data-line="298"><span class="sd">        Example:</span>
-</span><span data-line="299"><span class="sd">            .. code-block:: python</span>
-</span><span data-line="300">
-</span><span data-line="301"><span class="sd">                video = api.video(url='https://www.tiktok.com/@davidteathercodes/video/7074717081563942186')</span>
-</span><span data-line="302"><span class="sd">                await video.info()</span>
-</span><span data-line="303"><span class="sd">                video_bytes = await video.bytes()</span>
-</span><span data-line="304">
-</span><span data-line="305"><span class="sd">                # Saving The Video</span>
-</span><span data-line="306"><span class="sd">                with open('saved_video.mp4', 'wb') as output:</span>
-</span><span data-line="307"><span class="sd">                    output.write(video_bytes)</span>
-</span><span data-line="308">
-</span><span data-line="309"><span class="sd">                # Streaming (if stream=True)</span>
-</span><span data-line="310"><span class="sd">                async for chunk in await video.bytes(stream=True):</span>
-</span><span data-line="311"><span class="sd">                    print(len(chunk))</span>
-</span><span data-line="312"><span class="sd">        """</span>
-</span><span data-line="313">        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"as_dict"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="314">            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"You must call video.info() before video.bytes()."</span><span class="p">)</span>
+</span><span data-line="308">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">bytes</span><span class="p">(</span>
+</span><span data-line="309">        <span class="bp">self</span><span class="p">,</span> <span class="n">stream</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
+</span><span data-line="310">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="n">builtins</span><span class="o">.</span><span class="n">bytes</span><span class="p">,</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">builtins</span><span class="o">.</span><span class="n">bytes</span><span class="p">]]:</span>
+</span><span data-line="311"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="312"><span class="sd">        Returns the bytes of a TikTok Video.</span>
+</span><span data-line="313">
+</span><span data-line="314"><span class="sd">        The video needs its data first. Call info() before this, or use a video that another method returned.</span>
 </span><span data-line="315">
-</span><span data-line="316">        <span class="n">i</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">_get_session</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="317">        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="s2">"_died"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-</span><span data-line="318">            <span class="n">i</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">_pick_session</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="319">        <span class="n">proxy</span><span class="p">,</span> <span class="n">limit</span> <span class="o">=</span> <span class="n">_get_proxy_and_limit</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="320">        <span class="n">video_data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"video"</span><span class="p">,</span> <span class="p">{})</span>
-</span><span data-line="321">        <span class="n">downloadAddr</span> <span class="o">=</span> <span class="n">video_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"downloadAddr"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">video_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"playAddr"</span><span class="p">)</span>
-</span><span data-line="322">
-</span><span data-line="323">        <span class="n">cookies</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">get_session_cookies</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
+</span><span data-line="316"><span class="sd">        Args:</span>
+</span><span data-line="317"><span class="sd">            stream (bool): If True, returns an async iterator of chunks instead of all the bytes.</span>
+</span><span data-line="318">
+</span><span data-line="319"><span class="sd">        Returns:</span>
+</span><span data-line="320"><span class="sd">            bytes: The video file, or an async iterator of bytes if stream is True.</span>
+</span><span data-line="321">
+</span><span data-line="322"><span class="sd">        Example:</span>
+</span><span data-line="323"><span class="sd">            .. code-block:: python</span>
 </span><span data-line="324">
-</span><span data-line="325">        <span class="n">h</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="326">            <span class="o">**</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">headers</span> <span class="ow">or</span> <span class="p">{}),</span>
-</span><span data-line="327">            <span class="s2">"range"</span><span class="p">:</span> <span class="s2">"bytes=0-"</span><span class="p">,</span>
-</span><span data-line="328">            <span class="s2">"accept-encoding"</span><span class="p">:</span> <span class="s2">"identity;q=1, *;q=0"</span><span class="p">,</span>
-</span><span data-line="329">            <span class="s2">"referer"</span><span class="p">:</span> <span class="s2">"https://www.tiktok.com/"</span><span class="p">,</span>
-</span><span data-line="330">        <span class="p">}</span>
-</span><span data-line="331">
-</span><span data-line="332">        <span class="k">if</span> <span class="n">stream</span><span class="p">:</span>
-</span><span data-line="333">
-</span><span data-line="334">            <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_bytes</span><span class="p">():</span>
-</span><span data-line="335">                <span class="k">with</span> <span class="n">_secrets</span><span class="o">.</span><span class="n">hiding_secrets</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">cookies</span><span class="p">,</span> <span class="n">proxy</span><span class="p">):</span>
-</span><span data-line="336">                    <span class="n">proxies</span> <span class="o">=</span> <span class="n">_request_options</span><span class="p">(</span><span class="n">proxy</span><span class="p">)[</span><span class="s2">"proxies"</span><span class="p">]</span>
-</span><span data-line="337">                    <span class="k">if</span> <span class="p">(</span><span class="n">select_proxy</span><span class="p">(</span><span class="n">downloadAddr</span><span class="p">,</span> <span class="n">proxies</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"socks4"</span><span class="p">):</span>
-</span><span data-line="338">                        <span class="k">yield</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">bytes</span><span class="p">(</span>
-</span><span data-line="339">                            <span class="n">session_index</span><span class="o">=</span><span class="n">i</span><span class="p">,</span> <span class="n">proxy</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"proxy"</span><span class="p">)</span>
-</span><span data-line="340">                        <span class="p">)</span>
-</span><span data-line="341">                        <span class="k">return</span>
-</span><span data-line="342">                    <span class="n">httpx_proxy</span> <span class="o">=</span> <span class="n">_httpx_proxy</span><span class="p">(</span><span class="n">downloadAddr</span><span class="p">,</span> <span class="n">proxy</span><span class="p">)</span>
-</span><span data-line="343">                    <span class="k">async</span> <span class="k">with</span> <span class="n">httpx</span><span class="o">.</span><span class="n">AsyncClient</span><span class="p">(</span>
-</span><span data-line="344">                        <span class="n">transport</span><span class="o">=</span><span class="n">httpx</span><span class="o">.</span><span class="n">AsyncHTTPTransport</span><span class="p">(</span>
-</span><span data-line="345">                            <span class="n">verify</span><span class="o">=</span><span class="ow">not</span> <span class="n">proxy</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ignore_https_errors"</span><span class="p">),</span>
-</span><span data-line="346">                            <span class="n">proxy</span><span class="o">=</span><span class="n">httpx_proxy</span><span class="p">,</span>
-</span><span data-line="347">                        <span class="p">)</span>
-</span><span data-line="348">                        <span class="k">if</span> <span class="n">httpx_proxy</span>
-</span><span data-line="349">                        <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="350">                        <span class="n">cookies</span><span class="o">=</span><span class="n">cookies</span><span class="p">,</span>
-</span><span data-line="351">                        <span class="n">follow_redirects</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="352">                        <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
-</span><span data-line="353">                    <span class="p">)</span> <span class="k">as</span> <span class="n">client</span><span class="p">:</span>
-</span><span data-line="354">                        <span class="k">async</span> <span class="k">with</span> <span class="n">client</span><span class="o">.</span><span class="n">stream</span><span class="p">(</span>
-</span><span data-line="355">                            <span class="s2">"GET"</span><span class="p">,</span> <span class="n">downloadAddr</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">h</span>
-</span><span data-line="356">                        <span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
-</span><span data-line="357">                            <span class="k">async</span> <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">response</span><span class="o">.</span><span class="n">aiter_bytes</span><span class="p">():</span>
-</span><span data-line="358">                                <span class="k">yield</span> <span class="n">chunk</span>
-</span><span data-line="359">
-</span><span data-line="360">            <span class="k">return</span> <span class="n">stream_bytes</span><span class="p">()</span>
-</span><span data-line="361">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="362">            <span class="k">with</span> <span class="p">(</span>
-</span><span data-line="363">                <span class="n">_secrets</span><span class="o">.</span><span class="n">hiding_secrets</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">cookies</span><span class="p">,</span> <span class="n">proxy</span><span class="p">),</span>
-</span><span data-line="364">                <span class="n">_hiding_certificate_warnings</span><span class="p">(</span><span class="n">proxy</span><span class="p">),</span>
-</span><span data-line="365">            <span class="p">):</span>
-</span><span data-line="366">                <span class="n">resp</span> <span class="o">=</span> <span class="p">(</span><span class="n">_socks_session</span><span class="p">(</span><span class="n">proxy</span><span class="p">)</span> <span class="ow">or</span> <span class="n">requests</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
-</span><span data-line="367">                    <span class="n">downloadAddr</span><span class="p">,</span>
-</span><span data-line="368">                    <span class="n">headers</span><span class="o">=</span><span class="n">h</span><span class="p">,</span>
-</span><span data-line="369">                    <span class="n">cookies</span><span class="o">=</span><span class="n">cookies</span><span class="p">,</span>
-</span><span data-line="370">                    <span class="o">**</span><span class="p">(</span><span class="n">_request_options</span><span class="p">(</span><span class="n">proxy</span><span class="p">)</span> <span class="k">if</span> <span class="n">proxy</span> <span class="k">else</span> <span class="p">{}),</span>
-</span><span data-line="371">                    <span class="o">**</span><span class="n">limit</span><span class="p">,</span>
+</span><span data-line="325"><span class="sd">                video = api.video(url='https://www.tiktok.com/@davidteathercodes/video/7074717081563942186')</span>
+</span><span data-line="326"><span class="sd">                await video.info()</span>
+</span><span data-line="327"><span class="sd">                video_bytes = await video.bytes()</span>
+</span><span data-line="328">
+</span><span data-line="329"><span class="sd">                # Saving The Video</span>
+</span><span data-line="330"><span class="sd">                with open('saved_video.mp4', 'wb') as output:</span>
+</span><span data-line="331"><span class="sd">                    output.write(video_bytes)</span>
+</span><span data-line="332">
+</span><span data-line="333"><span class="sd">                # Streaming (if stream=True)</span>
+</span><span data-line="334"><span class="sd">                async for chunk in await video.bytes(stream=True):</span>
+</span><span data-line="335"><span class="sd">                    print(len(chunk))</span>
+</span><span data-line="336"><span class="sd">        """</span>
+</span><span data-line="337">        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"as_dict"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="338">            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"You must call video.info() before video.bytes()."</span><span class="p">)</span>
+</span><span data-line="339">
+</span><span data-line="340">        <span class="n">i</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">_get_session</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="341">        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="s2">"_died"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+</span><span data-line="342">            <span class="n">i</span><span class="p">,</span> <span class="n">session</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">_pick_session</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="343">        <span class="n">proxy</span><span class="p">,</span> <span class="n">limit</span> <span class="o">=</span> <span class="n">_get_proxy_and_limit</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="344">        <span class="n">address</span><span class="p">,</span> <span class="o">*</span><span class="n">other_addresses</span> <span class="o">=</span> <span class="n">_get_addresses</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"video"</span><span class="p">,</span> <span class="p">{}))</span>
+</span><span data-line="345">        <span class="n">no_video</span> <span class="o">=</span> <span class="s2">"TikTok sent no video from any address of </span><span class="si">%s</span><span class="s2">, so bytes() returns its first answer. Call info() to get new addresses."</span>
+</span><span data-line="346">
+</span><span data-line="347">        <span class="n">cookies</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">get_session_cookies</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
+</span><span data-line="348">
+</span><span data-line="349">        <span class="n">h</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="350">            <span class="o">**</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">headers</span> <span class="ow">or</span> <span class="p">{}),</span>
+</span><span data-line="351">            <span class="s2">"range"</span><span class="p">:</span> <span class="s2">"bytes=0-"</span><span class="p">,</span>
+</span><span data-line="352">            <span class="s2">"accept-encoding"</span><span class="p">:</span> <span class="s2">"identity;q=1, *;q=0"</span><span class="p">,</span>
+</span><span data-line="353">            <span class="s2">"referer"</span><span class="p">:</span> <span class="s2">"https://www.tiktok.com/"</span><span class="p">,</span>
+</span><span data-line="354">        <span class="p">}</span>
+</span><span data-line="355">
+</span><span data-line="356">        <span class="k">if</span> <span class="n">stream</span><span class="p">:</span>
+</span><span data-line="357">
+</span><span data-line="358">            <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">start_stream</span><span class="p">(</span><span class="n">opened</span><span class="p">,</span> <span class="n">address</span><span class="p">,</span> <span class="o">*</span><span class="n">chunk_size</span><span class="p">):</span>
+</span><span data-line="359">                <span class="n">httpx_proxy</span> <span class="o">=</span> <span class="n">_httpx_proxy</span><span class="p">(</span><span class="n">address</span><span class="p">,</span> <span class="n">proxy</span><span class="p">)</span>
+</span><span data-line="360">                <span class="n">client</span> <span class="o">=</span> <span class="k">await</span> <span class="n">opened</span><span class="o">.</span><span class="n">enter_async_context</span><span class="p">(</span>
+</span><span data-line="361">                    <span class="n">httpx</span><span class="o">.</span><span class="n">AsyncClient</span><span class="p">(</span>
+</span><span data-line="362">                        <span class="n">transport</span><span class="o">=</span><span class="n">httpx</span><span class="o">.</span><span class="n">AsyncHTTPTransport</span><span class="p">(</span>
+</span><span data-line="363">                            <span class="n">verify</span><span class="o">=</span><span class="ow">not</span> <span class="n">proxy</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"ignore_https_errors"</span><span class="p">),</span>
+</span><span data-line="364">                            <span class="n">proxy</span><span class="o">=</span><span class="n">httpx_proxy</span><span class="p">,</span>
+</span><span data-line="365">                        <span class="p">)</span>
+</span><span data-line="366">                        <span class="k">if</span> <span class="n">httpx_proxy</span>
+</span><span data-line="367">                        <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="368">                        <span class="n">cookies</span><span class="o">=</span><span class="n">cookies</span><span class="p">,</span>
+</span><span data-line="369">                        <span class="n">follow_redirects</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="370">                        <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
+</span><span data-line="371">                    <span class="p">)</span>
 </span><span data-line="372">                <span class="p">)</span>
-</span><span data-line="373">            <span class="k">return</span> <span class="n">resp</span><span class="o">.</span><span class="n">content</span></div>
-
-</span><span data-line="374">
-</span><span data-line="375">    <span class="k">def</span><span class="w"> </span><span class="nf">__extract_from_data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="376">        <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span>
-</span><span data-line="377">        <span class="bp">self</span><span class="o">.</span><span class="n">id</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span>
+</span><span data-line="373">                <span class="n">response</span> <span class="o">=</span> <span class="k">await</span> <span class="n">opened</span><span class="o">.</span><span class="n">enter_async_context</span><span class="p">(</span>
+</span><span data-line="374">                    <span class="n">client</span><span class="o">.</span><span class="n">stream</span><span class="p">(</span><span class="s2">"GET"</span><span class="p">,</span> <span class="n">address</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">h</span><span class="p">)</span>
+</span><span data-line="375">                <span class="p">)</span>
+</span><span data-line="376">                <span class="n">chunks</span> <span class="o">=</span> <span class="nb">aiter</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">aiter_bytes</span><span class="p">(</span><span class="o">*</span><span class="n">chunk_size</span><span class="p">))</span>
+</span><span data-line="377">                <span class="k">return</span> <span class="k">await</span> <span class="n">anext</span><span class="p">(</span><span class="n">chunks</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="n">chunks</span>
 </span><span data-line="378">
-</span><span data-line="379">        <span class="n">timestamp</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"createTime"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="380">        <span class="k">if</span> <span class="n">timestamp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="381">            <span class="k">try</span><span class="p">:</span>
-</span><span data-line="382">                <span class="n">timestamp</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">timestamp</span><span class="p">)</span>
-</span><span data-line="383">            <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
-</span><span data-line="384">                <span class="k">pass</span>
-</span><span data-line="385">
-</span><span data-line="386">        <span class="bp">self</span><span class="o">.</span><span class="n">create_time</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="387">            <span class="kc">None</span> <span class="k">if</span> <span class="n">timestamp</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">timestamp</span><span class="p">)</span>
-</span><span data-line="388">        <span class="p">)</span>
-</span><span data-line="389">        <span class="bp">self</span><span class="o">.</span><span class="n">stats</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"statsV2"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stats"</span><span class="p">)</span>
-</span><span data-line="390">
-</span><span data-line="391">        <span class="n">author</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"author"</span><span class="p">)</span>
-</span><span data-line="392">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">author</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-</span><span data-line="393">            <span class="bp">self</span><span class="o">.</span><span class="n">author</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="n">username</span><span class="o">=</span><span class="n">author</span><span class="p">)</span>
-</span><span data-line="394">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="395">            <span class="bp">self</span><span class="o">.</span><span class="n">author</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">author</span><span class="p">)</span>
-</span><span data-line="396">        <span class="bp">self</span><span class="o">.</span><span class="n">sound</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">sound</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
-</span><span data-line="397">
-</span><span data-line="398">        <span class="bp">self</span><span class="o">.</span><span class="n">hashtags</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="399">            <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">hashtag</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">hashtag</span><span class="p">)</span>
-</span><span data-line="400">            <span class="k">for</span> <span class="n">hashtag</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"challenges"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
-</span><span data-line="401">        <span class="p">]</span>
-</span><span data-line="402">
-</span><span data-line="403">        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="404">            <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
-</span><span data-line="405">                <span class="sa">f</span><span class="s2">"Failed to create Video with data: </span><span class="si">{</span><span class="n">data</span><span class="si">}</span><span class="se">\n</span><span class="s2">which has keys </span><span class="si">{</span><span class="n">data</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
-</span><span data-line="406">            <span class="p">)</span>
-</span><span data-line="407">
+</span><span data-line="379">            <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">stream_bytes</span><span class="p">():</span>
+</span><span data-line="380">                <span class="k">with</span> <span class="n">_secrets</span><span class="o">.</span><span class="n">hiding_secrets</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">cookies</span><span class="p">,</span> <span class="n">proxy</span><span class="p">):</span>
+</span><span data-line="381">                    <span class="n">proxies</span> <span class="o">=</span> <span class="n">_request_options</span><span class="p">(</span><span class="n">proxy</span><span class="p">)[</span><span class="s2">"proxies"</span><span class="p">]</span>
+</span><span data-line="382">                    <span class="k">if</span> <span class="p">(</span><span class="n">select_proxy</span><span class="p">(</span><span class="n">address</span><span class="p">,</span> <span class="n">proxies</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"socks4"</span><span class="p">):</span>
+</span><span data-line="383">                        <span class="k">yield</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">bytes</span><span class="p">(</span>
+</span><span data-line="384">                            <span class="n">session_index</span><span class="o">=</span><span class="n">i</span><span class="p">,</span> <span class="n">proxy</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"proxy"</span><span class="p">)</span>
+</span><span data-line="385">                        <span class="p">)</span>
+</span><span data-line="386">                        <span class="k">return</span>
+</span><span data-line="387">                    <span class="k">async</span> <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">AsyncExitStack</span><span class="p">()</span> <span class="k">as</span> <span class="n">opened</span><span class="p">:</span>
+</span><span data-line="388">                        <span class="n">start</span><span class="p">,</span> <span class="n">chunks</span> <span class="o">=</span> <span class="k">await</span> <span class="n">start_stream</span><span class="p">(</span><span class="n">opened</span><span class="p">,</span> <span class="n">address</span><span class="p">)</span>
+</span><span data-line="389">                        <span class="k">if</span> <span class="n">_is_refused</span><span class="p">(</span><span class="n">start</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">""</span><span class="p">):</span>
+</span><span data-line="390">                            <span class="k">for</span> <span class="n">other</span> <span class="ow">in</span> <span class="n">other_addresses</span><span class="p">:</span>
+</span><span data-line="391">                                <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+</span><span data-line="392">                                    <span class="n">other_start</span><span class="p">,</span> <span class="n">other_chunks</span> <span class="o">=</span> <span class="k">await</span> <span class="n">start_stream</span><span class="p">(</span>
+</span><span data-line="393">                                        <span class="n">opened</span><span class="p">,</span> <span class="n">other</span><span class="p">,</span> <span class="mi">65536</span>
+</span><span data-line="394">                                    <span class="p">)</span>
+</span><span data-line="395">                                    <span class="k">if</span> <span class="n">other_start</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">8</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"ftyp"</span><span class="p">:</span>
+</span><span data-line="396">                                        <span class="n">start</span><span class="p">,</span> <span class="n">chunks</span> <span class="o">=</span> <span class="n">other_start</span><span class="p">,</span> <span class="n">other_chunks</span>
+</span><span data-line="397">                                        <span class="k">break</span>
+</span><span data-line="398">                            <span class="k">else</span><span class="p">:</span>
+</span><span data-line="399">                                <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">no_video</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+</span><span data-line="400">                        <span class="k">while</span> <span class="n">start</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="401">                            <span class="k">yield</span> <span class="n">start</span>
+</span><span data-line="402">                            <span class="n">start</span> <span class="o">=</span> <span class="k">await</span> <span class="n">anext</span><span class="p">(</span><span class="n">chunks</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="403">
+</span><span data-line="404">            <span class="k">return</span> <span class="n">stream_bytes</span><span class="p">()</span>
+</span><span data-line="405">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="406">            <span class="k">with</span> <span class="p">(</span>
+</span><span data-line="407">                <span class="n">_secrets</span><span class="o">.</span><span class="n">hiding_secrets</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">cookies</span><span class="p">,</span> <span class="n">proxy</span><span class="p">),</span>
+</span><span data-line="408">                <span class="n">_hiding_certificate_warnings</span><span class="p">(</span><span class="n">proxy</span><span class="p">),</span>
+</span><span data-line="409">            <span class="p">):</span>
+</span><span data-line="410">                <span class="n">client</span> <span class="o">=</span> <span class="n">_socks_session</span><span class="p">(</span><span class="n">proxy</span><span class="p">)</span> <span class="ow">or</span> <span class="n">requests</span>
+</span><span data-line="411">                <span class="n">options</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="412">                    <span class="s2">"headers"</span><span class="p">:</span> <span class="n">h</span><span class="p">,</span>
+</span><span data-line="413">                    <span class="s2">"cookies"</span><span class="p">:</span> <span class="n">cookies</span><span class="p">,</span>
+</span><span data-line="414">                    <span class="o">**</span><span class="p">(</span><span class="n">_request_options</span><span class="p">(</span><span class="n">proxy</span><span class="p">)</span> <span class="k">if</span> <span class="n">proxy</span> <span class="k">else</span> <span class="p">{}),</span>
+</span><span data-line="415">                <span class="p">}</span>
+</span><span data-line="416">                <span class="n">content</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">address</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">,</span> <span class="o">**</span><span class="n">limit</span><span class="p">)</span><span class="o">.</span><span class="n">content</span>
+</span><span data-line="417">                <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_refused</span><span class="p">(</span><span class="n">content</span><span class="p">):</span>
+</span><span data-line="418">                    <span class="k">return</span> <span class="n">content</span>
+</span><span data-line="419">                <span class="n">options</span><span class="p">[</span><span class="s2">"timeout"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">60</span><span class="p">)</span>
+</span><span data-line="420">                <span class="k">for</span> <span class="n">other</span> <span class="ow">in</span> <span class="n">other_addresses</span><span class="p">:</span>
+</span><span data-line="421">                    <span class="k">with</span> <span class="n">contextlib</span><span class="o">.</span><span class="n">suppress</span><span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
+</span><span data-line="422">                        <span class="n">other_content</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">other</span><span class="p">,</span> <span class="o">**</span><span class="n">options</span><span class="p">)</span><span class="o">.</span><span class="n">content</span>
+</span><span data-line="423">                        <span class="k">if</span> <span class="n">other_content</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">8</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"ftyp"</span><span class="p">:</span>
+</span><span data-line="424">                            <span class="k">return</span> <span class="n">other_content</span>
+</span><span data-line="425">            <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">no_video</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span>
+</span><span data-line="426">            <span class="k">return</span> <span class="n">content</span></div>
+
+</span><span data-line="427">
+</span><span data-line="428">    <span class="k">def</span><span class="w"> </span><span class="nf">__extract_from_data</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="429">        <span class="n">data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">as_dict</span>
+</span><span data-line="430">        <span class="bp">self</span><span class="o">.</span><span class="n">id</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span>
+</span><span data-line="431">
+</span><span data-line="432">        <span class="n">timestamp</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"createTime"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="433">        <span class="k">if</span> <span class="n">timestamp</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="434">            <span class="k">try</span><span class="p">:</span>
+</span><span data-line="435">                <span class="n">timestamp</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">timestamp</span><span class="p">)</span>
+</span><span data-line="436">            <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+</span><span data-line="437">                <span class="k">pass</span>
+</span><span data-line="438">
+</span><span data-line="439">        <span class="bp">self</span><span class="o">.</span><span class="n">create_time</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="440">            <span class="kc">None</span> <span class="k">if</span> <span class="n">timestamp</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">timestamp</span><span class="p">)</span>
+</span><span data-line="441">        <span class="p">)</span>
+</span><span data-line="442">        <span class="bp">self</span><span class="o">.</span><span class="n">stats</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"statsV2"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"stats"</span><span class="p">)</span>
+</span><span data-line="443">
+</span><span data-line="444">        <span class="n">author</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"author"</span><span class="p">)</span>
+</span><span data-line="445">        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">author</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+</span><span data-line="446">            <span class="bp">self</span><span class="o">.</span><span class="n">author</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="n">username</span><span class="o">=</span><span class="n">author</span><span class="p">)</span>
+</span><span data-line="447">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="448">            <span class="bp">self</span><span class="o">.</span><span class="n">author</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">user</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">author</span><span class="p">)</span>
+</span><span data-line="449">        <span class="bp">self</span><span class="o">.</span><span class="n">sound</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">sound</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
+</span><span data-line="450">
+</span><span data-line="451">        <span class="bp">self</span><span class="o">.</span><span class="n">hashtags</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="452">            <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">hashtag</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">hashtag</span><span class="p">)</span>
+</span><span data-line="453">            <span class="k">for</span> <span class="n">hashtag</span> <span class="ow">in</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"challenges"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+</span><span data-line="454">        <span class="p">]</span>
+</span><span data-line="455">
+</span><span data-line="456">        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"id"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="457">            <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span>
+</span><span data-line="458">                <span class="sa">f</span><span class="s2">"Failed to create Video with data: </span><span class="si">{</span><span class="n">data</span><span class="si">}</span><span class="se">\n</span><span class="s2">which has keys </span><span class="si">{</span><span class="n">data</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="459">            <span class="p">)</span>
+</span><span data-line="460">
 <div class="viewcode-block" id="Video.comments">
 <a class="viewcode-back" href="../../../api/video.html#TikTokApi.api.video.Video.comments">[docs]</a>
-</span><span data-line="408">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">comments</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Comment</span><span class="p">]:</span>
-</span><span data-line="409"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="410"><span class="sd">        Returns the comments of a TikTok Video.</span>
-</span><span data-line="411">
-</span><span data-line="412"><span class="sd">        Parameters:</span>
-</span><span data-line="413"><span class="sd">            count (int): The amount of comments you want returned.</span>
-</span><span data-line="414"><span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
-</span><span data-line="415"><span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
-</span><span data-line="416"><span class="sd">                On 2026-12-29 it was 20 after a page with 15 comments, so it does not count</span>
-</span><span data-line="417"><span class="sd">                the comments returned.</span>
-</span><span data-line="418">
-</span><span data-line="419"><span class="sd">        Returns:</span>
-</span><span data-line="420"><span class="sd">            async iterator/generator: Yields TikTokApi.comment objects.</span>
-</span><span data-line="421">
-</span><span data-line="422"><span class="sd">        Raises:</span>
-</span><span data-line="423"><span class="sd">            EmptyResponseException: If TikTok refuses the request, or sends 5 empty pages in a row.</span>
-</span><span data-line="424"><span class="sd">                Everything found before that was already returned.</span>
-</span><span data-line="425"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
-</span><span data-line="426">
-</span><span data-line="427"><span class="sd">        Example:</span>
-</span><span data-line="428"><span class="sd">            .. code-block:: python</span>
-</span><span data-line="429">
-</span><span data-line="430"><span class="sd">                async for comment in api.video(id='7248300636498890011').comments():</span>
-</span><span data-line="431"><span class="sd">                    print(comment.text)</span>
-</span><span data-line="432"><span class="sd">        """</span>
-</span><span data-line="433">        <span class="n">pages</span> <span class="o">=</span> <span class="n">_Pages</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">cursor</span><span class="p">)</span>
-</span><span data-line="434">        <span class="k">while</span> <span class="n">pages</span><span class="o">.</span><span class="n">wants_more</span><span class="p">():</span>
-</span><span data-line="435">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="436">                <span class="s2">"aweme_id"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
-</span><span data-line="437">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span>
-</span><span data-line="438">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">pages</span><span class="o">.</span><span class="n">cursor</span><span class="p">,</span>
-</span><span data-line="439">            <span class="p">}</span>
-</span><span data-line="440">
-</span><span data-line="441">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
-</span><span data-line="442">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/comment/list/"</span><span class="p">,</span>
-</span><span data-line="443">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
-</span><span data-line="444">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
-</span><span data-line="445">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
-</span><span data-line="446">            <span class="p">)</span>
-</span><span data-line="447">
-</span><span data-line="448">            <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">pages</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"comments"</span><span class="p">,</span> <span class="s2">"has_more"</span><span class="p">):</span>
-</span><span data-line="449">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">comment</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">,</span> <span class="n">video_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">)</span></div>
+</span><span data-line="461">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">comments</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">cursor</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Comment</span><span class="p">]:</span>
+</span><span data-line="462"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="463"><span class="sd">        Returns the comments of a TikTok Video.</span>
+</span><span data-line="464">
+</span><span data-line="465"><span class="sd">        Parameters:</span>
+</span><span data-line="466"><span class="sd">            count (int): The amount of comments you want returned.</span>
+</span><span data-line="467"><span class="sd">            cursor (int): TikTok's own value for the next page. The format depends on the</span>
+</span><span data-line="468"><span class="sd">                endpoint and can change. Most people should leave this alone and raise count.</span>
+</span><span data-line="469"><span class="sd">                On 2026-12-29 it was 20 after a page with 15 comments, so it does not count</span>
+</span><span data-line="470"><span class="sd">                the comments returned.</span>
+</span><span data-line="471">
+</span><span data-line="472"><span class="sd">        Returns:</span>
+</span><span data-line="473"><span class="sd">            async iterator/generator: Yields TikTokApi.comment objects.</span>
+</span><span data-line="474">
+</span><span data-line="475"><span class="sd">        Raises:</span>
+</span><span data-line="476"><span class="sd">            EmptyResponseException: If TikTok refuses the request, or sends 5 empty pages in a row.</span>
+</span><span data-line="477"><span class="sd">                Everything found before that was already returned.</span>
+</span><span data-line="478"><span class="sd">            InvalidResponseException: If TikTok returns an invalid response, or one we don't understand.</span>
+</span><span data-line="479">
+</span><span data-line="480"><span class="sd">        Example:</span>
+</span><span data-line="481"><span class="sd">            .. code-block:: python</span>
+</span><span data-line="482">
+</span><span data-line="483"><span class="sd">                async for comment in api.video(id='7248300636498890011').comments():</span>
+</span><span data-line="484"><span class="sd">                    print(comment.text)</span>
+</span><span data-line="485"><span class="sd">        """</span>
+</span><span data-line="486">        <span class="n">pages</span> <span class="o">=</span> <span class="n">_Pages</span><span class="p">(</span><span class="n">count</span><span class="p">,</span> <span class="n">cursor</span><span class="p">)</span>
+</span><span data-line="487">        <span class="k">while</span> <span class="n">pages</span><span class="o">.</span><span class="n">wants_more</span><span class="p">():</span>
+</span><span data-line="488">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="489">                <span class="s2">"aweme_id"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+</span><span data-line="490">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span>
+</span><span data-line="491">                <span class="s2">"cursor"</span><span class="p">:</span> <span class="n">pages</span><span class="o">.</span><span class="n">cursor</span><span class="p">,</span>
+</span><span data-line="492">            <span class="p">}</span>
+</span><span data-line="493">
+</span><span data-line="494">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
+</span><span data-line="495">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/comment/list/"</span><span class="p">,</span>
+</span><span data-line="496">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
+</span><span data-line="497">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
+</span><span data-line="498">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
+</span><span data-line="499">            <span class="p">)</span>
+</span><span data-line="500">
+</span><span data-line="501">            <span class="k">for</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">pages</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"comments"</span><span class="p">,</span> <span class="s2">"has_more"</span><span class="p">):</span>
+</span><span data-line="502">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">comment</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">,</span> <span class="n">video_id</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">)</span></div>
 
-</span><span data-line="450">
+</span><span data-line="503">
 <div class="viewcode-block" id="Video.related_videos">
 <a class="viewcode-back" href="../../../api/video.html#TikTokApi.api.video.Video.related_videos">[docs]</a>
-</span><span data-line="451">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">related_videos</span><span class="p">(</span>
-</span><span data-line="452">        <span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span> <span class="n">cursor</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
-</span><span data-line="453">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Video</span><span class="p">]:</span>
-</span><span data-line="454"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="455"><span class="sd">        Returns related videos of a TikTok Video.</span>
-</span><span data-line="456">
-</span><span data-line="457"><span class="sd">        Parameters:</span>
-</span><span data-line="458"><span class="sd">            count (int): The amount of videos you want returned.</span>
-</span><span data-line="459"><span class="sd">            cursor (int): Accepted but never sent to TikTok, so it has no effect.</span>
-</span><span data-line="460">
-</span><span data-line="461"><span class="sd">        Returns:</span>
-</span><span data-line="462"><span class="sd">            async iterator/generator: Yields TikTokApi.video objects.</span>
-</span><span data-line="463">
-</span><span data-line="464"><span class="sd">        Example:</span>
-</span><span data-line="465"><span class="sd">            .. code-block:: python</span>
-</span><span data-line="466">
-</span><span data-line="467"><span class="sd">                async for video in api.video(id='7041997751718137094').related_videos():</span>
-</span><span data-line="468"><span class="sd">                    print(video.id)</span>
-</span><span data-line="469"><span class="sd">        """</span>
-</span><span data-line="470">        <span class="n">seen</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
-</span><span data-line="471">        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">seen</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">count</span><span class="p">:</span>
-</span><span data-line="472">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="473">                <span class="s2">"itemID"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
-</span><span data-line="474">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">16</span><span class="p">,</span>
-</span><span data-line="475">            <span class="p">}</span>
-</span><span data-line="476">
-</span><span data-line="477">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
-</span><span data-line="478">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/related/item_list/"</span><span class="p">,</span>
-</span><span data-line="479">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
-</span><span data-line="480">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
-</span><span data-line="481">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
-</span><span data-line="482">            <span class="p">)</span>
-</span><span data-line="483">
-</span><span data-line="484">            <span class="k">if</span> <span class="n">resp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="485">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
-</span><span data-line="486">                    <span class="n">resp</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span>
-</span><span data-line="487">                <span class="p">)</span>
-</span><span data-line="488">
-</span><span data-line="489">            <span class="n">items</span> <span class="o">=</span> <span class="n">_get_data</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"itemList"</span><span class="p">,</span> <span class="n">seen</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
-</span><span data-line="490">            <span class="n">new</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">):</span> <span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">items</span> <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">}</span>
-</span><span data-line="491">            <span class="k">if</span> <span class="ow">not</span> <span class="n">new</span><span class="p">:</span>
-</span><span data-line="492">                <span class="k">return</span>
-</span><span data-line="493">
-</span><span data-line="494">            <span class="k">for</span> <span class="n">video_id</span><span class="p">,</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">new</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-</span><span data-line="495">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span>
-</span><span data-line="496">                <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">video_id</span><span class="p">)</span>
-</span><span data-line="497">                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">seen</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">count</span><span class="p">:</span>
-</span><span data-line="498">                    <span class="k">return</span></div>
+</span><span data-line="504">    <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">related_videos</span><span class="p">(</span>
+</span><span data-line="505">        <span class="bp">self</span><span class="p">,</span> <span class="n">count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span> <span class="n">cursor</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
+</span><span data-line="506">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">Video</span><span class="p">]:</span>
+</span><span data-line="507"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="508"><span class="sd">        Returns related videos of a TikTok Video.</span>
+</span><span data-line="509">
+</span><span data-line="510"><span class="sd">        Parameters:</span>
+</span><span data-line="511"><span class="sd">            count (int): The amount of videos you want returned.</span>
+</span><span data-line="512"><span class="sd">            cursor (int): Accepted but never sent to TikTok, so it has no effect.</span>
+</span><span data-line="513">
+</span><span data-line="514"><span class="sd">        Returns:</span>
+</span><span data-line="515"><span class="sd">            async iterator/generator: Yields TikTokApi.video objects.</span>
+</span><span data-line="516">
+</span><span data-line="517"><span class="sd">        Example:</span>
+</span><span data-line="518"><span class="sd">            .. code-block:: python</span>
+</span><span data-line="519">
+</span><span data-line="520"><span class="sd">                async for video in api.video(id='7041997751718137094').related_videos():</span>
+</span><span data-line="521"><span class="sd">                    print(video.id)</span>
+</span><span data-line="522"><span class="sd">        """</span>
+</span><span data-line="523">        <span class="n">seen</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+</span><span data-line="524">        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">seen</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">count</span><span class="p">:</span>
+</span><span data-line="525">            <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="526">                <span class="s2">"itemID"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+</span><span data-line="527">                <span class="s2">"count"</span><span class="p">:</span> <span class="mi">16</span><span class="p">,</span>
+</span><span data-line="528">            <span class="p">}</span>
+</span><span data-line="529">
+</span><span data-line="530">            <span class="n">resp</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">make_request</span><span class="p">(</span>
+</span><span data-line="531">                <span class="n">url</span><span class="o">=</span><span class="s2">"https://www.tiktok.com/api/related/item_list/"</span><span class="p">,</span>
+</span><span data-line="532">                <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span>
+</span><span data-line="533">                <span class="n">headers</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"headers"</span><span class="p">),</span>
+</span><span data-line="534">                <span class="n">session_index</span><span class="o">=</span><span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"session_index"</span><span class="p">),</span>
+</span><span data-line="535">            <span class="p">)</span>
+</span><span data-line="536">
+</span><span data-line="537">            <span class="k">if</span> <span class="n">resp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="538">                <span class="k">raise</span> <span class="n">InvalidResponseException</span><span class="p">(</span>
+</span><span data-line="539">                    <span class="n">resp</span><span class="p">,</span> <span class="s2">"TikTok returned an invalid response."</span>
+</span><span data-line="540">                <span class="p">)</span>
+</span><span data-line="541">
+</span><span data-line="542">            <span class="n">items</span> <span class="o">=</span> <span class="n">_get_data</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="s2">"itemList"</span><span class="p">,</span> <span class="n">seen</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+</span><span data-line="543">            <span class="n">new</span> <span class="o">=</span> <span class="p">{</span><span class="n">v</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">):</span> <span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">items</span> <span class="k">if</span> <span class="n">v</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"id"</span><span class="p">)</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">}</span>
+</span><span data-line="544">            <span class="k">if</span> <span class="ow">not</span> <span class="n">new</span><span class="p">:</span>
+</span><span data-line="545">                <span class="k">return</span>
+</span><span data-line="546">
+</span><span data-line="547">            <span class="k">for</span> <span class="n">video_id</span><span class="p">,</span> <span class="n">video</span> <span class="ow">in</span> <span class="n">new</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+</span><span data-line="548">                <span class="k">yield</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">video</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">video</span><span class="p">)</span>
+</span><span data-line="549">                <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">video_id</span><span class="p">)</span>
+</span><span data-line="550">                <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">seen</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">count</span><span class="p">:</span>
+</span><span data-line="551">                    <span class="k">return</span></div>
 
-</span><span data-line="499">
-</span><span data-line="500">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="501">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__str__</span><span class="p">()</span>
-</span><span data-line="502">
-</span><span data-line="503">    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-</span><span data-line="504">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"TikTokApi.video(id='</span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="s1">'id'</span><span class="p">,</span><span class="w"> </span><span class="kc">None</span><span class="p">)</span><span class="si">}</span><span class="s2">')"</span></div>
+</span><span data-line="552">
+</span><span data-line="553">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="554">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="fm">__str__</span><span class="p">()</span>
+</span><span data-line="555">
+</span><span data-line="556">    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+</span><span data-line="557">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"TikTokApi.video(id='</span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span><span class="w"> </span><span class="s1">'id'</span><span class="p">,</span><span class="w"> </span><span class="kc">None</span><span class="p">)</span><span class="si">}</span><span class="s2">')"</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
