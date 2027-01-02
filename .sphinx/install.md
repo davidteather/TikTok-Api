@@ -47,7 +47,7 @@ COPY . .
 :language: text
 ```
 
-If you cloned the repository, you already have both files. Then run:
+If you cloned the repository, check that you have both files. Older copies have no `.dockerignore`. Then run:
 
 ```sh
 docker build . -t tiktokapi:latest

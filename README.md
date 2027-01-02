@@ -105,7 +105,7 @@ docker build . -t tiktokapi:latest
 docker run --rm -e ms_token tiktokapi:latest python3 your_script.py
 ```
 
-`-e` passes one variable from your terminal, such as `-e WEBSHARE_API_KEY`. To pass several, such as `BRIGHTDATA_API_KEY` and `BRIGHTDATA_ZONE`, use `--env-file .env` with one plain `NAME=value` on each line. Don't put quotes around a value, because Docker keeps them as part of it. The `.dockerignore` keeps `.env` files out of the image, so copy it too if you only take the Dockerfile.
+`-e` passes one variable from your terminal, such as `-e WEBSHARE_API_KEY`. To pass several, such as `BRIGHTDATA_API_KEY` and `BRIGHTDATA_ZONE`, use `--env-file .env` with one plain `NAME=value` on each line. Don't put quotes around a value, because Docker keeps them as part of it. The `.dockerignore` keeps `.env` files out of the image, so make sure it is next to the Dockerfile.
 
 **Note** this assumes your script is named your_script.py and lives in the root of this directory.
 

@@ -50,7 +50,7 @@ await api.create_sessions(
 )
 ```
 
-On January 1, 2027, three tries gave 17, 12 and 8 Portuguese videos out of 40 trending ones, and one try without it gave none. Two tries with `ja-JP` still gave mostly English videos. We have not tested a proxy in another country.
+On January 1, 2027, three tries gave 17, 12 and 8 Portuguese videos out of 40 trending ones, and one try without these settings gave none. Two tries with `ja-JP` still gave mostly English videos. We have not tested a proxy in another country.
 
 To see where a video was made, call `await video.info()` and read `video.as_dict.get("locationCreated")`, which is a country code such as `US`. Videos from a list don't have it. The user profiles we checked had no country.
 
@@ -144,7 +144,7 @@ Write plain `NAME=value` lines in the file, without quotes, because Docker keeps
 (status-codes)=
 ### What do TikTok's status codes mean?
 
-We know of no official list. TikTok puts the code in `statusCode` or `status_code`, and the library puts it in `error.error_code` when you catch an `InvalidResponseException`. It is `None` if TikTok sent no error code. For `video.info()`, it is the HTTP status instead.
+We know of no official list. TikTok puts the code in `statusCode` or `status_code`, and the library puts it in `error.error_code` when you catch an `InvalidResponseException`. It is `None` if TikTok sent no error code. For `video.info()`, it is the HTTP status instead, such as `200` for a video that doesn't exist. `make_request()` raises no exception for these codes, so read the code from the answer it returns.
 
 We got these on January 1, 2027. The words in quotes are TikTok's own.
 
@@ -152,7 +152,7 @@ We got these on January 1, 2027. The words in quotes are TikTok's own.
 | --- | --- |
 | `0` | No error. TikTok also sends it for some things that don't exist, such as a made-up playlist |
 | `2483` | "Please login your account first", for a video search |
-| `10201` | A value TikTok doesn't accept, such as a `count` of 300 |
+| `10201` | A value TikTok doesn't accept, such as a `count` of 300 in your own `make_request()` call |
 | `10203` | A sound that doesn't exist |
 | `10204` | "item doesn't exist", for a video |
 | `10205` | A hashtag that doesn't exist |
@@ -170,6 +170,6 @@ These are older reports from [#403](https://github.com/davidteather/TikTok-Api/i
 | `10215`, `10217` | The video is unavailable | June 2021 |
 | `10216` | The video is private | June 2021 |
 | `10404` | A limit on related videos | December 2021 |
-| `209002` | You need to log in to see this profile, because of its themes | May 2025 |
+| `209002` | You need to log in to see this profile, because TikTok says some people may find it uncomfortable | May 2025 |
 
 [This comment](https://github.com/davidteather/TikTok-Api/issues/403#issuecomment-971818109) lists more names from TikTok's website code in November 2021.
