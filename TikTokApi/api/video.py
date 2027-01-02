@@ -48,6 +48,49 @@ def _get_proxy_and_limit(session, kwargs):
     return proxy, {"timeout": (30, 60)} if proxy.get("server") else {}
 
 
+def _fetch_info_page(url, proxy, headers, limit):
+    """Blocking page fetch for info(); run via asyncio.to_thread."""
+    with (
+        _secrets.hiding_secrets(headers, proxy),
+        _hiding_certificate_warnings(proxy),
+    ):
+        client = _socks_session(proxy) or requests
+        options = {"headers": headers, **_request_options(proxy), **limit}
+        r = client.get(_video_page(url), **options)
+        page = getattr(r, "url", None)
+        if page != _video_page(page):
+            r = client.get(_video_page(page), **options)
+        return r
+
+
+def _fetch_video_bytes(address, other_addresses, proxy, headers, cookies, limit):
+    """Blocking download for bytes(); run via asyncio.to_thread.
+
+    Returns (content, refused): refused means every address answered with
+    a refusal page, so the caller logs it and returns the first answer.
+    """
+    with (
+        _secrets.hiding_secrets(headers, cookies, proxy),
+        _hiding_certificate_warnings(proxy),
+    ):
+        client = _socks_session(proxy) or requests
+        options: dict[str, Any] = {
+            "headers": headers,
+            "cookies": cookies,
+            **(_request_options(proxy) if proxy else {}),
+        }
+        content = client.get(address, **options, **limit).content
+        if not _is_refused(content):
+            return content, False
+        options["timeout"] = (30, 60)
+        for other in other_addresses:
+            with contextlib.suppress(Exception):
+                other_content = client.get(other, **options).content
+                if other_content[4:8] == b"ftyp":
+                    return other_content, False
+        return content, True
+
+
 def _read_image_urls(video) -> list[str]:
     data: Any = getattr(video, "as_dict", None)
     urls = []
@@ -207,20 +250,9 @@ class Video:
         if self.url is None:
             raise TypeError("To call video.info() you need to set the video's url.")
 
-        with (
-            _secrets.hiding_secrets(session.headers, proxy),
-            _hiding_certificate_warnings(proxy),
-        ):
-            client = _socks_session(proxy) or requests
-            options = {
-                "headers": session.headers,
-                **_request_options(proxy),
-                **limit,
-            }
-            r = client.get(_video_page(self.url), **options)
-            page = getattr(r, "url", None)
-            if page != _video_page(page):
-                r = client.get(_video_page(page), **options)
+        r = await asyncio.to_thread(
+            _fetch_info_page, self.url, proxy, session.headers, limit
+        )
         if r.status_code != 200:
             raise InvalidResponseException(
                 r.text, "TikTok returned an invalid response.", error_code=r.status_code
@@ -403,26 +435,11 @@ class Video:
 
             return stream_bytes()
         else:
-            with (
-                _secrets.hiding_secrets(h, cookies, proxy),
-                _hiding_certificate_warnings(proxy),
-            ):
-                client = _socks_session(proxy) or requests
-                options: dict[str, Any] = {
-                    "headers": h,
-                    "cookies": cookies,
-                    **(_request_options(proxy) if proxy else {}),
-                }
-                content = client.get(address, **options, **limit).content
-                if not _is_refused(content):
-                    return content
-                options["timeout"] = (30, 60)
-                for other in other_addresses:
-                    with contextlib.suppress(Exception):
-                        other_content = client.get(other, **options).content
-                        if other_content[4:8] == b"ftyp":
-                            return other_content
-            self.parent.logger.error(no_video, self)
+            content, refused = await asyncio.to_thread(
+                _fetch_video_bytes, address, other_addresses, proxy, h, cookies, limit
+            )
+            if refused:
+                self.parent.logger.error(no_video, self)
             return content
 
     def __extract_from_data(self) -> None:
