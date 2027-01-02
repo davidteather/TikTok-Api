@@ -65,7 +65,7 @@ Use a video from a list, or call `await video.info()` first. The links expire, s
 (newest-videos)=
 ### Can I filter by date, or get only the newest videos?
 
-TikTok has no date filter, so check `create_time` yourself:
+TikTokApi has no date filter, so check `create_time` yourself:
 
 ```python
 from datetime import datetime, timedelta
@@ -81,7 +81,7 @@ Raise `count` if the account posts more than that in a month. A user's videos co
 (sort-by-likes)=
 ### Can I sort by likes or views?
 
-TikTok doesn't offer that to someone who isn't logged in. Collect the videos first, then sort them:
+TikTokApi has no setting for that. Collect the videos first, then sort them:
 
 ```python
 videos = [video async for video in api.hashtag(name="cooking").videos(count=100)]
@@ -245,7 +245,7 @@ Some do. It depends on the file TikTok sends, and there is no setting for it. On
 (access-denied)=
 ### Why does a video link say "Access Denied"?
 
-The links in `video.as_dict` only work with the cookies of the session that got them, and they expire. Use [`await video.bytes()`](faq.md#download) instead, which sends those cookies.
+TikTok refuses links to the video file that are opened without the session's cookies, and the links expire. The link of a video from a list can fail even with the cookies. Use [`await video.bytes()`](faq.md#download) instead. In version 7.6.0 and earlier, a video from a list needs [`info()` first](faq.md#need-video-info).
 
 (docker-keys)=
 ### How do I pass my ms_token or proxy keys in Docker?

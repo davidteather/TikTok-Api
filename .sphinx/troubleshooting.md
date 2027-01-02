@@ -71,7 +71,7 @@ Version 5.0.0 renamed almost every call in February 2022, and 6.0.0 made them as
 | `api.search_for_users("nasa")` | `api.search.users("nasa")` |
 | `api.get_user("nasa")` or `user.info_full()` | `await api.user(username="nasa").info()` |
 | `api.get_tiktok_by_url(url)` | `await api.video(url=url).info()` |
-| `api.get_video_by_url(url)` | `await video.info()`, then `await video.bytes()` |
+| `api.get_video_by_url(url)` | `video = api.video(url=url)`, `await video.info()`, then `await video.bytes()` |
 | `custom_verify_fp` or `custom_verifyFp` | Remove it. An [`ms_token`](ms-token.md) is optional |
 | `TikTokApi(proxy=...)` | See [Proxies](proxies.md) |
 
@@ -83,7 +83,7 @@ These errors come from an old version, even if your code is new:
 | --- | --- |
 | `TikTok blocks this request displaying a Captcha`, `CaptchaException` or `TikTokCaptchaError` | 5.2.2 and earlier |
 | `'TikTokApi' object has no attribute 'region'`, `'_region'` or `'width'` | 5.2.2 and earlier |
-| `This event loop is already running` or `There is no current event loop in thread` | 5.1.0 to 5.2.2 |
+| `This event loop is already running` or `There is no current event loop in thread` | 5.2.2 and earlier |
 | `It looks like you are using Playwright Sync API inside the asyncio loop` | 5.0.0 and earlier |
 | `missing 2 required positional arguments: 'raw_response' and 'message'` | 6.0.0 to 7.3.8, when TikTok's answer is empty or broken |
 | `NotImplementedError` from `video.bytes()` | 6.0.0 to 6.3.0 |
