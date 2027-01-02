@@ -114,3 +114,40 @@ async def test_info_falls_back_when_sigi_state_absent_entirely(fetch_info):
 async def test_info_raises_when_no_usable_blob(fetch_info, html):
     with pytest.raises(InvalidResponseException):
         await fetch_info(html)
+
+
+@pytest.mark.asyncio
+async def test_info_does_not_block_the_event_loop():
+    """info() is async; its blocking page fetch must not freeze other tasks."""
+    import asyncio
+    import time
+
+    api = TikTokApi()
+    api._get_session = lambda **kwargs: (0, FakeSession())
+
+    async def fake_set_session_cookies(session, cookies):
+        pass
+
+    api.set_session_cookies = fake_set_session_cookies
+    video = api.video(id=VIDEO_ID)
+    video.url = f"https://www.tiktok.com/@user/video/{VIDEO_ID}"
+
+    def slow_get(url, **kwargs):
+        time.sleep(0.3)
+        return FakeResponse(universal_html("slow"))
+
+    ticks = 0
+
+    async def ticker():
+        nonlocal ticks
+        for _ in range(30):
+            await asyncio.sleep(0.01)
+            ticks += 1
+
+    with patch("TikTokApi.api.video.requests.get", side_effect=slow_get):
+        ticker_task = asyncio.create_task(ticker())
+        info = await video.info()
+        ticks_while_waiting = ticks
+        await ticker_task
+    assert info["desc"] == "slow"
+    assert ticks_while_waiting >= 10
