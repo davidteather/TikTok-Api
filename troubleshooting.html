@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="blue" data-content_root="./">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Troubleshooting - TikTokApi</title><link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="API reference" href="TikTokApi.api.html" /><link rel="prev" title="Examples" href="examples.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Troubleshooting - TikTokApi</title><link rel="shortcut icon" href="_static/favicon.png"/><link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="Frequently asked questions" href="faq.html" /><link rel="prev" title="Examples" href="examples.html" />
       <link rel="canonical" href="https://davidteather.github.io/TikTok-Api/troubleshooting.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -10,7 +10,7 @@
     <link rel="stylesheet" type="text/css" href="_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link media="print" rel="stylesheet" type="text/css" href="_static/print.css?v=20ff2c19" />
-    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=ef279651" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=986f8b1e" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,13 +23,13 @@
     
   <meta property="og:type" content="website"/>
   <meta property="og:url" content="https://davidteather.github.io/TikTok-Api/troubleshooting.html"/>
-  <meta property="og:title" content="Troubleshooting"/>
-    <meta name="twitter:card" content="summary"/>
+  <meta property="og:title" content="Troubleshooting"/><meta property="og:image" content="https://davidteather.github.io/TikTok-Api/_static/share.png"/><meta name="twitter:card" content="summary_large_image"/>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-<meta content="TikTokApi not working? Fix EmptyResponseException, missing browsers, timeouts and async mistakes." name="description" />
+<meta content="TikTokApi not working? Fix EmptyResponseException, code from old tutorials, install errors, timeouts and async mistakes." name="description" />
 
 <link rel="alternate" type="text/markdown" href="troubleshooting.html.md">
-<link rel="describedby" href="llms.txt"></head>
+<link rel="describedby" href="llms.txt">
+<meta content="TikTokApi not working? Fix EmptyResponseException, code from old tutorials, install errors, timeouts and async mistakes." property="og:description" /></head>
 <body><a class="skip-link" href="#content">Skip to content</a>
 <div class="sy-head">
   <div class="sy-head-blur"></div>
@@ -87,6 +87,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="proxies.html">Proxies</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="examples.html">Examples</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Troubleshooting</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="faq.html">FAQ</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">API reference</span></p>
 <ul>
@@ -115,9 +116,16 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#a-list-stops-with-5-empty-pages-in-a-row">A list stops with "5 empty pages in a row"</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#old-versions">Old code or an old version</a><ul>
+<li><a class="reference internal" href="#pip-doesn-t-install-the-newest-version">pip doesn't install the newest version</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#no-module-named-tiktokapi">No module named 'TikTokApi'</a></li>
 <li><a class="reference internal" href="#executable-doesn-t-exist">Executable doesn't exist</a></li>
 <li><a class="reference internal" href="#async-mistakes">Async mistakes</a></li>
 <li><a class="reference internal" href="#no-sessions-created-please-create-sessions-first">No sessions created, please create sessions first</a></li>
+<li><a class="reference internal" href="#it-works-on-your-computer-but-not-on-a-server">It works on your computer but not on a server</a></li>
+<li><a class="reference internal" href="#notimplementederror-on-windows">NotImplementedError on Windows</a></li>
 <li><a class="reference internal" href="#you-must-provide-the-video-id">"You must provide the video_id"</a></li>
 <li><a class="reference internal" href="#timeouts">Timeouts</a></li>
 <li><a class="reference internal" href="#invalidresponseexception">InvalidResponseException</a></li>
@@ -214,7 +222,7 @@ data-aria-dark="Switch to auto color mode">
 </div><article class="yue" role="main">
           <section id="troubleshooting">
 <h1>Troubleshooting<a class="headerlink" href="#troubleshooting" title="Link to this heading">#</a></h1>
-<p>Update first with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">--upgrade</span> <span class="pre">TikTokApi</span></code>. Then check the <a class="reference internal" href="status.html"><span class="std std-doc">status page</span></a> and find your error below.</p>
+<p>Update first with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">--upgrade</span> <span class="pre">TikTokApi</span></code>. Then check the <a class="reference internal" href="status.html"><span class="std std-doc">status page</span></a> and find your error below. For other questions, see the <a class="reference internal" href="faq.html"><span class="std std-doc">FAQ</span></a>.</p>
 <section id="emptyresponseexception">
 <h2>EmptyResponseException<a class="headerlink" href="#emptyresponseexception" title="Link to this heading">#</a></h2>
 <blockquote>
@@ -223,11 +231,11 @@ data-aria-dark="Switch to auto color mode">
 <p>TikTok accepted the connection but sent nothing back. <strong>This is usually not a mistake in your code.</strong> Results vary between runs, networks and kinds of request. <a class="reference external" href="https://github.com/davidteather/TikTok-Api/issues/1324">#1324</a> tracks it.</p>
 <p>None of these is a sure fix, but they are worth trying in this order:</p>
 <ol class="arabic simple">
-<li><p>Check your version with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">show</span> <span class="pre">TikTokApi</span></code>. In 7.3.8 and earlier, most requests come back empty, so upgrade if you have one of those.</p></li>
+<li><p>Check your version with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">show</span> <span class="pre">TikTokApi</span></code>. In 7.3.8 and earlier, most requests come back empty or only work with <code class="docutils literal notranslate"><span class="pre">headless=False</span></code>, so upgrade if you have one of those.</p></li>
 <li><p>Run the <a class="reference internal" href="quickstart.html"><span class="std std-doc">trending script</span></a>. If it works and yours doesn't, TikTok is probably refusing that kind of request, and your setup is fine.</p></li>
 <li><p>Use the default browser. WebKit failed more often than Chromium in live tests in December 2026.</p></li>
 <li><p>Wait a few minutes and try again.</p></li>
-<li><p>Try another network or a <a class="reference internal" href="proxies.html"><span class="std std-doc">proxy</span></a>, especially on a server.</p></li>
+<li><p>Turn off your VPN, or try another network or a <a class="reference internal" href="proxies.html"><span class="std std-doc">proxy</span></a>, especially on a server.</p></li>
 <li><p><a class="reference internal" href="ms-token.html"><span class="std std-doc">Pass an <code class="docutils literal notranslate"><span class="pre">ms_token</span></code></span></a> from your own browser.</p></li>
 </ol>
 <p>If you call <code class="docutils literal notranslate"><span class="pre">make_request()</span></code> yourself, check that the URL <a class="reference internal" href="reading-data.html#call-other-endpoints"><span class="std std-ref">ends in a slash</span></a>.</p>
@@ -257,6 +265,107 @@ data-aria-dark="Switch to auto color mode">
 </div>
 <p>A one-line <code class="docutils literal notranslate"><span class="pre">[video</span> <span class="pre">async</span> <span class="pre">for</span> <span class="pre">video</span> <span class="pre">in</span> <span class="pre">...]</span></code> loses them, because the error comes before the list is saved.</p>
 </section>
+</section>
+<section id="old-versions">
+<span id="old-code-or-an-old-version"></span><h2>Old code or an old version<a class="headerlink" href="#old-versions" title="Link to this heading">#</a></h2>
+<p>Version 5.0.0 renamed almost every call in February 2022, and 6.0.0 made them async in August 2023. Many tutorials and videos still show the older code, which now fails with errors such as <code class="docutils literal notranslate"><span class="pre">'TikTokApi'</span> <span class="pre">object</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">attribute</span> <span class="pre">'by_hashtag'</span></code>. Change it like this:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Old code</p></th>
+<th class="head"><p>Now</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TikTokApi.get_instance()</span></code> or <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">TikTokApi()</span> <span class="pre">as</span> <span class="pre">api:</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">async</span> <span class="pre">with</span> <span class="pre">TikTokApi()</span> <span class="pre">as</span> <span class="pre">api:</span></code>, then <code class="docutils literal notranslate"><span class="pre">await</span> <span class="pre">api.create_sessions(num_sessions=1)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">api.by_trending()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">api.trending.videos()</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">api.by_hashtag(&quot;cooking&quot;)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">api.hashtag(name=&quot;cooking&quot;).videos()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">api.by_sound(sound_id)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">api.sound(id=sound_id).videos()</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">api.by_username(&quot;nasa&quot;)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">api.user(username=&quot;nasa&quot;).videos()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">api.user_liked_by_username(&quot;nasa&quot;)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">api.user(username=&quot;nasa&quot;).liked()</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">api.search_for_users(&quot;nasa&quot;)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">api.search.users(&quot;nasa&quot;)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">api.get_user(&quot;nasa&quot;)</span></code> or <code class="docutils literal notranslate"><span class="pre">user.info_full()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">await</span> <span class="pre">api.user(username=&quot;nasa&quot;).info()</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">api.get_tiktok_by_url(url)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">await</span> <span class="pre">api.video(url=url).info()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">api.get_video_by_url(url)</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">video</span> <span class="pre">=</span> <span class="pre">api.video(url=url)</span></code>, <code class="docutils literal notranslate"><span class="pre">await</span> <span class="pre">video.info()</span></code>, then <code class="docutils literal notranslate"><span class="pre">await</span> <span class="pre">video.bytes()</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">custom_verify_fp</span></code> or <code class="docutils literal notranslate"><span class="pre">custom_verifyFp</span></code></p></td>
+<td><p>Remove it. An <a class="reference internal" href="ms-token.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ms_token</span></code></span></a> is optional</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TikTokApi(proxy=...)</span></code></p></td>
+<td><p>See <a class="reference internal" href="proxies.html"><span class="std std-doc">Proxies</span></a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Names such as <code class="docutils literal notranslate"><span class="pre">byHashtag</span></code> and <code class="docutils literal notranslate"><span class="pre">getUser</span></code> are older spellings of the same calls. Loop over videos and users with <code class="docutils literal notranslate"><span class="pre">async</span> <span class="pre">for</span></code>. A video is an object now, and the dictionary you had before is in <code class="docutils literal notranslate"><span class="pre">video.as_dict</span></code>. The <a class="reference internal" href="examples.html"><span class="std std-doc">examples</span></a> are full scripts to copy.</p>
+<p>These errors usually come from an old version, even if your code is new:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Error</p></th>
+<th class="head"><p>Shown by</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TikTok</span> <span class="pre">blocks</span> <span class="pre">this</span> <span class="pre">request</span> <span class="pre">displaying</span> <span class="pre">a</span> <span class="pre">Captcha</span></code>, <code class="docutils literal notranslate"><span class="pre">CaptchaException</span></code> or <code class="docutils literal notranslate"><span class="pre">TikTokCaptchaError</span></code></p></td>
+<td><p>5.2.2 and earlier</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">'TikTokApi'</span> <span class="pre">object</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">attribute</span> <span class="pre">'region'</span></code>, <code class="docutils literal notranslate"><span class="pre">'_region'</span></code> or <code class="docutils literal notranslate"><span class="pre">'width'</span></code></p></td>
+<td><p>5.2.2 and earlier</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">This</span> <span class="pre">event</span> <span class="pre">loop</span> <span class="pre">is</span> <span class="pre">already</span> <span class="pre">running</span></code> or <code class="docutils literal notranslate"><span class="pre">There</span> <span class="pre">is</span> <span class="pre">no</span> <span class="pre">current</span> <span class="pre">event</span> <span class="pre">loop</span> <span class="pre">in</span> <span class="pre">thread</span></code></p></td>
+<td><p>5.2.2 and earlier, or your own <code class="docutils literal notranslate"><span class="pre">run_until_complete()</span></code>. Use <code class="docutils literal notranslate"><span class="pre">asyncio.run(main())</span></code> instead, or <code class="docutils literal notranslate"><span class="pre">await</span> <span class="pre">main()</span></code> in a notebook</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">It</span> <span class="pre">looks</span> <span class="pre">like</span> <span class="pre">you</span> <span class="pre">are</span> <span class="pre">using</span> <span class="pre">Playwright</span> <span class="pre">Sync</span> <span class="pre">API</span> <span class="pre">inside</span> <span class="pre">the</span> <span class="pre">asyncio</span> <span class="pre">loop</span></code></p></td>
+<td><p>5.0.0 and earlier</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">missing</span> <span class="pre">2</span> <span class="pre">required</span> <span class="pre">positional</span> <span class="pre">arguments:</span> <span class="pre">'raw_response'</span> <span class="pre">and</span> <span class="pre">'message'</span></code></p></td>
+<td><p>6.0.0 to 7.3.8, when TikTok's answer is empty or broken</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code> from <code class="docutils literal notranslate"><span class="pre">video.bytes()</span></code></p></td>
+<td><p>6.0.0 to 6.3.0</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">'TikTokApi'</span> <span class="pre">object</span> <span class="pre">has</span> <span class="pre">no</span> <span class="pre">attribute</span> <span class="pre">'num_sessions'</span></code></p></td>
+<td><p>7.0.0 and earlier, without <code class="docutils literal notranslate"><span class="pre">create_sessions</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">opts</span> <span class="pre">is</span> <span class="pre">not</span> <span class="pre">defined</span></code></p></td>
+<td><p>7.0.0 and earlier</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<section id="pip-doesn-t-install-the-newest-version">
+<span id="pip-doesnt-install-the-newest-version"></span><h3>pip doesn't install the newest version<a class="headerlink" href="#pip-doesn-t-install-the-newest-version" title="Link to this heading">#</a></h3>
+<p>Your Python is probably too old, and pip doesn't tell you. Python 3.9 gets version 7.5.0, and Python 3.7 and 3.8 get 6.1.0. Check with <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">--version</span></code>, install Python 3.10 or later and run the <a class="reference internal" href="install.html"><span class="std std-doc">install steps</span></a> with it.</p>
+</section>
+</section>
+<section id="no-module-named-tiktokapi">
+<h2>No module named 'TikTokApi'<a class="headerlink" href="#no-module-named-tiktokapi" title="Link to this heading">#</a></h2>
+<p>The Python that runs your script isn't the one you installed the package for. Use the same one for both, and select it in your editor too:</p>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>TikTokApi
+</span><span data-line="2">python<span class="w"> </span>your_script.py
+</span></pre></div>
+</div>
+<p>If you see <code class="docutils literal notranslate"><span class="pre">cannot</span> <span class="pre">import</span> <span class="pre">name</span> <span class="pre">'TikTokApi'</span> <span class="pre">from</span> <span class="pre">'TikTokApi'</span></code>, a file or folder of yours is also named <code class="docutils literal notranslate"><span class="pre">TikTokApi</span></code>. Rename it.</p>
 </section>
 <section id="executable-doesn-t-exist">
 <span id="executable-doesnt-exist"></span><h2>Executable doesn't exist<a class="headerlink" href="#executable-doesn-t-exist" title="Link to this heading">#</a></h2>
@@ -296,6 +405,19 @@ data-aria-dark="Switch to auto color mode">
 <p>You may also see <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">valid</span> <span class="pre">sessions</span> <span class="pre">available</span></code>. Call <code class="docutils literal notranslate"><span class="pre">await</span> <span class="pre">api.create_sessions(...)</span></code> before anything else, including <code class="docutils literal notranslate"><span class="pre">api.video(url=...)</span></code> and <code class="docutils literal notranslate"><span class="pre">api.video.from_url()</span></code> (newer than 7.6.0).</p>
 <p>If it worked earlier in the same run, your sessions broke and <a class="reference internal" href="sessions.html#when-a-session-dies"><span class="std std-ref">could not be replaced</span></a>. Call <code class="docutils literal notranslate"><span class="pre">await</span> <span class="pre">api.close_sessions()</span></code>, then <code class="docutils literal notranslate"><span class="pre">create_sessions</span></code> again.</p>
 </section>
+<section id="it-works-on-your-computer-but-not-on-a-server">
+<h2>It works on your computer but not on a server<a class="headerlink" href="#it-works-on-your-computer-but-not-on-a-server" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Host</span> <span class="pre">system</span> <span class="pre">is</span> <span class="pre">missing</span> <span class="pre">dependencies</span> <span class="pre">to</span> <span class="pre">run</span> <span class="pre">browsers</span></code>:</strong> run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">playwright</span> <span class="pre">install</span> <span class="pre">--with-deps</span> <span class="pre">chromium</span></code>, which also installs the Linux packages the browser needs.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">Looks</span> <span class="pre">like</span> <span class="pre">you</span> <span class="pre">launched</span> <span class="pre">a</span> <span class="pre">headed</span> <span class="pre">browser</span> <span class="pre">without</span> <span class="pre">having</span> <span class="pre">a</span> <span class="pre">XServer</span> <span class="pre">running</span></code>:</strong> a server has no screen. Remove <code class="docutils literal notranslate"><span class="pre">headless=False</span></code>, or <a class="reference internal" href="sessions.html#common-options"><span class="std std-ref">use <code class="docutils literal notranslate"><span class="pre">xvfb-run</span></code></span></a>.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">EmptyResponseException</span></code>:</strong> TikTok may be refusing the server's address. <a class="reference internal" href="#emptyresponseexception"><span class="std std-ref">Try another network or a proxy</span></a>.</p></li>
+</ul>
+<p>The <a class="reference internal" href="install.html#docker"><span class="std std-ref">Docker image</span></a> has the packages the browser needs.</p>
+</section>
+<section id="notimplementederror-on-windows">
+<h2>NotImplementedError on Windows<a class="headerlink" href="#notimplementederror-on-windows" title="Link to this heading">#</a></h2>
+<p>If <code class="docutils literal notranslate"><span class="pre">create_sessions</span></code> raises it, your program uses an event loop that can't start a browser. Remove any line with <code class="docutils literal notranslate"><span class="pre">WindowsSelectorEventLoopPolicy</span></code>. If you didn't write one, a tool such as an older Jupyter set it, so run your code as a normal script with <code class="docutils literal notranslate"><span class="pre">asyncio.run(main())</span></code>. If <code class="docutils literal notranslate"><span class="pre">video.bytes()</span></code> raises it, you have <a class="reference internal" href="#old-versions"><span class="std std-ref">an old version</span></a>.</p>
+</section>
 <section id="you-must-provide-the-video-id">
 <span id="you-must-provide-the-video_id"></span><h2>&quot;You must provide the video_id&quot;<a class="headerlink" href="#you-must-provide-the-video-id" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">comment.replies()</span></code> needs to know the video. Comments from <code class="docutils literal notranslate"><span class="pre">video.comments()</span></code> already do. If you build one yourself, pass <code class="docutils literal notranslate"><span class="pre">video_id</span></code>.</p>
@@ -332,7 +454,7 @@ data-aria-dark="Switch to auto color mode">
 <p>There may be nothing to return, such as a user with no videos or with <a class="reference internal" href="reading-data.html#users"><span class="std std-ref">private likes</span></a>. Check in your browser.</p>
 <p>For some hashtags, TikTok only shows a few videos to people who aren't logged in. In December 2026, <code class="docutils literal notranslate"><span class="pre">#funny</span></code> and <code class="docutils literal notranslate"><span class="pre">#comedy</span></code> returned at most 3 videos, while <code class="docutils literal notranslate"><span class="pre">#cooking</span></code> returned all 100 we asked for. Open <code class="docutils literal notranslate"><span class="pre">https://www.tiktok.com/tag/&lt;name&gt;</span></code> in a private browser window. If the page is short too, the library can't get more, so try a related hashtag.</p>
 <p>If your browser shows more than the loop returned, wait a few minutes and run it again.</p>
-<p>If the first page has no items, the list ends even if TikTok says there are more. Five empty pages in a row later on raise <a class="reference internal" href="#a-list-stops-with-5-empty-pages-in-a-row">an error</a> instead.</p>
+<p>If the first page has no items, the list ends even if TikTok says there are more. Five empty pages in a row later on raise <a class="reference internal" href="#a-list-stops-with-5-empty-pages-in-a-row"><span class="std std-ref">an error</span></a> instead.</p>
 </section>
 <section id="still-stuck">
 <h2>Still stuck?<a class="headerlink" href="#still-stuck" title="Link to this heading">#</a></h2>
@@ -352,10 +474,10 @@ data-aria-dark="Switch to auto color mode">
         <span>Previous</span><div class="title">Examples</div></div>
     </a>
   </div><div class="navigation-next">
-    <a href="TikTokApi.api.html">
+    <a href="faq.html">
       <div class="page-info">
         <span>Next</span>
-        <div class="title">API reference</div>
+        <div class="title">Frequently asked questions</div>
       </div>
       <i class="i-lucide chevron-right"></i>
     </a>

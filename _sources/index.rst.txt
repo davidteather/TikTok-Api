@@ -63,6 +63,7 @@ Where to go next
 * **New here?** :doc:`install`, then :doc:`quickstart`.
 * **Know what you want to read?** Copy a script from :doc:`examples`, or look up the class in the :doc:`API reference <TikTokApi.api>`.
 * **Something broke?** Check the :doc:`status page <status>`, then :doc:`troubleshooting`.
+* **Wondering if it can do something?** The :doc:`FAQ <faq>` has short answers.
 * **New to web scraping?** I made a `free course <https://go.dteather.com/everything-web-scraping?src=tiktokapi&placement=docs>`_.
 * **Want TikTok Live events?** This library doesn't read them, but `this video <https://www.youtube.com/watch?v=307ijmA3_lc>`_ shows how.
 * **Using a coding agent?** Give it `llms.txt <llms.txt>`_. Every page also has a Markdown version, from the **Copy page** button or by changing ``.html`` to ``.md`` in its URL.
@@ -114,6 +115,7 @@ Report the version you used and the date you collected the data. ``pip show TikT
    proxies
    examples
    troubleshooting
+   FAQ <faq>
 
 .. toctree::
    :caption: API reference

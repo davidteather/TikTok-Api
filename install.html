@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="blue" data-content_root="./">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Install - TikTokApi</title><link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="Quick start" href="quickstart.html" /><link rel="prev" title="Is TikTokApi working?" href="status.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Install - TikTokApi</title><link rel="shortcut icon" href="_static/favicon.png"/><link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="Quick start" href="quickstart.html" /><link rel="prev" title="Is TikTokApi working?" href="status.html" />
       <link rel="canonical" href="https://davidteather.github.io/TikTok-Api/install.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
@@ -10,7 +10,7 @@
     <link rel="stylesheet" type="text/css" href="_static/shibuya.css?v=2ceb65ce" />
     <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
     <link media="print" rel="stylesheet" type="text/css" href="_static/print.css?v=20ff2c19" />
-    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=ef279651" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=986f8b1e" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,13 +23,13 @@
     
   <meta property="og:type" content="website"/>
   <meta property="og:url" content="https://davidteather.github.io/TikTok-Api/install.html"/>
-  <meta property="og:title" content="Install"/>
-    <meta name="twitter:card" content="summary"/>
+  <meta property="og:title" content="Install"/><meta property="og:image" content="https://davidteather.github.io/TikTok-Api/_static/share.png"/><meta name="twitter:card" content="summary_large_image"/>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta content="Install TikTokApi and the browser it needs, with pip or Docker." name="description" />
 
 <link rel="alternate" type="text/markdown" href="install.html.md">
-<link rel="describedby" href="llms.txt"></head>
+<link rel="describedby" href="llms.txt">
+<meta content="Install TikTokApi and the browser it needs, with pip or Docker." property="og:description" /></head>
 <body><a class="skip-link" href="#content">Skip to content</a>
 <div class="sy-head">
   <div class="sy-head-blur"></div>
@@ -87,6 +87,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l1 _expand"><a class="reference internal" href="proxies.html">Proxies</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="examples.html">Examples</a></li>
 <li class="toctree-l1 _expand"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="faq.html">FAQ</a></li>
 </ul>
 <p class="caption" role="heading" aria-level="3"><span class="caption-text">API reference</span></p>
 <ul>
@@ -231,12 +232,31 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="6"><span class="k">COPY</span><span class="w"> </span>.<span class="w"> </span>.
 </span></pre></div>
 </div>
-<p>Then run:</p>
+<p><code class="docutils literal notranslate"><span class="pre">COPY</span> <span class="pre">.</span> <span class="pre">.</span></code> puts every file in the folder into the image, and anyone who gets the image can read them. To leave out <code class="docutils literal notranslate"><span class="pre">.env</span></code> files, save this next to it as <code class="docutils literal notranslate"><span class="pre">.dockerignore</span></code> (not <code class="docutils literal notranslate"><span class="pre">.dockerignore.txt</span></code>). Keys in any other file are still copied:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">.git
+</span><span data-line="2">**/.env*
+</span><span data-line="3">**/*.env
+</span><span data-line="4">**/.venv
+</span><span data-line="5">**/venv
+</span><span data-line="6">**/__pycache__
+</span><span data-line="7">**/.*_cache
+</span></pre></div>
+</div>
+<p>If you cloned the repository, check that you have both files. Older copies have no <code class="docutils literal notranslate"><span class="pre">.dockerignore</span></code>. Then run:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">docker<span class="w"> </span>build<span class="w"> </span>.<span class="w"> </span>-t<span class="w"> </span>tiktokapi:latest
 </span><span data-line="2">docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-e<span class="w"> </span>ms_token<span class="w"> </span>tiktokapi:latest<span class="w"> </span>python3<span class="w"> </span>your_script.py
 </span></pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">-e</span> <span class="pre">ms_token</span></code> passes your <a class="reference internal" href="ms-token.html"><span class="std std-doc"><code class="docutils literal notranslate"><span class="pre">ms_token</span></code></span></a> into the container if you have set one. It is optional.</p>
+<p>Pass <a class="reference internal" href="proxies.html"><span class="std std-doc">proxy</span></a> keys the same way, such as <code class="docutils literal notranslate"><span class="pre">-e</span> <span class="pre">WEBSHARE_API_KEY</span></code>. To pass several at once, list them in a file named <code class="docutils literal notranslate"><span class="pre">.env</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">BRIGHTDATA_API_KEY=your-key
+</span><span data-line="2">BRIGHTDATA_ZONE=your-zone
+</span></pre></div>
+</div>
+<div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span data-line="1">docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--env-file<span class="w"> </span>.env<span class="w"> </span>tiktokapi:latest<span class="w"> </span>python3<span class="w"> </span>your_script.py
+</span></pre></div>
+</div>
+<p>Don't put quotes around a value, because Docker keeps them as part of it.</p>
 </section>
 <section id="video-walkthrough">
 <h2>Video walkthrough<a class="headerlink" href="#video-walkthrough" title="Link to this heading">#</a></h2>

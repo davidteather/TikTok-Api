@@ -4,7 +4,8 @@
 
 - These docs describe TikTokApi v7.6.0. In 7.3.8 and earlier, most requests come back empty.
 - Install with `pip install TikTokApi`, then `python -m playwright install chromium`. Python 3.10 or later.
-- Read-only. It cannot post, log in or read private data.
+- Read-only. It cannot post or upload videos, send messages, like, follow, comment, log in, or read private data, TikTok Live or TikTok Shop. For TikTok Live chat and events, use the TikTokLive library.
+- `TikTokApi.get_instance()`, `by_hashtag()`, `get_user()`, `custom_verify_fp` and a plain `with TikTokApi()` are from version 5 and older and fail now. The Troubleshooting page lists what replaced each call.
 - Everything is async. Call `await api.create_sessions(...)` inside `async with TikTokApi() as api:` before any request.
 - Methods that return many items are async generators. Use `async for`, never `await` or a plain `for`.
 - `info()`, `bytes()` and `make_request()` are coroutines. Use `await`.
@@ -32,7 +33,8 @@
 - [Sessions](sessions.html.md): Configure the browser sessions TikTokApi uses, including how many, which browser, timeouts and cleanup.
 - [Proxies](proxies.html.md): Send TikTokApi sessions through proxies with the ProxyProviders package.
 - [Examples](examples.html.md): Complete TikTokApi scripts for trending, users, a user's latest videos, comments, hashtags, sounds, playlists and search.
-- [Troubleshooting](troubleshooting.html.md): TikTokApi not working? Fix EmptyResponseException, missing browsers, timeouts and async mistakes.
+- [Troubleshooting](troubleshooting.html.md): TikTokApi not working? Fix EmptyResponseException, code from old tutorials, install errors, timeouts and async mistakes.
+- [Frequently asked questions](faq.html.md): What TikTokApi can and can't do. Short answers about posting, messages, followers, video search, captions, downloads, watermarks and status codes.
 - [API reference](TikTokApi.api.html.md): Every TikTokApi class, how to create it and what it can read.
 - [TikTokApi](TikTokApi.html.md): The TikTokApi class, which manages browser sessions and makes requests, plus exceptions and helpers.
 - [User](api/user.html.md): Read a TikTok profile, its videos, liked videos and playlists.
