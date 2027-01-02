@@ -245,7 +245,7 @@ Some do. It depends on the file TikTok sends, and there is no setting for it. On
 (access-denied)=
 ### Why does a video link say "Access Denied"?
 
-TikTok refuses links to the video file that are opened without the session's cookies, and the links expire. The link of a video from a list can fail even with the cookies. Use [`await video.bytes()`](faq.md#download) instead. In version 7.6.0 and earlier, a video from a list needs [`info()` first](faq.md#need-video-info).
+TikTok refuses a video's main links, `playAddr` and `downloadAddr`, when they are opened without the session's cookies, and the links expire. The main link of a video from a list can fail even with the cookies. Use [`await video.bytes()`](faq.md#download) instead. In version 7.6.0 and earlier, a video from a list needs [`info()` first](faq.md#need-video-info).
 
 (docker-keys)=
 ### How do I pass my ms_token or proxy keys in Docker?
