@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import httpx
 import pytest
@@ -341,6 +342,32 @@ async def test_a_file_that_is_not_an_mp4_is_returned_as_before(
     assert await download(video, stream) == file
     assert tiktok.urls == [DOWNLOAD]
     assert caplog.text == ""
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("content", [None, "<text>", MagicMock()])
+async def test_whatever_a_replaced_requests_get_returns_is_passed_on(
+    monkeypatch, content
+):
+    response = SimpleNamespace(content=content)
+    monkeypatch.setattr(requests, "get", lambda *args, **options: response)
+
+    assert await make_video(downloadAddr=DOWNLOAD, playAddr=PLAY).bytes() is content
+
+
+@pytest.mark.asyncio
+async def test_a_replaced_httpx_client_can_be_streamed(monkeypatch):
+    chunks = MagicMock()
+    chunks.__aiter__.return_value = [b"first", b"", b"last"]
+    client = MagicMock()
+    client.__aenter__.return_value = client
+    response = client.stream.return_value.__aenter__.return_value
+    response.aiter_bytes = lambda: chunks
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **options: client)
+
+    stream = await make_video(downloadAddr=DOWNLOAD, playAddr=PLAY).bytes(stream=True)
+
+    assert [chunk async for chunk in stream] == [b"first", b"", b"last"]
 
 
 @pytest.mark.asyncio

@@ -81,8 +81,10 @@ def _get_addresses(video_data) -> list[Any]:
     return [first, *others][:5]
 
 
-def _is_refused(data: builtins.bytes) -> bool:
-    return data[:99].lstrip()[:1] in (b"", b"<", b"{")
+def _is_refused(data) -> bool:
+    return isinstance(data, builtins.bytes) and (
+        data[:99].lstrip()[:1] in (b"", b"<", b"{")
+    )
 
 
 @_with_details("VideoDetails", image_urls=_read_image_urls)
@@ -353,7 +355,7 @@ class Video:
 
         if stream:
 
-            async def start_stream(opened, address, chunk_size=None):
+            async def start_stream(opened, address, *chunk_size):
                 httpx_proxy = _httpx_proxy(address, proxy)
                 client = await opened.enter_async_context(
                     httpx.AsyncClient(
@@ -371,8 +373,8 @@ class Video:
                 response = await opened.enter_async_context(
                     client.stream("GET", address, headers=h)
                 )
-                chunks = response.aiter_bytes(chunk_size)
-                return await anext(chunks, b""), chunks
+                chunks = aiter(response.aiter_bytes(*chunk_size))
+                return await anext(chunks, None), chunks
 
             async def stream_bytes():
                 with _secrets.hiding_secrets(h, cookies, proxy):
@@ -384,21 +386,20 @@ class Video:
                         return
                     async with contextlib.AsyncExitStack() as opened:
                         start, chunks = await start_stream(opened, address)
-                        if _is_refused(start):
+                        if _is_refused(start or b""):
                             for other in other_addresses:
                                 with contextlib.suppress(Exception):
                                     other_start, other_chunks = await start_stream(
-                                        opened, other, chunk_size=65536
+                                        opened, other, 65536
                                     )
                                     if other_start[4:8] == b"ftyp":
                                         start, chunks = other_start, other_chunks
                                         break
                             else:
                                 self.parent.logger.error(no_video, self)
-                        if start:
+                        while start is not None:
                             yield start
-                        async for chunk in chunks:
-                            yield chunk
+                            start = await anext(chunks, None)
 
             return stream_bytes()
         else:
