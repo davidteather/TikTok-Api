@@ -1,1 +1,7 @@
 {{ metatags }}
+{%- for tag in (metatags or "").splitlines() if 'name="description"' in tag %}
+{{ tag|replace('name="description"', 'property="og:description"') }}
+{%- endfor %}
+{%- if pagename == root_doc %}
+<script type="application/ld+json">{{ homepage_json_ld|tojson }}</script>
+{%- endif %}

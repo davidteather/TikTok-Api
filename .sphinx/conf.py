@@ -61,7 +61,8 @@ llms_txt_description = (
 llms_txt_details = f"""
 - These docs describe TikTokApi {release}. In 7.3.8 and earlier, most requests come back empty.
 - Install with `pip install TikTokApi`, then `python -m playwright install chromium`. Python 3.10 or later.
-- Read-only. It cannot post, log in or read private data.
+- Read-only. It cannot post or upload videos, send messages, like, follow, comment, log in, or read private data, TikTok Live or TikTok Shop. For TikTok Live chat and events, use the TikTokLive library.
+- `TikTokApi.get_instance()`, `by_hashtag()`, `get_user()`, `custom_verify_fp` and a plain `with TikTokApi()` are from version 5 and older and fail now. The Troubleshooting page lists what replaced each call.
 - Everything is async. Call `await api.create_sessions(...)` inside `async with TikTokApi() as api:` before any request.
 - Methods that return many items are async generators. Use `async for`, never `await` or a plain `for`.
 - `info()`, `bytes()` and `make_request()` are coroutines. Use `await`.
@@ -87,6 +88,7 @@ llms_txt_exclude = ["TikTokApi.stealth", "modules"]
 
 html_theme = "shibuya"
 html_title = "TikTokApi"
+html_favicon = "_static/favicon.png"
 html_baseurl = "https://davidteather.github.io/TikTok-Api/"
 sitemap_url_scheme = "{link}"
 sitemap_excludes = [
@@ -107,6 +109,24 @@ html_context = {
     "source_user": "davidteather",
     "source_repo": "TikTok-Api",
     "source_docs_path": "/.sphinx/",
+    "homepage_json_ld": {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": project,
+        "alternateName": "TikTok-Api",
+        "description": llms_txt_description,
+        "url": html_baseurl,
+        "codeRepository": "https://github.com/davidteather/TikTok-Api",
+        "programmingLanguage": "Python",
+        "license": "https://spdx.org/licenses/MIT.html",
+        "version": release.removeprefix("v"),
+        "author": {
+            "@type": "Person",
+            "@id": "https://dteather.com/#person",
+            "name": author,
+            "url": "https://dteather.com/",
+        },
+    },
 }
 html_theme_options = {
     "accent_color": "blue",
@@ -144,6 +164,37 @@ def sponsors_as_markdown(app, doctree):
             ]
 
 
+def collapse_questions(app, doctree):
+    if app.env.docname != "faq" or app.tags.has("agent"):
+        return
+    for question in list(doctree.findall(nodes.section)):
+        if not isinstance(question.parent.parent, nodes.section):
+            continue
+        title, answer = question.children[:2]
+        answer["ids"] = question["ids"]
+        title += nodes.reference(
+            "",
+            "",
+            refid=answer["ids"][0],
+            internal=True,
+            classes=["headerlink"],
+            reftitle="Link to this question",
+        )
+        question.parent.replace(
+            question,
+            nodes.admonition("", *question, collapsible="closed", classes=["question"]),
+        )
+
+
+def add_link_preview(app, pagename, templatename, context, doctree):
+    context["meta"] = {
+        **(context.get("meta") or {}),
+        "cover": f"{html_baseurl}_static/share.png",
+    }
+    if pagename == app.config.root_doc:
+        context["docstitle"] = "TikTokApi: unofficial TikTok API for Python"
+
+
 def add_inline_icons(app):
     if app.builder.format != "html":
         return
@@ -158,4 +209,6 @@ def add_inline_icons(app):
 
 def setup(app):
     app.connect("doctree-read", sponsors_as_markdown)
+    app.connect("doctree-read", collapse_questions)
+    app.connect("html-page-context", add_link_preview)
     app.connect("builder-inited", add_inline_icons)

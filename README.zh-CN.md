@@ -110,12 +110,14 @@ python -m playwright install
 
 #### Docker 安装
 
-将本仓库克隆到本地（或只拷贝 Dockerfile，因为它会从 pip 安装 TikTokApi），然后运行以下命令：
+将本仓库克隆到本地（或只拷贝 Dockerfile 和 `.dockerignore`，因为它会从 pip 安装 TikTokApi），然后运行以下命令：
 
 ```sh
 docker build . -t tiktokapi:latest
 docker run --rm -e ms_token tiktokapi:latest python3 your_script.py
 ```
+
+`-e` 会传入终端中的一个环境变量，例如 `-e WEBSHARE_API_KEY`。如需传入多个变量（例如 `BRIGHTDATA_API_KEY` 和 `BRIGHTDATA_ZONE`），请使用 `--env-file .env`，文件中每行写一个 `NAME=value`。值两边不要加引号，因为 Docker 会把引号当作值的一部分。`.dockerignore` 会让 `.env` 文件不进入镜像，所以请确认它和 Dockerfile 在同一个文件夹里。
 
 注意：以上示例假设你的脚本名为 your_script.py，且位于仓库根目录。
 

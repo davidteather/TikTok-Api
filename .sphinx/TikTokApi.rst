@@ -1,6 +1,8 @@
 .. meta::
    :description: The TikTokApi class, which manages browser sessions and makes requests, plus exceptions and helpers.
 
+.. title:: TikTokApi class
+
 .. _tiktok-api-main:
 .. _tiktokapi-package:
 .. _tiktokapi-main-class:
