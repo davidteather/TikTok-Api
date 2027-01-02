@@ -98,7 +98,7 @@ If you want a quick video to listen for [TikTok Live](https://www.youtube.com/wa
 
 #### Docker Installation
 
-Clone this repository onto a local machine (or just the Dockerfile since it installs TikTokApi from pip) then run the following commands.
+Clone this repository onto a local machine (or just the Dockerfile and `.dockerignore`, since it installs TikTokApi from pip) then run the following commands.
 
 ```sh
 docker build . -t tiktokapi:latest

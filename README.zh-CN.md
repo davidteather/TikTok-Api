@@ -110,7 +110,7 @@ python -m playwright install
 
 #### Docker 安装
 
-将本仓库克隆到本地（或只拷贝 Dockerfile，因为它会从 pip 安装 TikTokApi），然后运行以下命令：
+将本仓库克隆到本地（或只拷贝 Dockerfile 和 `.dockerignore`，因为它会从 pip 安装 TikTokApi），然后运行以下命令：
 
 ```sh
 docker build . -t tiktokapi:latest

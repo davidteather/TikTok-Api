@@ -52,19 +52,20 @@ await api.create_sessions(
 
 On January 1, 2027, three tries gave 17, 12 and 8 Portuguese videos out of 40 trending ones, and one try without these settings gave none. Two tries with `ja-JP` still gave mostly English videos. We have not tested a proxy in another country.
 
-To see where a video was made, call `await video.info()` and read `video.as_dict.get("locationCreated")`, which is a country code such as `US`. Videos from a list don't have it. The user profiles we checked had no country.
+To see where a video was made, call `await video.info()` and read `video.as_dict.get("locationCreated")`, which is a country code such as `US`. Videos from a list don't have it until you [make them again from their link](faq.md#need-video-info). The user profiles we checked had no country.
 
 (captions)=
 ### Can I get captions or a transcript?
 
-Yes, if TikTok has captions for the video. Many videos have none. This saves each language as a WebVTT file, which is text with times:
+Yes, if TikTok has captions for the video. Many videos have none. This saves each language as a WebVTT file, which is text with times. Some videos list a language twice, and this skips the copy in another format:
 
 ```python
 import requests
 
 for captions in video.as_dict["video"].get("subtitleInfos") or []:
-    with open(f"{video.id}-{captions['LanguageCodeName']}.vtt", "wb") as f:
-        f.write(requests.get(captions["Url"]).content)
+    if captions.get("Format") == "webvtt":
+        with open(f"{video.id}-{captions['LanguageCodeName']}.vtt", "wb") as f:
+            f.write(requests.get(captions["Url"]).content)
 ```
 
 Use a video from a list, or call `await video.info()` first. The links expire, so save the files rather than the links.
@@ -83,7 +84,7 @@ async for video in api.user(username="nasa").videos(count=50):
         print(video.id, video.create_time)
 ```
 
-A user's videos come newest first, after up to 3 pinned ones that can be old. To get exactly the newest 10, [ask for 13 and sort them](examples.md#a-users-latest-videos-and-comments). Hashtag, sound and trending lists are not in date order.
+Raise `count` if the account posts more than that in a month. A user's videos come newest first, after up to 3 pinned ones that can be old. To get exactly the newest 10, [ask for 13 and sort them](examples.md#a-users-latest-videos-and-comments). Hashtag, sound and trending lists are not in date order.
 
 (fewer-videos)=
 ### Why did I get fewer videos than I asked for?
@@ -101,6 +102,14 @@ No. Each session uses the one TikTok gives its browser. If your requests return 
 ### Do I need to call video.info()?
 
 Not for videos from a list, such as `user.videos()` or `hashtag.videos()`. They already have their description, author, date and stats. Call it for a video you made from a link, or when you need a field that lists leave out, such as [`locationCreated`](faq.md#region).
+
+`info()` needs the video's link, which videos from a list don't have. Make the video again from its link first:
+
+```python
+link = f"https://www.tiktok.com/@{video.author.username}/video/{video.id}"
+video = api.video(url=link)
+await video.info()
+```
 
 (info-blocks)=
 ### Why do my other tasks stop while video.info() runs?
@@ -159,6 +168,8 @@ We got these on January 1, 2027. The words in quotes are TikTok's own.
 | `10221` | "user banned", on the page of a username that doesn't exist |
 | `10222` | "author_secret", for a video from a private account |
 | `100002` | `user.info()` for a username that doesn't exist |
+
+We read `10204`, `10221` and `10222` in TikTok's web pages, not in `error.error_code`.
 
 These are older reports from [#403](https://github.com/davidteather/TikTok-Api/issues/403). We could not confirm them, and they may have changed.
 

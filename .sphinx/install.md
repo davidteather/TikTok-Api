@@ -41,7 +41,7 @@ RUN pip install --no-cache-dir TikTokApi && python -m playwright install --with-
 COPY . .
 ```
 
-`COPY . .` puts every file in the folder into the image, and anyone who gets the image can read them. To leave out `.env` files, save this next to it as `.dockerignore`. Keys in any other file are still copied:
+`COPY . .` puts every file in the folder into the image, and anyone who gets the image can read them. To leave out `.env` files, save this next to it as `.dockerignore` (not `.dockerignore.txt`). Keys in any other file are still copied:
 
 ```{literalinclude} ../.dockerignore
 :language: text
