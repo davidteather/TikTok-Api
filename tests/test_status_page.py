@@ -376,3 +376,29 @@ def test_page_is_first_in_the_menu_and_labels_the_affiliate_link(open_page):
     assert link.get_attribute("href") == (
         "https://go.dteather.com/webshare?src=tiktokapi&placement=status-page"
     )
+
+
+def test_every_question_has_a_link_that_opens_it_without_javascript(browser, sites):
+    source = (REPO / ".sphinx/faq.md").read_text()
+    questions = re.findall(r"^\((.+)\)=\n### (.+)", source, re.M)
+    assert len(questions) == source.count("\n### ") > 0
+    for label, question in questions:
+        page = browser.new_page(java_script_enabled=False)
+        page.goto(f"{sites['empty']}faq.html#{label}", wait_until="domcontentloaded")
+        expect(page.locator("details")).to_have_count(len(questions))
+        opened = page.locator("details[open]")
+        expect(opened.locator("summary")).to_have_text(f"{question}¶")
+        expect(opened.locator(f"#{label}")).to_be_in_viewport()
+        page.close()
+
+
+@pytest.mark.parametrize("name", ["faq.md", "faq.html.md", "llms-full.txt"])
+def test_markdown_copies_have_every_question_and_answer(built_docs, name):
+    source = (REPO / ".sphinx/faq.md").read_text().split("\n# ")[1]
+    copy = (built_docs["empty"] / name).read_text()
+    lines = [
+        line for line in source.splitlines() if not re.search(r"\]\(|\)=$|^\|", line)
+    ]
+    assert [line for line in lines if line not in copy] == []
+    codes = re.findall(r"^\| (`\d+`)", source, re.M)
+    assert [code for code in codes if f"| {code}" not in copy] == []

@@ -27,8 +27,8 @@ TikTok-Api is an unofficial Python wrapper for TikTok.com, published on PyPI as 
 | `TikTokApi/_bound.py` | Lets the classes each `TikTokApi()` makes for itself be copied and pickled. It must not import `tiktok.py`, or unclosed instances are never reported at exit |
 | `tests/unit/` | Offline tests that use canned responses |
 | `tests/test_*.py` | Mostly live tests, marked `live` |
-| `tests/test_status_page.py` | Browser tests for the status page, marked `browser` |
-| `.sphinx/` | The documentation site. Guides are Markdown, the API reference is built from docstrings and Examples includes `examples/` |
+| `tests/test_status_page.py` | Browser tests for the status page and the FAQ, marked `browser` |
+| `.sphinx/` | The documentation site. Guides are Markdown, the API reference is built from docstrings and Examples includes `examples/`. In `faq.md`, every `###` question is collapsed and the label above it is its link, so keep the label |
 | `.sphinx/status.md`, `.sphinx/status_page.py`, `.sphinx/_static/status.*` | The status page. It shows results from the `status` branch, which the `verify-live` skill explains |
 | `.agents/skills/` | Skills. `.claude/skills` links here |
 
@@ -46,7 +46,7 @@ uv run ty check
 
 - CI fails on any ruff or ty finding. Fix it rather than ignoring it.
 - `uv run pytest` runs the offline tests. They need no network, browser or token.
-- `uv run --group docs pytest -m browser` builds the docs and tests the status page in Chromium, without TikTok. It needs Python 3.13. Run it after changing the page.
+- `uv run --group docs pytest -m browser` builds the docs and tests the status page and the FAQ in Chromium, without TikTok. It needs Python 3.13. Run it after changing either page.
 - `ms_token=... uv run pytest -m live` runs the live tests. They can fail because of TikTok rather than the code.
 - A bug fix comes with an offline test that fails without the fix.
 - After changing anything in `TikTokApi/`, use the `verify-live` skill and put its table in the pull request.

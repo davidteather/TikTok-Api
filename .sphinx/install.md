@@ -41,7 +41,13 @@ RUN pip install --no-cache-dir TikTokApi && python -m playwright install --with-
 COPY . .
 ```
 
-Then run:
+`COPY . .` puts every file in the folder into the image, and anyone who gets the image can read them. To leave out your keys, save this next to it as `.dockerignore`:
+
+```{literalinclude} ../.dockerignore
+:language: text
+```
+
+If you cloned the repository, you already have both files. Then run:
 
 ```sh
 docker build . -t tiktokapi:latest
@@ -49,6 +55,19 @@ docker run --rm -e ms_token tiktokapi:latest python3 your_script.py
 ```
 
 `-e ms_token` passes your [`ms_token`](ms-token.md) into the container if you have set one. It is optional.
+
+Pass [proxy](proxies.md) keys the same way, such as `-e WEBSHARE_API_KEY`. To pass several at once, list them in a file named `.env`:
+
+```text
+BRIGHTDATA_API_KEY=your-key
+BRIGHTDATA_ZONE=your-zone
+```
+
+```sh
+docker run --rm --env-file .env tiktokapi:latest python3 your_script.py
+```
+
+Don't put quotes around a value, because Docker keeps them as part of it.
 
 ## Video walkthrough
 

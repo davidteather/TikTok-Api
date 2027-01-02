@@ -117,6 +117,8 @@ docker build . -t tiktokapi:latest
 docker run --rm -e ms_token tiktokapi:latest python3 your_script.py
 ```
 
+`-e` 会传入终端中的一个环境变量，例如 `-e WEBSHARE_API_KEY`。如需传入多个变量（例如 `BRIGHTDATA_API_KEY` 和 `BRIGHTDATA_ZONE`），请使用 `--env-file .env`，文件中每行写一个 `NAME=value`。值两边不要加引号，因为 Docker 会把引号当作值的一部分。`.dockerignore` 会让 `.env` 文件不进入镜像，所以如果你只拷贝 Dockerfile，请把它也一起拷贝。
+
 注意：以上示例假设你的脚本名为 your_script.py，且位于仓库根目录。
 
 <a name="common-issues"></a>

@@ -144,6 +144,28 @@ def sponsors_as_markdown(app, doctree):
             ]
 
 
+def collapse_questions(app, doctree):
+    if app.env.docname != "faq" or app.tags.has("agent"):
+        return
+    for question in list(doctree.findall(nodes.section)):
+        if not isinstance(question.parent.parent, nodes.section):
+            continue
+        title, answer = question.children[:2]
+        answer["ids"] = question["ids"]
+        title += nodes.reference(
+            "",
+            "¶",
+            refid=answer["ids"][0],
+            internal=True,
+            classes=["headerlink"],
+            reftitle="Link to this question",
+        )
+        question.parent.replace(
+            question,
+            nodes.admonition("", *question, collapsible="closed", classes=["question"]),
+        )
+
+
 def add_inline_icons(app):
     if app.builder.format != "html":
         return
@@ -158,4 +180,5 @@ def add_inline_icons(app):
 
 def setup(app):
     app.connect("doctree-read", sponsors_as_markdown)
+    app.connect("doctree-read", collapse_questions)
     app.connect("builder-inited", add_inline_icons)
