@@ -63,6 +63,30 @@ def _read_image_urls(video) -> list[str]:
     return urls
 
 
+def _get_addresses(video_data) -> list[Any]:
+    play_address = video_data.get("playAddr")
+    first = video_data.get("downloadAddr") or play_address
+    files = [[play_address]]
+    with contextlib.suppress(KeyError, TypeError):
+        for quality in video_data["bitrateInfo"]:
+            with contextlib.suppress(KeyError, TypeError):
+                files.append([*reversed(quality["PlayAddr"]["UrlList"])])
+    files.sort(key=lambda links: play_address not in links)
+    others = dict.fromkeys(
+        link
+        for links in files
+        for link in links
+        if isinstance(link, str) and link.startswith("http") and link != first
+    )
+    return [first, *others][:5]
+
+
+def _is_refused(data) -> bool:
+    return isinstance(data, builtins.bytes) and (
+        data[:99].lstrip()[:1] in (b"", b"<", b"{")
+    )
+
+
 @_with_details("VideoDetails", image_urls=_read_image_urls)
 class Video:
     """
@@ -317,8 +341,8 @@ class Video:
         if getattr(session, "_died", False):
             i, session = await self.parent._pick_session(**kwargs)
         proxy, limit = _get_proxy_and_limit(session, kwargs)
-        video_data = self.as_dict.get("video", {})
-        downloadAddr = video_data.get("downloadAddr") or video_data.get("playAddr")
+        address, *other_addresses = _get_addresses(self.as_dict.get("video", {}))
+        no_video = "TikTok sent no video from any address of %s, so bytes() returns its first answer. Call info() to get new addresses."
 
         cookies = await self.parent.get_session_cookies(session)
 
@@ -331,16 +355,10 @@ class Video:
 
         if stream:
 
-            async def stream_bytes():
-                with _secrets.hiding_secrets(h, cookies, proxy):
-                    proxies = _request_options(proxy)["proxies"]
-                    if (select_proxy(downloadAddr, proxies) or "").startswith("socks4"):
-                        yield await self.bytes(
-                            session_index=i, proxy=kwargs.get("proxy")
-                        )
-                        return
-                    httpx_proxy = _httpx_proxy(downloadAddr, proxy)
-                    async with httpx.AsyncClient(
+            async def start_stream(opened, address, *chunk_size):
+                httpx_proxy = _httpx_proxy(address, proxy)
+                client = await opened.enter_async_context(
+                    httpx.AsyncClient(
                         transport=httpx.AsyncHTTPTransport(
                             verify=not proxy.get("ignore_https_errors"),
                             proxy=httpx_proxy,
@@ -350,12 +368,38 @@ class Video:
                         cookies=cookies,
                         follow_redirects=True,
                         timeout=30,
-                    ) as client:
-                        async with client.stream(
-                            "GET", downloadAddr, headers=h
-                        ) as response:
-                            async for chunk in response.aiter_bytes():
-                                yield chunk
+                    )
+                )
+                response = await opened.enter_async_context(
+                    client.stream("GET", address, headers=h)
+                )
+                chunks = aiter(response.aiter_bytes(*chunk_size))
+                return await anext(chunks, None), chunks
+
+            async def stream_bytes():
+                with _secrets.hiding_secrets(h, cookies, proxy):
+                    proxies = _request_options(proxy)["proxies"]
+                    if (select_proxy(address, proxies) or "").startswith("socks4"):
+                        yield await self.bytes(
+                            session_index=i, proxy=kwargs.get("proxy")
+                        )
+                        return
+                    async with contextlib.AsyncExitStack() as opened:
+                        start, chunks = await start_stream(opened, address)
+                        if _is_refused(start or b""):
+                            for other in other_addresses:
+                                with contextlib.suppress(Exception):
+                                    other_start, other_chunks = await start_stream(
+                                        opened, other, 65536
+                                    )
+                                    if other_start[4:8] == b"ftyp":
+                                        start, chunks = other_start, other_chunks
+                                        break
+                            else:
+                                self.parent.logger.error(no_video, self)
+                        while start is not None:
+                            yield start
+                            start = await anext(chunks, None)
 
             return stream_bytes()
         else:
@@ -363,14 +407,23 @@ class Video:
                 _secrets.hiding_secrets(h, cookies, proxy),
                 _hiding_certificate_warnings(proxy),
             ):
-                resp = (_socks_session(proxy) or requests).get(
-                    downloadAddr,
-                    headers=h,
-                    cookies=cookies,
+                client = _socks_session(proxy) or requests
+                options: dict[str, Any] = {
+                    "headers": h,
+                    "cookies": cookies,
                     **(_request_options(proxy) if proxy else {}),
-                    **limit,
-                )
-            return resp.content
+                }
+                content = client.get(address, **options, **limit).content
+                if not _is_refused(content):
+                    return content
+                options["timeout"] = (30, 60)
+                for other in other_addresses:
+                    with contextlib.suppress(Exception):
+                        other_content = client.get(other, **options).content
+                        if other_content[4:8] == b"ftyp":
+                            return other_content
+            self.parent.logger.error(no_video, self)
+            return content
 
     def __extract_from_data(self) -> None:
         data = self.as_dict

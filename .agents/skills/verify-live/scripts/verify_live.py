@@ -49,7 +49,12 @@ RUN_TIMEOUT = 1800
 STATUSES = ["working", "flaky", "broken", "blocked", "unknown"]
 CONNECTION = "home"
 TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
-NO_PAGE_PATH = ["video_info", "video_bytes", "video_image_urls"]
+NO_PAGE_PATH = [
+    "video_info",
+    "video_bytes",
+    "video_bytes_from_list",
+    "video_image_urls",
+]
 REFUSALS = ["error: InvalidResponseException", "error: InvalidJSONException"]
 BROWSER_ERRORS = ["Error", "Exception", "TargetClosedError", "TimeoutError"]
 
@@ -196,7 +201,21 @@ class Checks:
     async def video_bytes(self):
         video = self.api.video(url=VIDEO_URL)
         await video.info()
-        data = await video.bytes()
+        return self._file(await video.bytes())
+
+    async def video_bytes_from_list(self):
+        videos = [
+            video
+            async for video in self.api.hashtag(id=HASHTAG_ID).videos(count=10)
+            if "imagePost" not in video.as_dict
+            and video.as_dict["video"].get("playAddr")
+        ]
+        if not videos:
+            return "short: TikTok returned no videos"
+        smallest = min(videos, key=lambda video: video.as_dict["video"]["size"])
+        return self._file(await smallest.bytes())
+
+    def _file(self, data):
         if data[4:8] != b"ftyp":
             return f"error: {len(data)} bytes that are not an mp4"
         if self.first_headers != (self.api.sessions[0].headers or {}):

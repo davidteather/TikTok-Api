@@ -262,6 +262,28 @@ async def test_requests_in_background_tasks_finish_before_the_program_ends(proxy
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("call", ["bytes", "stream"])
+@pytest.mark.parametrize(
+    "scheme, host",
+    [("http", "tiktok.invalid"), ("socks5", "tiktok.invalid"), ("socks4", "127.0.0.1")],
+)
+async def test_every_address_of_a_video_is_asked_through_the_session_proxy(
+    proxy, call, scheme, host
+):
+    video = make_api({"server": f"{scheme}://{proxy.address}"}).video(id="1")
+    addresses = [f"http://{host}:9/download", f"http://{host}:9/play"]
+    video.as_dict = {"video": {"downloadAddr": addresses[0], "playAddr": addresses[1]}}
+
+    result = await video.bytes(stream=call == "stream")
+    if call == "stream":
+        result = b"".join([chunk async for chunk in result])
+
+    assert result == PAGE
+    paths = [request.split(" ")[1].split(":9")[-1] for request in proxy.requests]
+    assert paths == ["/download", "/play"]
+
+
+@pytest.mark.asyncio
 async def test_other_tasks_run_while_a_video_is_streamed(proxy):
     proxy.release.clear()
     too_late = threading.Timer(5, proxy.release.set)

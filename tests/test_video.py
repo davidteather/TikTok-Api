@@ -115,6 +115,31 @@ async def test_video_bytes():
 
 
 @pytest.mark.asyncio
+async def test_video_bytes_of_a_video_from_a_list():
+    async with TikTokApi() as api:
+        await api.create_sessions(
+            ms_tokens=[ms_token],
+            num_sessions=1,
+            sleep_after=3,
+            browser=os.getenv("TIKTOK_BROWSER", "chromium"),
+            headless=headless,
+        )
+        videos = [
+            video
+            async for video in api.hashtag(name="cooking", id="18973").videos(count=10)
+            if not video.image_urls and video.as_dict["video"].get("playAddr")
+        ]
+
+        video = min(videos, key=lambda video: video.as_dict["video"]["size"])
+
+        data = await video.bytes()
+        streamed = b"".join([x async for x in await video.bytes(stream=True)])
+
+        assert data[4:8] == streamed[4:8] == b"ftyp"
+        assert len(data) == len(streamed) > 10000
+
+
+@pytest.mark.asyncio
 async def test_related_videos():
     api = TikTokApi()
     async with api:
